@@ -1,6 +1,9 @@
 """Agendamento de boletos e parcelas — API FastAPI + interface web."""
 
+import asyncio
 import calendar
+import logging
+import os
 import uuid
 from contextlib import asynccontextmanager
 from datetime import UTC, date, datetime, timedelta
@@ -14,16 +17,23 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from . import lembretes
 from .db import conexao, iniciar_banco
 from .linha_digitavel import LinhaDigitavelInvalida, ler_linha_digitavel
 
 STATIC = Path(__file__).parent / "static"
+log = logging.getLogger("agendamento_boletos")
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     iniciar_banco()
+    tarefa = None
+    if lembretes.carregar_config().ativo:
+        tarefa = asyncio.create_task(agendador_lembretes())
     yield
+    if tarefa:
+        tarefa.cancel()
 
 
 app = FastAPI(
@@ -38,7 +48,7 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 # ---------------------------------------------------------------- utilidades
 
 def hoje() -> date:
-    return date.today()
+    return datetime.now(lembretes.carregar_config().fuso).date()
 
 
 def para_centavos(valor: Decimal) -> int:
@@ -504,3 +514,133 @@ def calendario():
     return Response("\r\n".join(linhas) + "\r\n", media_type="text/calendar",
                     headers={"Content-Disposition":
                              'attachment; filename="boletos.ics"'})
+
+
+# --------------------------------------------------------------- lembretes
+
+class EnvioLembrete(BaseModel):
+    data: date
+    canal: str
+    sucesso: bool
+    detalhe: str | None
+    automatico: bool
+    criado_em: str
+
+
+class ConfigLembrete(BaseModel):
+    ativo: bool
+    hora: str
+    fuso: str
+    dias_antes: int
+    sempre: bool
+    canais: list[str]
+    email_para: list[str]
+
+
+class PreviaLembrete(BaseModel):
+    assunto: str
+    texto: str
+    quantidade: int
+    total: Decimal
+    sera_enviado: bool
+
+
+class SituacaoLembretes(BaseModel):
+    configuracao: ConfigLembrete
+    previa: PreviaLembrete
+    enviado_hoje: bool
+    ultimos_envios: list[EnvioLembrete]
+
+
+def lembrete_ja_enviado(dia: date) -> bool:
+    """Há envio automático bem-sucedido (ou dispensado) para o dia?"""
+    with conexao() as con:
+        return con.execute(
+            "SELECT 1 FROM lembretes_envios WHERE data = ? AND sucesso = 1 "
+            "AND automatico = 1", (dia.isoformat(),)).fetchone() is not None
+
+
+def _registrar(dia: date, canal: str, sucesso: bool, detalhe: str | None,
+               automatico: bool) -> EnvioLembrete:
+    with conexao() as con:
+        cur = con.execute(
+            "INSERT INTO lembretes_envios (data, canal, sucesso, detalhe, automatico) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (dia.isoformat(), canal, int(sucesso), detalhe, int(automatico)))
+        linha = con.execute("SELECT * FROM lembretes_envios WHERE id = ?",
+                            (cur.lastrowid,)).fetchone()
+    return EnvioLembrete(**{k: linha[k] for k in linha.keys() if k != "id"})
+
+
+def enviar_lembretes(automatico: bool = True) -> list[EnvioLembrete]:
+    """Monta o lembrete do dia e envia por todos os canais configurados."""
+    cfg = lembretes.carregar_config()
+    dia = hoje()
+    if not cfg.canais:
+        return [_registrar(dia, "-", False, "Nenhum canal configurado.", automatico)]
+    lem = lembretes.montar_lembrete(listar_contas(), dia, cfg.dias_antes)
+    if automatico and lem.vazio and not cfg.sempre:
+        return [_registrar(dia, "-", True, "Nada a lembrar hoje; envio dispensado.",
+                           automatico)]
+    resultados = []
+    for canal in cfg.canais:
+        try:
+            lembretes.CANAIS[canal](cfg, lem, os.environ.get("APP_URL"))
+            resultados.append(_registrar(dia, canal, True, lem.assunto, automatico))
+        except Exception as erro:  # registra e segue para o próximo canal
+            log.exception("Falha ao enviar lembrete por %s", canal)
+            resultados.append(_registrar(dia, canal, False, str(erro)[:300], automatico))
+    return resultados
+
+
+async def agendador_lembretes() -> None:
+    """Envia o lembrete uma vez por dia no horário configurado.
+
+    Se o app estiver desligado no horário, envia assim que voltar (no mesmo dia).
+    Se o envio falhar, tenta de novo a cada hora até dar certo.
+    """
+    while True:
+        try:
+            cfg = lembretes.carregar_config()
+            agora = datetime.now(cfg.fuso)
+            alvo = datetime.combine(agora.date(), cfg.hora, tzinfo=cfg.fuso)
+            if agora >= alvo:
+                if cfg.canais and not lembrete_ja_enviado(agora.date()):
+                    await asyncio.to_thread(enviar_lembretes)
+                alvo += timedelta(days=1)
+            espera = (alvo - datetime.now(cfg.fuso)).total_seconds()
+        except Exception:
+            log.exception("Erro no agendador de lembretes")
+            espera = 3600
+        await asyncio.sleep(max(30, min(espera, 3600)))
+
+
+@app.get("/api/lembretes", response_model=SituacaoLembretes, tags=["lembretes"])
+def situacao_lembretes():
+    cfg = lembretes.carregar_config()
+    lem = lembretes.montar_lembrete(listar_contas(), hoje(), cfg.dias_antes)
+    with conexao() as con:
+        envios = con.execute(
+            "SELECT * FROM lembretes_envios ORDER BY id DESC LIMIT 10").fetchall()
+    return SituacaoLembretes(
+        configuracao=ConfigLembrete(
+            ativo=cfg.ativo, hora=cfg.hora.strftime("%H:%M"), fuso=str(cfg.fuso),
+            dias_antes=cfg.dias_antes, sempre=cfg.sempre, canais=cfg.canais,
+            email_para=cfg.email_para),
+        previa=PreviaLembrete(
+            assunto=lem.assunto, texto=lembretes.texto_simples(lem),
+            quantidade=lem.quantidade, total=lem.total,
+            sera_enviado=bool(cfg.canais) and (not lem.vazio or cfg.sempre)),
+        enviado_hoje=lembrete_ja_enviado(hoje()),
+        ultimos_envios=[EnvioLembrete(**{k: e[k] for k in e.keys() if k != "id"})
+                        for e in envios],
+    )
+
+
+@app.post("/api/lembretes/enviar", response_model=list[EnvioLembrete],
+          tags=["lembretes"])
+def enviar_lembrete_agora():
+    """Envia o lembrete de hoje agora (teste ou reenvio)."""
+    if not lembretes.carregar_config().canais:
+        raise HTTPException(409, "Configure e-mail ou Telegram para enviar lembretes.")
+    return enviar_lembretes(automatico=False)

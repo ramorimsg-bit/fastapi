@@ -15,6 +15,7 @@
     <button class="icone" id="mesSeguinte" aria-label="Próximo mês">›</button>
   </div>
   <div class="acoes-topo">
+    <button class="secundario" id="btnLembretes">🔔 Lembretes</button>
     <button class="secundario" id="btnCalendario" title="Baixar arquivo .ics com lembretes">Exportar calendário</button>
     <button class="secundario" id="btnNovoParcelamento">+ Parcelamento</button>
     <button id="btnNovoBoleto">+ Boleto</button>
@@ -124,6 +125,20 @@
     <label>Data<input name="data" type="date" required></label>
     <span class="erro" id="erroData"></span>
     <footer><button value="cancel" formnovalidate class="secundario">Cancelar</button><button value="ok">Confirmar</button></footer>
+  </form>
+</dialog>
+
+<!-- Lembretes -->
+<dialog id="dlgLembretes">
+  <form method="dialog" id="formLembretes">
+    <h2>Lembrete diário</h2>
+    <div id="lemConfig" class="suave"></div>
+    <h3 class="sub">Prévia de hoje</h3>
+    <div class="previa-lembrete"><strong id="lemAssunto"></strong><pre id="lemTexto"></pre></div>
+    <h3 class="sub">Últimos envios</h3>
+    <ul id="lemEnvios" class="envios"></ul>
+    <span class="erro" id="erroLembretes"></span>
+    <footer><button value="cancel" formnovalidate class="secundario">Fechar</button><button value="ok" id="btnEnviarAgora">Enviar agora</button></footer>
   </form>
 </dialog>
 

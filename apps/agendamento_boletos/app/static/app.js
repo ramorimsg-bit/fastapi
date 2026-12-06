@@ -330,6 +330,38 @@ async function executarAcao(botao) {
   carregar();
 }
 
+/* ----------------------------------------------------------- lembretes */
+async function abrirLembretes() {
+  $("#erroLembretes").textContent = "";
+  const s = await api("/lembretes");
+  const c = s.configuracao;
+  const nomes = { email: `e-mail (${c.email_para.map(esc).join(", ")})`, telegram: "Telegram" };
+  $("#lemConfig").innerHTML = c.canais.length
+    ? `<p>Envio ${c.ativo ? `<b>todo dia às ${c.hora}</b>` : "<b>automático desligado</b>"} por ${c.canais.map((k) => nomes[k]).join(" e ")}.</p>
+       <p>Avisa contas atrasadas, que vencem ou estão agendadas para hoje e as que vencem em até ${c.dias_antes} dia(s).
+       ${c.sempre ? "" : "Nos dias sem nada a lembrar, não envia."}</p>
+       <p>${s.enviado_hoje ? "✅ O lembrete de hoje já foi enviado." : "⏳ O lembrete de hoje ainda não foi enviado."}</p>`
+    : `<p><b>Nenhum canal configurado.</b> Defina as variáveis de e-mail (<code>SMTP_HOST</code>, <code>SMTP_USUARIO</code>,
+       <code>SMTP_SENHA</code>, <code>LEMBRETE_EMAIL_PARA</code>) ou do Telegram (<code>TELEGRAM_TOKEN</code>,
+       <code>TELEGRAM_CHAT_ID</code>) e reinicie o app. Veja o README.</p>`;
+  $("#btnEnviarAgora").disabled = !c.canais.length;
+  $("#lemAssunto").textContent = s.previa.assunto;
+  $("#lemTexto").textContent = s.previa.texto;
+  $("#lemEnvios").innerHTML = s.ultimos_envios.length
+    ? s.ultimos_envios.map((e) => `<li><span class="${e.sucesso ? "ok" : "falha"}">${e.sucesso ? "✓" : "✗"}</span>
+        <span>${dataBR(e.data)} · ${e.canal === "-" ? "" : esc(e.canal) + " · "}${esc(e.detalhe || "")}${e.automatico ? "" : " (manual)"}</span></li>`).join("")
+    : `<li class="suave">Nenhum envio ainda.</li>`;
+  if (!$("#dlgLembretes").open) $("#dlgLembretes").showModal();
+}
+
+async function enviarLembreteAgora() {
+  const r = await api("/lembretes/enviar", { method: "POST" });
+  const falhas = r.filter((e) => !e.sucesso);
+  await abrirLembretes();
+  if (falhas.length) throw new Error(falhas.map((f) => `${f.canal}: ${f.detalhe}`).join(" · "));
+  avisar("Lembrete enviado.");
+}
+
 /* ------------------------------------------------------------- eventos */
 function ligarFormulario(form, dialogo, erro, salvar) {
   form.addEventListener("submit", async (e) => {
@@ -350,6 +382,13 @@ ligarFormulario($("#formBoleto"), $("#dlgBoleto"), $("#erroBoleto"), salvarBolet
 ligarFormulario($("#formParcelamento"), $("#dlgParcelamento"), $("#erroParcelamento"), salvarParcelamento);
 ligarFormulario($("#formData"), $("#dlgData"), $("#erroData"), (f) => acaoData(f.data.value));
 
+$("#formLembretes").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (e.submitter?.value === "cancel") { $("#dlgLembretes").close(); return; }
+  $("#erroLembretes").textContent = "";
+  try { await enviarLembreteAgora(); } catch (err) { $("#erroLembretes").textContent = err.message; }
+});
+$("#btnLembretes").onclick = () => abrirLembretes().catch((err) => avisar(err.message));
 $("#btnNovoBoleto").onclick = () => abrirBoleto();
 $("#btnNovoParcelamento").onclick = abrirParcelamento;
 $("#btnCalendario").onclick = () => { location.href = "/api/calendario.ics"; };

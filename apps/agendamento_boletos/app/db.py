@@ -22,6 +22,15 @@ CREATE TABLE IF NOT EXISTS contas (
 );
 CREATE INDEX IF NOT EXISTS idx_contas_vencimento ON contas (vencimento);
 CREATE INDEX IF NOT EXISTS idx_contas_parcelamento ON contas (parcelamento_id);
+CREATE TABLE IF NOT EXISTS lembretes_envios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    data TEXT NOT NULL,
+    canal TEXT NOT NULL,
+    sucesso INTEGER NOT NULL,
+    detalhe TEXT,
+    automatico INTEGER NOT NULL DEFAULT 1,
+    criado_em TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 

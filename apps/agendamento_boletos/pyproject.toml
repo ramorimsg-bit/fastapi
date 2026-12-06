@@ -3,7 +3,7 @@ name = "agendamento-boletos"
 version = "1.0.0"
 description = "Agendamento de boletos e parcelas com FastAPI"
 requires-python = ">=3.11"
-dependencies = ["fastapi[standard]>=0.115"]
+dependencies = ["fastapi[standard]>=0.115", "tzdata"]
 
 [dependency-groups]
 dev = ["pytest>=8", "httpx>=0.27"]

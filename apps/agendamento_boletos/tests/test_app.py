@@ -19,6 +19,11 @@ def montar_linha(fator: int, valor_centavos: int) -> str:
 @pytest.fixture
 def cliente(tmp_path, monkeypatch):
     monkeypatch.setenv("BOLETOS_DB", str(tmp_path / "teste.db"))
+    monkeypatch.setenv("LEMBRETE_ATIVO", "0")
+    for var in ["SMTP_HOST", "SMTP_USUARIO", "SMTP_SENHA", "LEMBRETE_EMAIL_PARA",
+                "TELEGRAM_TOKEN", "TELEGRAM_CHAT_ID", "LEMBRETE_SEMPRE",
+                "LEMBRETE_HORA", "LEMBRETE_DIAS_ANTES", "APP_URL"]:
+        monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(main, "hoje", lambda: date(2026, 12, 6))
     with TestClient(main.app) as c:
         yield c
