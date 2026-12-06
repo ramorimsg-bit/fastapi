@@ -5,6 +5,12 @@ cadastrar contas, gerar parcelas automaticamente, agendar e registrar pagamentos
 
 ![Tela principal](docs/tela.png)
 
+## Versão web publicada
+
+A pasta `versao_web/` tem uma versão do app em um único arquivo HTML, publicada como
+página do Claude (os dados ficam salvos na conta Claude). Ela não envia lembretes
+automáticos: mostra o lembrete do dia ao abrir e tem o botão "Copiar lembrete".
+
 ## Funcionalidades
 
 - **Boletos**: descrição, beneficiário, categoria, valor, vencimento, observação e linha digitável.

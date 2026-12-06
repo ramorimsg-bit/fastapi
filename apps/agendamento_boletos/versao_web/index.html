@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boletos e Parcelas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: ferramenta de dinheiro do dia a dia — clara, calma, números em destaque.
+   IDEA: um carnê de pagamentos: cada conta é um canhoto com vencimento e valor.
+   PICTURE: a própria lista de contas do mês, com o resumo logo acima.
+   COLOUR and TYPE: branco, tinta #14110f, ultramar #1d2bd8; Inter.
+   LAYOUT: barra do mês no topo, lembrete do dia, cartões de resumo, tabela. */
+:root{
+  --fundo:#f6f7f9;--superficie:#fff;--texto:#14110f;--suave:#5d6472;--borda:#e3e5ea;
+  --primaria:#1d2bd8;--primaria-escura:#1621a8;--verde:#16774a;--verde-bg:#e2f4ea;
+  --vermelho:#c0392b;--vermelho-bg:#fdecea;--amarelo:#8a5a00;--amarelo-bg:#fff3d1;
+  --azul-bg:#e8eaff;--cinza-bg:#eef0f3;--sobre:#fff;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --fundo:#0d0e18;--superficie:#161826;--texto:#e8e9f2;--suave:#9a9fb4;--borda:#2a2d40;
+  --primaria:#7f8cff;--primaria-escura:#6a78f5;--verde:#5fd08f;--verde-bg:#16301f;
+  --vermelho:#ff7b6e;--vermelho-bg:#38191a;--amarelo:#f2c04c;--amarelo-bg:#352b12;
+  --azul-bg:#1d2142;--cinza-bg:#22253a;--sobre:#0d0e18;color-scheme:dark}}
+:root[data-theme=dark]{
+  --fundo:#0d0e18;--superficie:#161826;--texto:#e8e9f2;--suave:#9a9fb4;--borda:#2a2d40;
+  --primaria:#7f8cff;--primaria-escura:#6a78f5;--verde:#5fd08f;--verde-bg:#16301f;
+  --vermelho:#ff7b6e;--vermelho-bg:#38191a;--amarelo:#f2c04c;--amarelo-bg:#352b12;
+  --azul-bg:#1d2142;--cinza-bg:#22253a;--sobre:#0d0e18;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;border:0;border-radius:8px;padding:.6rem 1rem;min-height:44px;cursor:pointer;background:var(--primaria);color:var(--sobre);font-weight:600}
+button:hover{background:var(--primaria-escura)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primaria);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.secundario{background:var(--cinza-bg);color:var(--texto)}
+button.secundario:hover{background:var(--borda)}
+button.icone{background:transparent;color:var(--texto);font-size:1.5rem;padding:0 .7rem}
+button.link{background:none;color:var(--primaria);padding:.25rem .35rem;min-height:36px;font-weight:500}
+button.link.perigo{color:var(--vermelho)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:.55rem .65rem;border:1px solid var(--borda);border-radius:8px;background:var(--superficie);color:var(--texto);min-height:44px}
+.topo{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;justify-content:space-between;padding:.8rem max(4vw,16px);background:var(--superficie);border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:5}
+.topo h1{font-size:1.15rem;margin:0;letter-spacing:-.01em}
+.mes{display:flex;align-items:center}
+.mes strong{min-width:10.5rem;text-align:center}
+.acoes-topo{display:flex;gap:.5rem;flex-wrap:wrap}
+main{max-width:1180px;margin:0 auto;padding:1.25rem max(4vw,16px) 3rem}
+.nota{font-size:.85rem;color:var(--suave);margin:0 0 1rem}
+.nota.alerta{color:var(--vermelho)}
+.lembrete{background:var(--superficie);border:1px solid var(--borda);border-left:4px solid var(--primaria);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem;display:grid;gap:.4rem}
+.lembrete.tem-atraso{border-left-color:var(--vermelho)}
+.lembrete header{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.lembrete h2{margin:0;font-size:1.05rem}
+.lembrete ul{margin:0;padding:0;list-style:none;display:grid;gap:.25rem;font-size:.93rem}
+.lembrete li{display:flex;gap:.5rem;justify-content:space-between;flex-wrap:wrap}
+.lembrete li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:.75rem}
+.cartao{background:var(--superficie);border:1px solid var(--borda);border-radius:12px;padding:1rem}
+.cartao span{color:var(--suave);font-size:.85rem}
+.cartao strong{display:block;font-size:clamp(1.2rem,2.4vw,1.45rem);margin-top:.2rem;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+.cartao small{color:var(--suave);font-size:.82rem}
+.cartao.alerta strong{color:var(--vermelho)}.cartao.ok strong{color:var(--verde)}
+.abas{display:flex;gap:.25rem;margin:1.5rem 0 1rem;border-bottom:1px solid var(--borda)}
+.abas button{background:none;color:var(--suave);border-radius:0;border-bottom:2px solid transparent}
+.abas button.ativa{color:var(--texto);border-bottom-color:var(--primaria)}
+.filtros{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;margin-bottom:.75rem}
+.filtros input{max-width:300px}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chips button{background:var(--cinza-bg);color:var(--texto);padding:.3rem .85rem;min-height:38px;font-weight:500;border-radius:999px}
+.chips button.ativo{background:var(--primaria);color:var(--sobre)}
+.tabela{background:var(--superficie);border:1px solid var(--borda);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{padding:.7rem .75rem;text-align:left;border-bottom:1px solid var(--borda);vertical-align:middle}
+th{font-size:.78rem;color:var(--suave);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--suave);font-size:.82rem}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.acoes{text-align:right}
+.tag{font-size:.75rem;background:var(--azul-bg);color:var(--primaria);border-radius:6px;padding:.05rem .4rem;margin-left:.3rem;white-space:nowrap}
+.status{display:inline-block;font-size:.8rem;font-weight:600;padding:.2rem .6rem;border-radius:999px;white-space:nowrap}
+.status.pago{background:var(--verde-bg);color:var(--verde)}
+.status.atrasado{background:var(--vermelho-bg);color:var(--vermelho)}
+.status.vence_hoje{background:var(--amarelo-bg);color:var(--amarelo)}
+.status.agendado{background:var(--azul-bg);color:var(--primaria)}
+.status.a_vencer{background:var(--cinza-bg);color:var(--suave)}
+.vazio{text-align:center;color:var(--suave);padding:2.5rem 1rem;margin:0}
+.parcs{display:grid;gap:.75rem}
+.parc{background:var(--superficie);border:1px solid var(--borda);border-radius:12px;padding:1rem 1.1rem}
+.parc header{display:flex;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;align-items:baseline}
+.parc h3{margin:0;font-size:1rem}
+.info{color:var(--suave);font-size:.9rem}
+.barra{height:8px;background:var(--cinza-bg);border-radius:999px;overflow:hidden;margin:.7rem 0}
+.barra div{height:100%;background:var(--verde);transition:width .4s}
+.bolinhas{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.6rem}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);max-height:92vh;background:var(--superficie);color:var(--texto);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,12,25,.5)}
+dialog form{padding:1.3rem;display:grid;gap:.8rem}
+dialog h2{margin:0;font-size:1.15rem}
+dialog label{display:grid;gap:.3rem;font-size:.88rem;font-weight:500}
+dialog label small{color:var(--suave);font-weight:400}
+dialog footer{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.3rem}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.grade.tres{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}
+.linha{display:flex;gap:.5rem}
+label.check{display:flex;align-items:center;gap:.5rem;font-weight:400;flex-wrap:wrap}
+label.check input[type=checkbox]{width:20px;min-height:20px;height:20px}
+label.check input[type=date]{width:auto;flex:1}
+.erro{color:var(--vermelho);font-size:.85rem}.erro:empty{display:none}
+.suave{color:var(--suave);margin:0}
+.previa{font-size:.85rem;color:var(--suave);background:var(--cinza-bg);border-radius:8px;padding:.6rem .8rem;max-height:150px;overflow-y:auto}
+.previa:empty{display:none}
+.aviso{position:fixed;bottom:1.5rem;left:50%;transform:translate(-50%,150%);opacity:0;visibility:hidden;background:var(--texto);color:var(--superficie);padding:.7rem 1.2rem;border-radius:10px;transition:transform .25s,opacity .25s,visibility .25s;z-index:20;max-width:90vw}
+.aviso.visivel{transform:translate(-50%,0);opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.aviso,.barra div{transition:none}}
+@media (max-width:760px){
+  .grade,.grade.tres{grid-template-columns:minmax(0,1fr)}
+  .topo h1{width:100%}
+  .filtros input{max-width:none}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .75rem;padding:.8rem .9rem;border-bottom:1px solid var(--borda)}
+  tbody tr:last-child{border-bottom:0}
+  td{border:0;padding:0}
+  td.c-desc{grid-column:1;grid-row:1}
+  td.c-valor{grid-column:2;grid-row:1}
+  td.c-venc{grid-column:1;grid-row:2}
+  td.c-status{grid-column:2;grid-row:2;text-align:right}
+  td.c-cat{display:none}
+  td.acoes{grid-column:1/-1;text-align:left;margin-left:-.35rem}
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1>Boletos &amp; Parcelas</h1>
+  <div class="mes">
+    <button class="icone" id="mesAnterior" aria-label="Mês anterior">‹</button>
+    <strong id="mesAtual"></strong>
+    <button class="icone" id="mesSeguinte" aria-label="Próximo mês">›</button>
+  </div>
+  <div class="acoes-topo">
+    <button class="secundario" id="btnCalendario" hidden>Exportar calendário</button>
+    <button class="secundario" id="btnNovoParcelamento">+ Parcelamento</button>
+    <button id="btnNovoBoleto">+ Boleto</button>
+  </div>
+</header>
+
+<main>
+  <p class="nota" id="estadoDados">Carregando suas contas…</p>
+  <section class="lembrete" id="lembrete" hidden></section>
+  <section class="cartoes" id="cartoes"></section>
+
+  <nav class="abas" role="tablist">
+    <button role="tab" class="ativa" data-aba="contas">Contas do mês</button>
+    <button role="tab" data-aba="parcelamentos">Parcelamentos</button>
+  </nav>
+
+  <section id="abaContas">
+    <div class="filtros">
+      <div class="chips" id="filtroStatus">
+        <button data-status="" class="ativo">Todas</button>
+        <button data-status="atrasado">Atrasadas</button>
+        <button data-status="vence_hoje">Vencem hoje</button>
+        <button data-status="a_vencer">A vencer</button>
+        <button data-status="agendado">Agendadas</button>
+        <button data-status="pago">Pagas</button>
+      </div>
+      <input type="search" id="busca" placeholder="Buscar descrição ou beneficiário" aria-label="Buscar">
+    </div>
+    <div class="tabela">
+      <table>
+        <thead><tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th>Situação</th><th></th></tr></thead>
+        <tbody id="listaContas"></tbody>
+      </table>
+      <p class="vazio" id="semContas" hidden>Nenhuma conta neste mês. Use “+ Boleto” ou “+ Parcelamento”.</p>
+    </div>
+  </section>
+
+  <section id="abaParcelamentos" hidden>
+    <div id="listaParcelamentos" class="parcs"></div>
+    <p class="vazio" id="semParcelamentos" hidden>Nenhum parcelamento cadastrado.</p>
+  </section>
+</main>
+
+<dialog id="dlgBoleto">
+  <form id="formBoleto">
+    <h2 id="tituloBoleto">Novo boleto</h2>
+    <label>Linha digitável <small>(opcional — preenche valor e vencimento)</small>
+      <div class="linha">
+        <input name="linha_digitavel" inputmode="numeric" placeholder="Cole os 47 números do boleto">
+        <button type="button" class="secundario" id="btnLerLinha">Ler</button>
+      </div>
+      <span class="erro" id="erroLinha"></span>
+    </label>
+    <label>Descrição<input name="descricao" required maxlength="120" placeholder="Ex.: Conta de luz"></label>
+    <div class="grade">
+      <label>Beneficiário<input name="beneficiario" maxlength="120"></label>
+      <label>Categoria<input name="categoria" list="categorias" maxlength="60"></label>
+    </div>
+    <div class="grade">
+      <label>Valor (R$)<input name="valor" required inputmode="decimal" placeholder="0,00"></label>
+      <label>Vencimento<input name="vencimento" type="date" required></label>
+    </div>
+    <label class="check" id="linhaAgendar"><input type="checkbox" name="agendar"> Agendar pagamento para
+      <input name="agendado_para" type="date" aria-label="Data do agendamento"></label>
+    <label>Observação<textarea name="observacao" rows="2" maxlength="500"></textarea></label>
+    <span class="erro" id="erroBoleto"></span>
+    <footer><button type="button" class="secundario" data-fechar>Cancelar</button><button type="submit">Salvar</button></footer>
+  </form>
+</dialog>
+
+<dialog id="dlgParcelamento">
+  <form id="formParcelamento">
+    <h2>Novo parcelamento</h2>
+    <label>Descrição<input name="descricao" required maxlength="120" placeholder="Ex.: Geladeira"></label>
+    <div class="grade">
+      <label>Beneficiário<input name="beneficiario" maxlength="120"></label>
+      <label>Categoria<input name="categoria" list="categorias" maxlength="60"></label>
+    </div>
+    <div class="grade">
+      <label>Informar<select name="modo"><option value="total">Valor total</option><option value="parcela">Valor da parcela</option></select></label>
+      <label>Valor (R$)<input name="valor" required inputmode="decimal" placeholder="0,00"></label>
+    </div>
+    <div class="grade tres">
+      <label>Parcelas<input name="quantidade" type="number" min="1" max="120" value="10" required></label>
+      <label>1º vencimento<input name="primeiro_vencimento" type="date" required></label>
+      <label>A cada<select name="intervalo_meses"><option value="1">1 mês</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></label>
+    </div>
+    <label class="check"><input type="checkbox" name="agendar_no_vencimento"> Agendar cada parcela para o dia do vencimento</label>
+    <div class="previa" id="previa"></div>
+    <span class="erro" id="erroParcelamento"></span>
+    <footer><button type="button" class="secundario" data-fechar>Cancelar</button><button type="submit" id="btnGerar">Gerar parcelas</button></footer>
+  </form>
+</dialog>
+
+<dialog id="dlgData">
+  <form id="formData">
+    <h2 id="tituloData"></h2>
+    <p id="textoData" class="suave"></p>
+    <label>Data<input name="data" type="date" required></label>
+    <span class="erro" id="erroData"></span>
+    <footer><button type="button" class="secundario" data-fechar>Cancelar</button><button type="submit">Confirmar</button></footer>
+  </form>
+</dialog>
+
+<dialog id="dlgConfirmar">
+  <form id="formConfirmar">
+    <h2>Confirmar</h2>
+    <p id="textoConfirmar" class="suave"></p>
+    <footer><button type="button" class="secundario" data-fechar>Cancelar</button><button type="submit" style="background:var(--vermelho)">Excluir</button></footer>
+  </form>
+</dialog>
+
+<datalist id="categorias"></datalist>
+<div id="aviso" class="aviso" role="status"></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const moeda = (c) => brl.format(c / 100);
+const dataBR = (iso) => iso ? iso.split("-").reverse().join("/") : "";
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hojeISO = () => iso(new Date());
+const parseISO = (s) => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
+const diasEntre = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+const somarDias = (s, n) => { const d = parseISO(s); d.setDate(d.getDate() + n); return iso(d); };
+const ROTULOS = { pago: "Paga", atrasado: "Atrasada", vence_hoje: "Vence hoje", agendado: "Agendada", a_vencer: "A vencer" };
+const CAMPOS = ["descricao", "beneficiario", "categoria", "observacao", "valor_centavos", "vencimento", "linha_digitavel", "agendado_para", "pago_em", "parcelamento_id", "parcela_numero", "parcela_total", "criado_em"];
+
+const estado = { mes: hojeISO().slice(0, 7), status: "", busca: "", editando: null };
+let contas = [];
+let colecao = null;
+let downloads = null;
+
+/* ------------------------------------------------------------ regras */
+function statusDe(c) {
+  const hoje = hojeISO();
+  if (c.pago_em) return "pago";
+  if (c.vencimento < hoje) return "atrasado";
+  if (c.agendado_para) return "agendado";
+  if (c.vencimento === hoje) return "vence_hoje";
+  return "a_vencer";
+}
+
+function somarMeses(s, meses, dia) {
+  const [a, m] = s.split("-").map(Number);
+  const alvo = new Date(a, m - 1 + meses, 1);
+  const ultimo = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate();
+  alvo.setDate(Math.min(dia, ultimo));
+  return iso(alvo);
+}
+
+function dividir(total, n) {
+  const base = Math.floor(total / n);
+  return Array.from({ length: n }, (_, i) => i === 0 ? base + (total - base * n) : base);
+}
+
+function centavos(texto) {
+  let t = String(texto).trim().replace(/[^\d.,]/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  const v = Math.round(parseFloat(t) * 100);
+  return Number.isFinite(v) ? v : NaN;
+}
+
+function modulo10(num) {
+  let soma = 0, peso = 2;
+  for (let i = num.length - 1; i >= 0; i--) {
+    const p = Number(num[i]) * peso;
+    soma += Math.floor(p / 10) + (p % 10);
+    peso = peso === 2 ? 1 : 2;
+  }
+  const r = soma % 10;
+  return r === 0 ? 0 : 10 - r;
+}
+
+function lerLinhaDigitavel(texto) {
+  const n = String(texto).replace(/\D/g, "");
+  if (n.length !== 47) throw new Error("A linha digitável de boleto bancário deve ter 47 dígitos.");
+  const campos = [[n.slice(0, 9), n[9]], [n.slice(10, 20), n[20]], [n.slice(21, 31), n[31]]];
+  campos.forEach(([c, dv], i) => { if (modulo10(c) !== Number(dv)) throw new Error(`Dígito verificador do campo ${i + 1} não confere.`); });
+  const fator = Number(n.slice(33, 37));
+  const valor = Number(n.slice(37, 47));
+  let venc = null;
+  if (fator > 0) {
+    const cand = [somarDias("1997-10-07", fator)];
+    if (fator >= 1000) cand.push(somarDias("2025-02-22", fator - 1000));
+    const hoje = hojeISO();
+    venc = cand.sort((a, b) => Math.abs(diasEntre(hoje, a)) - Math.abs(diasEntre(hoje, b)))[0];
+  }
+  return { linha: n, valor, vencimento: venc };
+}
+
+/* ------------------------------------------------------------- dados */
+function novoId() {
+  return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).replace(/[^a-zA-Z0-9]/g, "").slice(0, 20);
+}
+
+function limpar(dados) {
+  const out = {};
+  for (const k of CAMPOS) if (dados[k] !== undefined) out[k] = dados[k] === "" ? null : dados[k];
+  return out;
+}
+
+async function comRetentativa(fn) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (i < 4 && (e?.code === "resource_exhausted" || e?.code === "unavailable")) {
+        await new Promise((r) => setTimeout(r, 400 * (i + 1) + Math.random() * 300));
+        continue;
+      }
+      throw new Error(e?.code === "quota_exceeded" ? "Limite de armazenamento atingido. Exclua contas antigas." : (e?.message || "Não foi possível salvar."));
+    }
+  }
+}
+
+async function gravar(id, dados) {
+  const doc = limpar(dados);
+  if (!colecao) {
+    const i = contas.findIndex((c) => c.id === id);
+    if (i >= 0) contas[i] = { ...contas[i], ...doc }; else contas.push({ id, ...doc });
+    desenhar();
+    return;
+  }
+  const atual = contas.find((c) => c.id === id);
+  const corpo = limpar({ ...(atual || {}), ...doc });
+  await comRetentativa(() => colecao.doc(id).set(corpo));
+}
+
+async function apagar(id) {
+  if (!colecao) { contas = contas.filter((c) => c.id !== id); desenhar(); return; }
+  await comRetentativa(() => colecao.doc(id).delete());
+}
+
+async function conectar() {
+  const nota = $("#estadoDados");
+  const timer = setTimeout(() => { nota.textContent = "Não foi possível carregar suas contas ainda. Verifique a conexão."; nota.className = "nota alerta"; }, 10000);
+  let db = null;
+  try { db = window.claude?.use ? await window.claude.use("db") : null; } catch { db = null; }
+  try { downloads = window.claude?.use ? await window.claude.use("downloads") : null; } catch { downloads = null; }
+  $("#btnCalendario").hidden = !downloads;
+  if (!db) {
+    clearTimeout(timer);
+    nota.textContent = "Modo de demonstração: entre na sua conta Claude para salvar as contas.";
+    nota.className = "nota alerta";
+    desenhar();
+    return;
+  }
+  colecao = db.collection("contas");
+  colecao.onSnapshot((snap) => {
+    contas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (!snap.metadata.fromCache) { clearTimeout(timer); nota.textContent = "Contas salvas na sua conta Claude — abra este link no celular ou no computador."; nota.className = "nota"; }
+    desenhar();
+  }, (e) => {
+    clearTimeout(timer);
+    nota.textContent = "Não foi possível acessar as contas agora. Recarregue a página mais tarde.";
+    nota.className = "nota alerta";
+  });
+}
+
+/* ---------------------------------------------------------- desenho */
+function avisar(texto) {
+  const el = $("#aviso");
+  el.textContent = texto;
+  el.classList.add("visivel");
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => el.classList.remove("visivel"), 2600);
+}
+
+function nomeMes(mes) {
+  const [a, m] = mes.split("-").map(Number);
+  const t = new Date(a, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+function textoPrazo(c, st) {
+  if (st === "pago") return `paga em ${dataBR(c.pago_em)}`;
+  if (st === "agendado") return `agendada p/ ${dataBR(c.agendado_para)}`;
+  const d = diasEntre(hojeISO(), c.vencimento);
+  if (d < 0) return `${-d} dia(s) de atraso`;
+  if (d === 0) return "hoje";
+  return `em ${d} dia(s)`;
+}
+
+const nomeConta = (c) => c.descricao + (c.parcela_total ? ` (${c.parcela_numero}/${c.parcela_total})` : "");
+const soma = (l) => l.reduce((s, c) => s + (c.valor_centavos || 0), 0);
+const ordenar = (l) => l.sort((a, b) => a.vencimento.localeCompare(b.vencimento) || (a.parcela_numero || 0) - (b.parcela_numero || 0));
+
+function grupoLembrete() {
+  const hoje = hojeISO(), limite = somarDias(hoje, 3);
+  const g = { atrasadas: [], hoje: [], proximas: [] };
+  for (const c of contas) {
+    if (c.pago_em) continue;
+    if (c.vencimento < hoje) g.atrasadas.push(c);
+    else if (c.vencimento === hoje || c.agendado_para === hoje) g.hoje.push(c);
+    else if (c.vencimento <= limite) g.proximas.push(c);
+  }
+  Object.values(g).forEach(ordenar);
+  return g;
+}
+
+function textoLembrete(g) {
+  const linhas = [`Contas — ${dataBR(hojeISO())}`];
+  const bloco = (titulo, lista, det) => {
+    if (!lista.length) return;
+    linhas.push("", titulo);
+    lista.forEach((c) => {
+      linhas.push(`• ${nomeConta(c)} — ${moeda(c.valor_centavos)} — ${det(c)}`);
+      if (c.linha_digitavel) linhas.push(`  Código: ${c.linha_digitavel}`);
+    });
+  };
+  bloco("🔴 Atrasadas", g.atrasadas, (c) => `venceu ${dataBR(c.vencimento)}`);
+  bloco("🟠 Pagar hoje", g.hoje, (c) => c.vencimento === hojeISO() ? "vence hoje" : `vence ${dataBR(c.vencimento)}, agendada p/ hoje`);
+  bloco("🔵 Próximos 3 dias", g.proximas, (c) => `vence ${dataBR(c.vencimento)}`);
+  linhas.push("", `Total: ${moeda(soma([...g.atrasadas, ...g.hoje, ...g.proximas]))}`);
+  return linhas.join("\n");
+}
+
+function desenharLembrete() {
+  const g = grupoLembrete();
+  const el = $("#lembrete");
+  const todas = [...g.atrasadas, ...g.hoje, ...g.proximas];
+  el.hidden = !todas.length;
+  if (!todas.length) return;
+  el.classList.toggle("tem-atraso", g.atrasadas.length > 0);
+  const partes = [];
+  if (g.atrasadas.length) partes.push(`${g.atrasadas.length} atrasada(s)`);
+  if (g.hoje.length) partes.push(`${g.hoje.length} para hoje`);
+  if (g.proximas.length) partes.push(`${g.proximas.length} nos próximos 3 dias`);
+  const item = (c, cor, det) => `<li><span><span class="status ${cor}">${det}</span> ${esc(nomeConta(c))}</span><b>${moeda(c.valor_centavos)}</b></li>`;
+  el.innerHTML = `<header><h2>Lembrete de hoje: ${partes.join(", ")}</h2>
+      <button class="link" data-acao="copiar-lembrete">Copiar lembrete</button></header>
+    <ul>${g.atrasadas.map((c) => item(c, "atrasado", `venceu ${dataBR(c.vencimento).slice(0, 5)}`)).join("")}
+      ${g.hoje.map((c) => item(c, "vence_hoje", "hoje")).join("")}
+      ${g.proximas.map((c) => item(c, "a_vencer", dataBR(c.vencimento).slice(0, 5))).join("")}</ul>`;
+}
+
+function desenharResumo() {
+  const [inicio, fim] = [`${estado.mes}-01`, `${estado.mes}-31`];
+  const doMes = contas.filter((c) => c.vencimento >= inicio && c.vencimento <= fim);
+  const hoje = hojeISO(), limite = somarDias(hoje, 7);
+  const atrasadas = contas.filter((c) => statusDe(c) === "atrasado");
+  const proximas = contas.filter((c) => !c.pago_em && c.vencimento >= hoje && c.vencimento <= limite);
+  const agendado = soma(doMes.filter((c) => statusDe(c) === "agendado"));
+  const cartoes = [
+    ["Total do mês", moeda(soma(doMes)), "", `${doMes.length} conta(s)`],
+    ["Pago", moeda(soma(doMes.filter((c) => c.pago_em))), "ok", ""],
+    ["Em aberto", moeda(soma(doMes.filter((c) => !c.pago_em))), "", agendado ? `${moeda(agendado)} agendado` : ""],
+    ["Próximos 7 dias", moeda(soma(proximas)), "", `${proximas.length} conta(s)`],
+    ["Atrasadas", moeda(soma(atrasadas)), atrasadas.length ? "alerta" : "", `${atrasadas.length} conta(s)`],
+  ];
+  $("#cartoes").innerHTML = cartoes.map(([t, v, c, s]) => `<div class="cartao ${c}"><span>${t}</span><strong>${v}</strong>${s ? `<small>${s}</small>` : ""}</div>`).join("");
+}
+
+function desenharContas() {
+  const [inicio, fim] = [`${estado.mes}-01`, `${estado.mes}-31`];
+  const busca = estado.busca.toLowerCase();
+  const lista = ordenar(contas.filter((c) => c.vencimento >= inicio && c.vencimento <= fim
+    && (!estado.status || statusDe(c) === estado.status)
+    && (!busca || [c.descricao, c.beneficiario, c.observacao].some((t) => (t || "").toLowerCase().includes(busca)))));
+  $("#semContas").hidden = lista.length > 0;
+  $("#listaContas").innerHTML = lista.map((c) => {
+    const st = statusDe(c);
+    const parcela = c.parcela_total ? `<span class="tag">${c.parcela_numero}/${c.parcela_total}</span>` : "";
+    const sub = [c.beneficiario, c.observacao].filter(Boolean).map(esc).join(" · ");
+    const id = esc(c.id);
+    const acoes = st === "pago"
+      ? `<button class="link" data-acao="desfazer" data-id="${id}" title="Desfazer pagamento">Desfazer</button>`
+      : `${c.agendado_para ? `<button class="link" data-acao="desagendar" data-id="${id}" title="Cancelar agendamento">Desagendar</button>` : `<button class="link" data-acao="agendar" data-id="${id}">Agendar</button>`}<button class="link" data-acao="pagar" data-id="${id}">Pagar</button>`;
+    return `<tr>
+      <td class="c-venc">${dataBR(c.vencimento)}<small>${textoPrazo(c, st)}</small></td>
+      <td class="c-desc">${esc(c.descricao)}${parcela}${sub ? `<small>${sub}</small>` : ""}</td>
+      <td class="c-cat">${esc(c.categoria || "—")}</td>
+      <td class="c-valor num">${moeda(c.valor_centavos)}</td>
+      <td class="c-status"><span class="status ${st}">${ROTULOS[st]}</span></td>
+      <td class="acoes">${acoes}${c.linha_digitavel ? `<button class="link" data-acao="copiar" data-id="${id}" title="Copiar linha digitável">Copiar</button>` : ""}<button class="link" data-acao="editar" data-id="${id}">Editar</button><button class="link perigo" data-acao="excluir" data-id="${id}">Excluir</button></td>
+    </tr>`;
+  }).join("");
+}
+
+function parcelamentos() {
+  const grupos = {};
+  for (const c of contas) if (c.parcelamento_id) (grupos[c.parcelamento_id] ||= []).push(c);
+  return Object.entries(grupos).map(([id, ps]) => {
+    ps.sort((a, b) => (a.parcela_numero || 0) - (b.parcela_numero || 0));
+    const abertas = ps.filter((p) => !p.pago_em);
+    return { id, parcelas: ps, descricao: ps[0].descricao, beneficiario: ps[0].beneficiario,
+      pagas: ps.length - abertas.length, total: soma(ps), pago: soma(ps.filter((p) => p.pago_em)),
+      proximo: abertas.map((p) => p.vencimento).sort()[0] || null };
+  }).sort((a, b) => (a.proximo || "9999").localeCompare(b.proximo || "9999"));
+}
+
+function desenharParcelamentos() {
+  const lista = parcelamentos();
+  $("#semParcelamentos").hidden = lista.length > 0;
+  $("#listaParcelamentos").innerHTML = lista.map((p) => {
+    const pct = Math.round((p.pagas / p.parcelas.length) * 100);
+    return `<article class="parc">
+      <header><h3>${esc(p.descricao)}${p.beneficiario ? ` <span class="info">· ${esc(p.beneficiario)}</span>` : ""}</h3>
+        <div class="info">${p.pagas}/${p.parcelas.length} pagas · ${moeda(p.pago)} de ${moeda(p.total)}</div></header>
+      <div class="barra"><div style="width:${pct}%"></div></div>
+      <div class="info">${p.proximo ? `Próxima parcela: ${dataBR(p.proximo)} · falta ${moeda(p.total - p.pago)}` : "Quitado"}</div>
+      <div class="bolinhas">${p.parcelas.map((c) => { const st = statusDe(c); return `<span class="status ${st}" title="${dataBR(c.vencimento)} · ${moeda(c.valor_centavos)} · ${ROTULOS[st]}">${c.parcela_numero}</span>`; }).join("")}</div>
+      <div style="text-align:right;margin-top:.4rem"><button class="link perigo" data-acao="excluir-parc" data-id="${esc(p.id)}">Excluir parcelamento</button></div>
+    </article>`;
+  }).join("");
+}
+
+function desenharCategorias() {
+  const todas = new Set(["Moradia", "Energia", "Água", "Internet", "Cartão", "Educação", "Saúde", "Impostos", "Compras"]);
+  contas.forEach((c) => c.categoria && todas.add(c.categoria));
+  $("#categorias").innerHTML = [...todas].sort().map((c) => `<option value="${esc(c)}">`).join("");
+}
+
+function desenhar() {
+  $("#mesAtual").textContent = nomeMes(estado.mes);
+  desenharLembrete();
+  desenharResumo();
+  desenharContas();
+  desenharParcelamentos();
+  desenharCategorias();
+}
+
+/* -------------------------------------------------------- diálogos */
+function abrirBoleto(conta = null) {
+  const f = $("#formBoleto");
+  f.reset();
+  $("#erroBoleto").textContent = ""; $("#erroLinha").textContent = "";
+  estado.editando = conta?.id ?? null;
+  $("#tituloBoleto").textContent = conta ? "Editar conta" : "Novo boleto";
+  $("#linhaAgendar").hidden = !!conta;
+  if (conta) {
+    for (const k of ["descricao", "beneficiario", "categoria", "observacao", "vencimento", "linha_digitavel"]) f[k].value = conta[k] ?? "";
+    f.valor.value = (conta.valor_centavos / 100).toFixed(2).replace(".", ",");
+  } else f.vencimento.value = hojeISO();
+  $("#dlgBoleto").showModal();
+}
+
+async function salvarBoleto(f) {
+  const valor = centavos(f.valor.value);
+  if (!(valor > 0)) throw new Error("Informe um valor maior que zero.");
+  if (!f.descricao.value.trim()) throw new Error("Informe a descrição.");
+  if (!f.vencimento.value) throw new Error("Informe o vencimento.");
+  const linha = f.linha_digitavel.value.replace(/\D/g, "") || null;
+  const dados = { descricao: f.descricao.value.trim(), beneficiario: f.beneficiario.value.trim() || null,
+    categoria: f.categoria.value.trim() || null, observacao: f.observacao.value.trim() || null,
+    valor_centavos: valor, vencimento: f.vencimento.value, linha_digitavel: linha };
+  if (estado.editando) {
+    await gravar(estado.editando, dados);
+    avisar("Conta atualizada.");
+  } else {
+    dados.agendado_para = f.agendar.checked ? (f.agendado_para.value || dados.vencimento) : null;
+    dados.pago_em = null; dados.criado_em = new Date().toISOString();
+    await gravar(novoId(), dados);
+    avisar("Boleto cadastrado.");
+  }
+}
+
+function abrirParcelamento() {
+  const f = $("#formParcelamento");
+  f.reset();
+  f.primeiro_vencimento.value = hojeISO();
+  $("#erroParcelamento").textContent = "";
+  previa();
+  $("#dlgParcelamento").showModal();
+}
+
+function planoParcelas(f) {
+  const n = parseInt(f.quantidade.value, 10);
+  const valor = centavos(f.valor.value);
+  const inicio = f.primeiro_vencimento.value;
+  if (!(n >= 1 && n <= 120) || !(valor > 0) || !inicio) return null;
+  if (f.modo.value === "total" && valor < n) return null;
+  const valores = f.modo.value === "total" ? dividir(valor, n) : Array(n).fill(valor);
+  const dia = Number(inicio.slice(8, 10)), passo = Number(f.intervalo_meses.value);
+  return valores.map((v, i) => ({ valor: v, vencimento: somarMeses(inicio, i * passo, dia) }));
+}
+
+function previa() {
+  const plano = planoParcelas($("#formParcelamento"));
+  $("#previa").innerHTML = plano ? `<strong>${plano.length}× — total ${moeda(soma(plano.map((p) => ({ valor_centavos: p.valor }))))}</strong><br>` +
+    plano.map((p, i) => `${i + 1}ª: ${dataBR(p.vencimento)} — ${moeda(p.valor)}`).join("<br>") : "";
+}
+
+async function salvarParcelamento(f) {
+  if (!f.descricao.value.trim()) throw new Error("Informe a descrição.");
+  const plano = planoParcelas(f);
+  if (!plano) throw new Error("Confira o valor, a quantidade (1 a 120) e o 1º vencimento.");
+  const grupo = novoId(), botao = $("#btnGerar");
+  const base = { descricao: f.descricao.value.trim(), beneficiario: f.beneficiario.value.trim() || null,
+    categoria: f.categoria.value.trim() || null, observacao: null, linha_digitavel: null, pago_em: null,
+    parcelamento_id: grupo, parcela_total: plano.length, criado_em: new Date().toISOString() };
+  botao.disabled = true;
+  try {
+    for (let i = 0; i < plano.length; i++) {
+      botao.textContent = `Salvando ${i + 1}/${plano.length}…`;
+      await gravar(`${grupo}-${pad(i + 1)}`, { ...base, parcela_numero: i + 1, valor_centavos: plano[i].valor,
+        vencimento: plano[i].vencimento, agendado_para: f.agendar_no_vencimento.checked ? plano[i].vencimento : null });
+    }
+  } finally { botao.disabled = false; botao.textContent = "Gerar parcelas"; }
+  avisar(`${plano.length} parcelas geradas.`);
+}
+
+let acaoData = null;
+function pedirData(titulo, texto, padrao, acao) {
+  $("#tituloData").textContent = titulo;
+  $("#textoData").textContent = texto;
+  $("#formData").data.value = padrao;
+  $("#erroData").textContent = "";
+  acaoData = acao;
+  $("#dlgData").showModal();
+}
+
+let acaoConfirmar = null;
+function confirmar(texto, acao) {
+  $("#textoConfirmar").textContent = texto;
+  acaoConfirmar = acao;
+  $("#dlgConfirmar").showModal();
+}
+
+async function copiar(texto, msg) {
+  try { await navigator.clipboard.writeText(texto); avisar(msg); }
+  catch { avisar("Não foi possível copiar neste navegador."); }
+}
+
+function calendarioICS() {
+  const escI = (t) => t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  const carimbo = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const l = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//boletos-parcelas//PT-BR", "CALSCALE:GREGORIAN"];
+  for (const c of contas) {
+    if (c.pago_em) continue;
+    const dia = c.agendado_para || c.vencimento;
+    const titulo = `Pagar: ${nomeConta(c)} — ${moeda(c.valor_centavos)}`;
+    l.push("BEGIN:VEVENT", `UID:${c.id}@boletos-parcelas`, `DTSTAMP:${carimbo}`,
+      `DTSTART;VALUE=DATE:${dia.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${somarDias(dia, 1).replace(/-/g, "")}`,
+      `SUMMARY:${escI(titulo)}`, `DESCRIPTION:${escI("Vencimento " + dataBR(c.vencimento))}`,
+      "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:${escI(titulo)}`, "END:VALARM", "END:VEVENT");
+  }
+  l.push("END:VCALENDAR");
+  return l.join("\r\n") + "\r\n";
+}
+
+async function executar(b) {
+  const { acao, id } = b.dataset;
+  const c = contas.find((x) => x.id === id);
+  switch (acao) {
+    case "agendar":
+      pedirData("Agendar pagamento", `${c.descricao} — ${moeda(c.valor_centavos)}, vence em ${dataBR(c.vencimento)}`,
+        c.vencimento < hojeISO() ? hojeISO() : c.vencimento, async (data) => { await gravar(id, { agendado_para: data }); avisar(`Pagamento agendado para ${dataBR(data)}.`); });
+      break;
+    case "pagar":
+      pedirData("Registrar pagamento", `${c.descricao} — ${moeda(c.valor_centavos)}`, hojeISO(),
+        async (data) => { await gravar(id, { pago_em: data }); avisar("Pagamento registrado."); });
+      break;
+    case "desagendar": await gravar(id, { agendado_para: null }); avisar("Agendamento cancelado."); break;
+    case "desfazer": await gravar(id, { pago_em: null }); avisar("Pagamento desfeito."); break;
+    case "copiar": await copiar(c.linha_digitavel, "Linha digitável copiada."); break;
+    case "copiar-lembrete": await copiar(textoLembrete(grupoLembrete()), "Lembrete copiado — cole no WhatsApp ou onde quiser."); break;
+    case "editar": abrirBoleto(c); break;
+    case "excluir": confirmar(`Excluir “${c.descricao}”?`, async () => { await apagar(id); avisar("Conta excluída."); }); break;
+    case "excluir-parc": {
+      const ps = contas.filter((x) => x.parcelamento_id === id);
+      confirmar(`Excluir o parcelamento e todas as ${ps.length} parcelas?`, async () => {
+        for (const p of ps) await apagar(p.id);
+        avisar("Parcelamento excluído.");
+      });
+      break;
+    }
+  }
+}
+
+/* ---------------------------------------------------------- eventos */
+function ligar(form, dlg, erro, salvar) {
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (erro) erro.textContent = "";
+    try { await salvar(form); dlg.close(); }
+    catch (err) { if (erro) erro.textContent = err.message; else avisar(err.message); }
+  });
+}
+ligar($("#formBoleto"), $("#dlgBoleto"), $("#erroBoleto"), salvarBoleto);
+ligar($("#formParcelamento"), $("#dlgParcelamento"), $("#erroParcelamento"), salvarParcelamento);
+ligar($("#formData"), $("#dlgData"), $("#erroData"), (f) => acaoData(f.data.value));
+ligar($("#formConfirmar"), $("#dlgConfirmar"), null, () => acaoConfirmar());
+$$("[data-fechar]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
+
+$("#btnLerLinha").addEventListener("click", () => {
+  const f = $("#formBoleto");
+  $("#erroLinha").textContent = "";
+  try {
+    const d = lerLinhaDigitavel(f.linha_digitavel.value);
+    f.linha_digitavel.value = d.linha;
+    if (d.valor > 0) f.valor.value = (d.valor / 100).toFixed(2).replace(".", ",");
+    if (d.vencimento) f.vencimento.value = d.vencimento;
+    avisar("Valor e vencimento preenchidos pelo código.");
+  } catch (e) { $("#erroLinha").textContent = e.message; }
+});
+$("#formBoleto").agendado_para.addEventListener("input", (e) => { $("#formBoleto").agendar.checked = !!e.target.value; });
+$("#formParcelamento").addEventListener("input", previa);
+$("#btnNovoBoleto").addEventListener("click", () => abrirBoleto());
+$("#btnNovoParcelamento").addEventListener("click", abrirParcelamento);
+$("#btnCalendario").addEventListener("click", async () => {
+  try { await downloads.save({ filename: "boletos.ics", data: new Blob([calendarioICS()], { type: "text/calendar" }) }); }
+  catch { avisar("Download cancelado."); }
+});
+const mudarMes = (delta) => {
+  const [a, m] = estado.mes.split("-").map(Number);
+  const d = new Date(a, m - 1 + delta, 1);
+  estado.mes = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+  desenhar();
+};
+$("#mesAnterior").addEventListener("click", () => mudarMes(-1));
+$("#mesSeguinte").addEventListener("click", () => mudarMes(1));
+$("#filtroStatus").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $$("#filtroStatus button").forEach((x) => x.classList.toggle("ativo", x === b));
+  estado.status = b.dataset.status; desenharContas();
+});
+let tBusca;
+$("#busca").addEventListener("input", (e) => { clearTimeout(tBusca); tBusca = setTimeout(() => { estado.busca = e.target.value.trim(); desenharContas(); }, 200); });
+$$(".abas button").forEach((b) => b.addEventListener("click", () => {
+  $$(".abas button").forEach((x) => x.classList.toggle("ativa", x === b));
+  $("#abaContas").hidden = b.dataset.aba !== "contas";
+  $("#abaParcelamentos").hidden = b.dataset.aba !== "parcelamentos";
+}));
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-acao]");
+  if (b) executar(b).catch((err) => avisar(err.message));
+});
+
+desenhar();
+conectar();
+}
+</script>
+</body>
+</html>
