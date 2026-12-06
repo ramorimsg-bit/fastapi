@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agendamento de Boletos e Parcelas</title>
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <h1>Boletos &amp; Parcelas</h1>
+  <div class="mes">
+    <button class="icone" id="mesAnterior" aria-label="Mês anterior">‹</button>
+    <strong id="mesAtual"></strong>
+    <button class="icone" id="mesSeguinte" aria-label="Próximo mês">›</button>
+  </div>
+  <div class="acoes-topo">
+    <button class="secundario" id="btnLembretes">🔔 Lembretes</button>
+    <button class="secundario" id="btnCalendario" title="Baixar arquivo .ics com lembretes">Exportar calendário</button>
+    <button class="secundario" id="btnNovoParcelamento">+ Parcelamento</button>
+    <button id="btnNovoBoleto">+ Boleto</button>
+  </div>
+</header>
+
+<main>
+  <section class="cartoes" id="cartoes"></section>
+
+  <nav class="abas" role="tablist">
+    <button role="tab" class="ativa" data-aba="contas">Contas do mês</button>
+    <button role="tab" data-aba="parcelamentos">Parcelamentos</button>
+  </nav>
+
+  <section id="abaContas">
+    <div class="filtros">
+      <div class="chips" id="filtroStatus">
+        <button data-status="" class="ativo">Todas</button>
+        <button data-status="atrasado">Atrasadas</button>
+        <button data-status="vence_hoje">Vencem hoje</button>
+        <button data-status="a_vencer">A vencer</button>
+        <button data-status="agendado">Agendadas</button>
+        <button data-status="pago">Pagas</button>
+      </div>
+      <input type="search" id="busca" placeholder="Buscar descrição ou beneficiário">
+    </div>
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr>
+          <th>Vencimento</th><th>Descrição</th><th>Categoria</th>
+          <th class="num">Valor</th><th>Situação</th><th></th>
+        </tr></thead>
+        <tbody id="listaContas"></tbody>
+      </table>
+      <p class="vazio" id="semContas" hidden>Nenhuma conta neste mês. Use “+ Boleto” ou “+ Parcelamento”.</p>
+    </div>
+  </section>
+
+  <section id="abaParcelamentos" hidden>
+    <div id="listaParcelamentos" class="parcelamentos"></div>
+    <p class="vazio" id="semParcelamentos" hidden>Nenhum parcelamento cadastrado.</p>
+  </section>
+</main>
+
+<!-- Boleto -->
+<dialog id="dlgBoleto">
+  <form method="dialog" id="formBoleto">
+    <h2 id="tituloBoleto">Novo boleto</h2>
+    <label>Linha digitável <small>(opcional — preenche valor e vencimento)</small>
+      <div class="linha">
+        <input name="linha_digitavel" inputmode="numeric" placeholder="00000.00000 00000.000000 00000.000000 0 00000000000000">
+        <button type="button" class="secundario" id="btnLerLinha">Ler</button>
+      </div>
+      <span class="erro" id="erroLinha"></span>
+    </label>
+    <label>Descrição<input name="descricao" required maxlength="120" placeholder="Ex.: Conta de luz"></label>
+    <div class="grade">
+      <label>Beneficiário<input name="beneficiario" maxlength="120"></label>
+      <label>Categoria<input name="categoria" list="categorias" maxlength="60"></label>
+    </div>
+    <div class="grade">
+      <label>Valor (R$)<input name="valor" required inputmode="decimal" placeholder="0,00"></label>
+      <label>Vencimento<input name="vencimento" type="date" required></label>
+    </div>
+    <label class="check"><input type="checkbox" name="agendar"> Agendar pagamento para
+      <input name="agendado_para" type="date"></label>
+    <label>Observação<textarea name="observacao" rows="2" maxlength="500"></textarea></label>
+    <span class="erro" id="erroBoleto"></span>
+    <footer><button value="cancel" formnovalidate class="secundario">Cancelar</button><button id="salvarBoleto" value="ok">Salvar</button></footer>
+  </form>
+</dialog>
+
+<!-- Parcelamento -->
+<dialog id="dlgParcelamento">
+  <form method="dialog" id="formParcelamento">
+    <h2>Novo parcelamento</h2>
+    <label>Descrição<input name="descricao" required maxlength="120" placeholder="Ex.: Geladeira"></label>
+    <div class="grade">
+      <label>Beneficiário<input name="beneficiario" maxlength="120"></label>
+      <label>Categoria<input name="categoria" list="categorias" maxlength="60"></label>
+    </div>
+    <div class="grade">
+      <label>Informar
+        <select name="modo"><option value="total">Valor total</option><option value="parcela">Valor da parcela</option></select>
+      </label>
+      <label>Valor (R$)<input name="valor" required inputmode="decimal" placeholder="0,00"></label>
+    </div>
+    <div class="grade tres">
+      <label>Parcelas<input name="quantidade" type="number" min="1" max="120" value="10" required></label>
+      <label>1º vencimento<input name="primeiro_vencimento" type="date" required></label>
+      <label>A cada
+        <select name="intervalo_meses"><option value="1">1 mês</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select>
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" name="agendar_no_vencimento"> Agendar cada parcela para o dia do vencimento</label>
+    <div class="previa" id="previa"></div>
+    <span class="erro" id="erroParcelamento"></span>
+    <footer><button value="cancel" formnovalidate class="secundario">Cancelar</button><button value="ok">Gerar parcelas</button></footer>
+  </form>
+</dialog>
+
+<!-- Agendar / pagar -->
+<dialog id="dlgData">
+  <form method="dialog" id="formData">
+    <h2 id="tituloData"></h2>
+    <p id="textoData" class="suave"></p>
+    <label>Data<input name="data" type="date" required></label>
+    <span class="erro" id="erroData"></span>
+    <footer><button value="cancel" formnovalidate class="secundario">Cancelar</button><button value="ok">Confirmar</button></footer>
+  </form>
+</dialog>
+
+<!-- Lembretes -->
+<dialog id="dlgLembretes">
+  <form method="dialog" id="formLembretes">
+    <h2>Lembrete diário</h2>
+    <div id="lemConfig" class="suave"></div>
+    <h3 class="sub">Prévia de hoje</h3>
+    <div class="previa-lembrete"><strong id="lemAssunto"></strong><pre id="lemTexto"></pre></div>
+    <h3 class="sub">Últimos envios</h3>
+    <ul id="lemEnvios" class="envios"></ul>
+    <span class="erro" id="erroLembretes"></span>
+    <footer><button value="cancel" formnovalidate class="secundario">Fechar</button><button value="ok" id="btnEnviarAgora">Enviar agora</button></footer>
+  </form>
+</dialog>
+
+<datalist id="categorias"></datalist>
+<div id="aviso" class="aviso" role="status"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
