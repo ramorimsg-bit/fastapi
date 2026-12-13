@@ -1,6 +1,6 @@
 ---
 name: video-montagem-pollo-decor
-description: "Gera o vídeo vertical (1080x1920, MP4) de instruções de montagem de móveis da Pollo Decor (estantes de nichos, mesas, aparadores e outros 'Monte você mesmo'), em animação 3D: abertura, cada etapa com as peças entrando em destaque terracota, zoom nos pontos de parafuso, tela 'Pronto' com giro de câmera e cartão final com logo e nome do produto, tudo no padrão do Manual da Marca (paleta oficial e fonte Jost). Para as peças ficarem idênticas às reais, importa o arquivo 3D do projeto (GLB/OBJ/STL, exportado do SketchUp, Promob ou AutoCAD) ou o desenho de corte (DXF/SVG), e gera uma prancha de conferência (frente, lateral, topo e perspectiva ao lado da foto real) para aprovação antes do vídeo. Também transforma um vídeo anexado (filmagem da montagem real, vídeo de fornecedor, tutorial, animação antiga) em animação 3D: extrai quadros, textos e fala, monta a ficha do produto e confirma as dúvidas antes de renderizar. Use quando pedirem vídeo de montagem, tutorial de montagem, passo a passo animado, 'vídeo igual ao da Estante Ventrone', ou quando anexarem um vídeo de montagem de qualquer produto Pollo Decor."
+description: "Gera o vídeo vertical em 4K (2160x3840, MP4; Full HD com --hd) de instruções de montagem de móveis da Pollo Decor (estantes de nichos, mesas, aparadores e outros 'Monte você mesmo'), em animação 3D: abertura, cada etapa com as peças entrando em destaque terracota, zoom nos pontos de parafuso, tela 'Pronto' com giro de câmera e cartão final com logo e nome do produto, tudo no padrão do Manual da Marca (paleta oficial e fonte Jost). Para as peças ficarem idênticas às reais, importa o arquivo 3D do projeto (GLB/OBJ/STL, exportado do SketchUp, Promob ou AutoCAD) ou o desenho de corte (DXF/SVG), e gera uma prancha de conferência (frente, lateral, topo e perspectiva ao lado da foto real) para aprovação antes do vídeo. Também transforma um vídeo anexado (filmagem da montagem real, vídeo de fornecedor, tutorial, animação antiga) em animação 3D: extrai quadros, textos e fala, monta a ficha do produto e confirma as dúvidas antes de renderizar. Use quando pedirem vídeo de montagem, tutorial de montagem, passo a passo animado, 'vídeo igual ao da Estante Ventrone', ou quando anexarem um vídeo de montagem de qualquer produto Pollo Decor."
 ---
 
 # Vídeo de montagem Pollo Decor
@@ -201,9 +201,10 @@ Corrija a ficha e gere a prévia de novo até ficar certo. Ela leva poucos segun
 
 ### 5. Renderizar o vídeo
 ```bash
-node <pasta-da-skill>/scripts/render.mjs ficha.json saida.mp4            # 30 fps, ~1 min de render para 35 s de vídeo
+node <pasta-da-skill>/scripts/render.mjs ficha.json saida.mp4         # 4K vertical (2160x3840), 30 fps
+node <pasta-da-skill>/scripts/render.mjs ficha.json saida_hd.mp4 --hd # Full HD (1080x1920), reduzido do 4K
 ```
-Opções: `--fps 24`, `--qualidade 18` (CRF do x264; menor é melhor e mais pesado). Depois extraia 3 ou 4 quadros com ffmpeg para conferir e entregue o MP4 com `SendUserFile`, resumindo em poucas linhas (duração, etapas, o que foi aproximado).
+Tudo é desenhado em escala 2, então o 4K sai nítido e o Full HD fica com as bordas suavizadas. Entregue as duas versões: o 4K para arquivo, site e YouTube, e o Full HD para WhatsApp e Instagram, que recomprimem arquivos grandes. Opções: `--fps 24`, `--qualidade 14` (CRF do x264; menor é melhor e mais pesado). Depois extraia 3 ou 4 quadros com ffmpeg para conferir e entregue o MP4 com `SendUserFile`, resumindo em poucas linhas (duração, etapas, o que foi aproximado).
 
 ## Visual (Manual da Marca Pollo Decor 2025)
 Só as cores da paleta, mais branco. Não invente tons.

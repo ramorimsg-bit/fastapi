@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Gera o video de montagem Pollo Decor a partir de uma ficha JSON.
 // Uso:
-//   node render.mjs ficha.json saida.mp4            -> video completo (1080x1920, 30 fps)
+//   node render.mjs ficha.json saida.mp4            -> video completo em 4K vertical (2160x3840, 30 fps)
+//   node render.mjs ficha.json saida.mp4 --hd       -> Full HD (1080x1920), reduzido do 4K (bordas mais limpas)
 //   node render.mjs ficha.json saida.mp4 --previa   -> so a folha de previa (PNG) com os momentos-chave
 //   node render.mjs ficha.json saida.mp4 --quadro 22  -> so o quadro do segundo 22, em PNG grande (para conferir a modelagem)
 //   node render.mjs ficha.json saida.mp4 --conferencia [--foto real.jpg] [--angulo -40,24] [--so pe1,pe2]
 //        -> prancha de conferencia: frente, lado, topo e perspectiva do produto montado (+ foto real ao lado)
-//   opcoes: --fps 30   --qualidade 18 (CRF do x264; menor = melhor)
+//   opcoes: --fps 30   --qualidade 14 (CRF do x264; menor = melhor)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +29,8 @@ const PREVIA = args.includes('--previa');
 const QUADRO = opt('--quadro', null);
 const CONFERENCIA = args.includes('--conferencia');
 const FPS = Number(opt('--fps', 30));
-const CRF = String(opt('--qualidade', 18));
+const CRF = String(opt('--qualidade', 14));
+const HD = args.includes('--hd');   // padrao: 4K; tudo e desenhado em escala 2 (2160x3840)
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fichaDir = path.dirname(path.resolve(fichaArq));
@@ -71,7 +73,7 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${srv.address().port}/scripts/player.html`;
 
 const browser = await chromium.launch({args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
-const page = await browser.newPage({viewport: {width: 1080, height: 1920}, deviceScaleFactor: 1});
+const page = await browser.newPage({viewport: {width: 1080, height: 1920}, deviceScaleFactor: 2});
 page.on('pageerror', e => console.error('ERRO NA PAGINA:', e.message));
 page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !m.text().includes('GL Driver')) console.error('console:', m.text()); });
 await page.goto(url);
@@ -148,7 +150,9 @@ if (CONFERENCIA) {
 } else {
   const total = Math.round(info.duracao * FPS);
   const {p, fim} = ffmpeg(['-f', 'image2pipe', '-framerate', String(FPS), '-i', '-',
-    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', CRF, '-preset', 'medium', '-movflags', '+faststart', saida]);
+    ...(HD ? ['-vf', 'scale=1080:1920:flags=lanczos'] : []),
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', CRF, '-preset', 'slow', '-tune', 'animation',
+    '-profile:v', 'high', '-level', HD ? '4.2' : '5.2', '-movflags', '+faststart', saida]);
   const t0 = Date.now();
   for (let f = 0; f < total; f++) {
     await escrever(p, await foto(f / FPS));

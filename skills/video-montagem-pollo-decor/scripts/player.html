@@ -334,8 +334,8 @@ function folgaPiso(os, theta) {
 
 function spriteMarcador(letra) {
   // marcador do ponto de fixacao: circulo marrom; com "letra", a letra da legenda no centro (A, B, C...)
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = c.height = 256;   // desenhado em 128, escala 2 (nitido em 4K)
+  const g = c.getContext('2d'); g.scale(2, 2);
   g.strokeStyle = COR.marcador; g.lineWidth = 6;
   g.beginPath(); g.arc(64,64,52,0,Math.PI*2); g.stroke();
   g.fillStyle = letra ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(64,64,49,0,Math.PI*2); g.fill();
@@ -354,7 +354,7 @@ const pecasDa = e => e.pecas || (e.nicho ? [e.nicho] : []);
 // ---------- cena ----------
 function montarCena() {
   renderer = new THREE.WebGLRenderer({canvas: $('palco'), antialias: true, preserveDrawingBuffer: true});
-  renderer.setPixelRatio(1);
+  renderer.setPixelRatio(window.devicePixelRatio || 1);   // escala 2 no render: 4K
   renderer.setSize(1080, 1010, false);
   renderer.setClearColor(COR.fundo, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
