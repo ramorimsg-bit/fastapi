@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montagem Pollo Decor</title>
+<meta name="claude:search" content="Aplicativo de montagem de móveis Pollo Decor em 3D. No manual, o cliente ou montador escolhe o produto e segue cada etapa da animação, gira a peça com o dedo, aproxima e vê as ferragens por letra. Na área de criação, a equipe monta a ficha de um produto novo (peças, etapas, parafusos e textos) com prévia 3D ao vivo e copia a ficha para gerar o vídeo. Visual marrom, areia e terracota com fonte Jost.">
+<style>
+@font-face{font-family:"Jost";src:url(lib/fonts/Jost-VariableFont_wght.ttf) format("truetype");font-weight:100 900;font-style:normal}
+:root{color-scheme:light dark;
+  --marrom:#5D4B3D;--verde:#868873;--terra:#B49D7D;--areia:#D3C3AA;
+  --bg:light-dark(#ffffff,#1e1813);--ink:light-dark(#4a3c31,#efe6da);--sub:light-dark(#7d6c5d,#bfb09c);
+  --card:light-dark(#f7f2eb,#2a221b);--line:light-dark(#e7ddcf,#3e3329);--acc:light-dark(#5D4B3D,#D3C3AA);
+  --campo:light-dark(#ffffff,#16110d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Jost",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--marrom);color:var(--areia);border-bottom:3px solid var(--terra);display:flex;align-items:center;gap:16px 28px;flex-wrap:wrap;padding:12px max(4vw,16px)}
+header img{height:42px;display:block}
+header .sec{font-weight:300;letter-spacing:.02em;color:var(--areia);opacity:.85}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav a{color:var(--areia);text-decoration:none;padding:9px 18px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;border:1.5px solid transparent}
+nav a:hover{border-color:var(--terra)}
+nav a[aria-current=page]{background:var(--areia);color:var(--marrom)}
+main{max-width:1320px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px) 56px}
+section[hidden]{display:none}
+h1{font-weight:400;font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 8px;color:var(--acc)}
+h2{font-weight:500;font-size:19px;margin:30px 0 12px;color:var(--acc)}
+h3{font-weight:500;font-size:17px;margin:0}
+p{margin:0 0 12px}
+.sub{color:var(--sub)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 26px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 18px;font:inherit;cursor:pointer;min-height:44px}
+.chip:hover{border-color:var(--terra)}
+.chip[aria-pressed=true]{background:var(--marrom);border-color:var(--marrom);color:#fff}
+.grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(22px,3.5vw,52px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.palco{position:relative;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 18px 44px rgba(70,45,25,.14);margin-inline:auto;touch-action:none;user-select:none}
+.palco iframe{position:absolute;left:0;top:0;width:1080px;height:1920px;border:0;transform-origin:0 0;pointer-events:none}
+.palco .toque{position:absolute;inset:0;cursor:grab}
+.palco .toque:active{cursor:grabbing}
+.palco .esp{position:absolute;inset:0;display:grid;place-items:center;background:#fff;color:var(--marrom);font-size:17px;transition:opacity .3s}
+.palco .esp.fora{opacity:0;pointer-events:none}
+.ctrl{display:flex;align-items:center;gap:8px 12px;margin-top:14px;flex-wrap:wrap}
+button{font:inherit}
+.btn{background:var(--marrom);color:#fff;border:0;border-radius:999px;padding:9px 20px;min-height:44px;cursor:pointer}
+:root[data-theme=dark] .btn{background:var(--areia);color:var(--marrom)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:var(--areia);color:var(--marrom)}}
+.btn.lin{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.lin:hover{border-color:var(--terra)}
+.btn.ico{width:44px;padding:0;display:inline-grid;place-items:center;font-size:20px;line-height:1}
+.btn:focus-visible,.chip:focus-visible,nav a:focus-visible,ol.etapas button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.trilho{position:relative;flex:1 1 220px}
+.trilho input{width:100%;accent-color:var(--terra);height:44px;margin:0;display:block}
+.trilho .marcas{position:absolute;left:8px;right:8px;top:2px;height:8px;pointer-events:none}
+.trilho .marcas i{position:absolute;top:0;width:2px;height:8px;background:var(--terra);border-radius:1px}
+.tempo{font-variant-numeric:tabular-nums;color:var(--sub);font-size:14px;white-space:nowrap}
+.dica{font-size:14px;color:var(--sub);margin-top:6px}
+select.vel{font:inherit;font-size:16px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+ol.etapas{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+ol.etapas button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 8px;color:var(--ink);cursor:pointer;min-height:56px}
+ol.etapas button:hover{background:var(--card)}
+ol.etapas .n{grid-row:span 2;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--terra);display:grid;place-items:center;font-weight:500;color:var(--acc);font-size:15px}
+ol.etapas .r{font-size:13px;color:var(--sub);letter-spacing:.02em}
+ol.etapas .t{font-size:17px;line-height:1.25}
+ol.etapas li.atual button{background:var(--card)}
+ol.etapas li.atual .n{background:var(--marrom);border-color:var(--marrom);color:#fff}
+.ferr{display:grid;gap:10px}
+.ferr div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.ferr b{width:30px;height:30px;border-radius:50%;border:2px solid var(--marrom);display:grid;place-items:center;font-weight:500;background:#fff;color:var(--marrom);font-size:15px}
+.ferr small{display:block;color:var(--sub);font-size:13px}
+.faixa{background:var(--card);border-radius:8px;padding:18px 20px;margin-top:26px}
+/* criar */
+.ed{display:grid;gap:4px}
+.bloco{border-top:1px solid var(--line);padding:18px 0 6px}
+.bloco>header{all:unset;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px 12px}
+.campos .l2{grid-column:span 2}
+.campos .tudo{grid-column:1/-1}
+label{display:block;font-size:13px;color:var(--sub);margin-bottom:3px}
+input:not([type=range]):not([type=checkbox]):not([type=file]),select:not(.vel),textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--campo);border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
+textarea{min-height:88px;resize:vertical;line-height:1.4}
+textarea.json{min-height:320px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink)}
+.ck input{width:20px;height:20px;accent-color:var(--marrom)}
+.cartao{background:var(--card);border-radius:8px;padding:14px;margin-bottom:12px}
+.cartao>header{all:unset;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.x{background:none;border:0;color:var(--sub);cursor:pointer;min-height:44px;min-width:44px;font-size:14px;text-decoration:underline}
+.erro{background:#f6e3dc;color:#6b2a17;border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+.erro[hidden]{display:none}
+.ok{color:var(--verde);font-size:14px;min-height:20px}
+.fixo{position:sticky;top:12px}
+@media(max-width:860px){.fixo{position:static}}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.arqs{font-size:14px;color:var(--sub)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:var(--acc)}
+ol.passos{padding-left:20px;margin:0}
+ol.passos li{margin-bottom:6px}
+code{background:var(--card);padding:1px 6px;border-radius:4px;font-size:14px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.palco .esp{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <img src="lib/logo_areia.png" alt="Pollo Decor">
+  <span class="sec">Monte você mesmo</span>
+  <nav>
+    <a href="#manual" id="nManual">Manual de montagem</a>
+    <a href="#criar" id="nCriar">Criar vídeo</a>
+  </nav>
+</header>
+
+<main>
+<section id="vManual">
+  <h1 id="mTitulo">Mesa de Jantar Donna</h1>
+  <p class="sub">Siga a montagem etapa por etapa. Arraste a imagem para girar o móvel e use a roda do mouse ou os botões para aproximar.</p>
+  <div class="chips" id="mProdutos" role="group" aria-label="Produto"></div>
+  <div class="grid">
+    <div>
+      <div class="palco" id="mPalco"></div>
+      <div class="ctrl" id="mCtrl"></div>
+    </div>
+    <div>
+      <h2 style="margin-top:0">Etapas</h2>
+      <ol class="etapas" id="mEtapas"></ol>
+      <h2>Ferragens</h2>
+      <div class="ferr" id="mFerr"></div>
+      <div class="faixa">
+        <h3>Dica para a montagem</h3>
+        <p class="sub" style="margin:6px 0 0">Monte com duas pessoas, sobre uma superfície limpa e protegida. Confira as ferragens pela letra antes de começar e aperte os parafusos sem forçar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="vCriar" hidden>
+  <h1>Criar vídeo de montagem</h1>
+  <p class="sub">Monte a ficha de um produto novo. A prévia ao lado mostra a animação na hora; quando estiver certa, copie a ficha e peça o vídeo em 4K ao Claude com a skill de montagem.</p>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) auto">
+    <div class="ed" id="ed"></div>
+    <div class="fixo">
+      <div class="erro" id="cErro" hidden></div>
+      <div class="palco" id="cPalco"></div>
+      <div class="ctrl" id="cCtrl"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+const LOGO = 'lib/logo_areia.png';
+const BASE = 'produtos/';
+const PRODUTOS = [
+  {id: 'donna', nome: 'Mesa de Jantar Donna', arq: 'produtos/donna.json'},
+  {id: 'ventrone', nome: 'Estante Ventrone', arq: 'produtos/ventrone.json'}
+];
+const CHAVE = 'pollo-montagem-rascunhos';
+const lerRasc = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || []; } catch { return []; } };
+const gravarRasc = l => { try { localStorage.setItem(CHAVE, JSON.stringify(l)); return true; } catch { return false; } };
+const cache = {};
+async function abrirFicha(id) {
+  if (!cache[id]) {
+    const p = PRODUTOS.find(x => x.id === id);
+    cache[id] = await (await fetch(p.arq)).json();
+  }
+  return structuredClone(cache[id]);
+}
+
+// ---------- palco: o player 3D da skill num iframe, ligado por postMessage ----------
+class Palco {
+  constructor(el, ctrl, opc = {}) {
+    this.el = el; this.opc = opc; this.t = 0; this.dur = 1; this.marcos = []; this.tocando = false;
+    this.orb = {yaw: 0, pitch: 0, zoom: 1}; this.vel = 1;
+    el.innerHTML = '<iframe title="Animação de montagem" tabindex="-1"></iframe><div class="toque" aria-hidden="true"></div><div class="esp">Carregando a peça em 3D…</div>';
+    this.ifr = el.querySelector('iframe'); this.esp = el.querySelector('.esp');
+    this.montarCtrl(ctrl);
+    this.ligarToque(el.querySelector('.toque'));
+    window.addEventListener('message', ev => { if (ev.source === this.ifr.contentWindow) this.msg(ev.data || {}); });
+    const ro = new ResizeObserver(() => this.ajustar()); ro.observe(el.parentElement); this.ro = ro;
+    window.addEventListener('resize', () => this.ajustar());
+  }
+  ajustar() {
+    const g = this.el.closest('.grid');
+    const larg = innerWidth <= 860 ? (g ? g.clientWidth : innerWidth - 32) : Infinity;
+    const alt = Math.max(420, innerHeight * (this.opc.altura ?? .8));
+    const w = Math.min(larg, alt * 1080 / 1920, this.opc.max ?? 520);
+    this.k = w / 1080;
+    this.el.style.width = w + 'px'; this.el.style.height = (w * 1920 / 1080) + 'px';
+    this.ifr.style.transform = `scale(${this.k})`;
+  }
+  carregar(spec, arquivos, ini = {}) {
+    this.ajustar();
+    this.pend = {spec, arquivos, ini}; this.esp.classList.remove('fora'); this.esp.textContent = 'Carregando a peça em 3D…';
+    const pr = Math.min(2, Math.max(.6, this.k * (devicePixelRatio || 1)));
+    this.ifr.src = 'player.html?pr=' + pr.toFixed(2) + '&n=' + Date.now();
+  }
+  enviar(m) { this.ifr.contentWindow && this.ifr.contentWindow.postMessage(m, '*'); }
+  msg(m) {
+    if (m.tipo === 'carregado' && this.pend) {
+      const {spec, arquivos, ini} = this.pend; this.pend = null; this.ini = ini;
+      const s = structuredClone(spec); s.logo = LOGO;
+      this.enviar({tipo: 'preparar', spec: s, arquivos: arquivos || {}, base: BASE, t: 0});
+      this.enviar({tipo: 'vel', vel: this.vel});
+      this.enviar({tipo: 'orbita', ...this.orb});
+    } else if (m.tipo === 'pronto') {
+      this.dur = m.duracao; this.marcos = m.marcos; this.esp.classList.add('fora');
+      const t = typeof this.ini?.t === 'function' ? this.ini.t(m.marcos, m.duracao) : (this.ini?.t ?? 0);
+      this.ir(t); this.desenharMarcas(); this.opc.aoPronto && this.opc.aoPronto(this);
+    } else if (m.tipo === 'tempo') { this.t = m.t; this.atualizar(); }
+    else if (m.tipo === 'parou') { this.tocando = false; this.atualizar(); }
+    else if (m.tipo === 'erro') { this.esp.textContent = 'Não foi possível montar a cena.'; this.opc.aoErro && this.opc.aoErro(m.msg); }
+  }
+  tocar() { if (this.t >= this.dur - .05) this.t = 0; this.tocando = true; this.enviar({tipo: 'tocar'}); this.atualizar(); }
+  pausar() { this.tocando = false; this.enviar({tipo: 'pausar'}); this.atualizar(); }
+  alternar() { this.tocando ? this.pausar() : this.tocar(); }
+  ir(t, tocar) { this.t = t; this.enviar({tipo: 'ir', t}); if (tocar) this.tocar(); this.atualizar(); }
+  orbita(o) { Object.assign(this.orb, o); this.enviar({tipo: 'orbita', ...this.orb}); }
+  montarCtrl(c) {
+    c.innerHTML = `<button class="btn ico" data-a="play" aria-label="Reproduzir">▶</button>
+      <div class="trilho"><div class="marcas"></div><input type="range" min="0" max="1" step="0.01" value="0" aria-label="Posição na animação"></div>
+      <span class="tempo">0:00 / 0:00</span>
+      <select class="vel" aria-label="Velocidade"><option value="0.5">0,5x</option><option value="0.75">0,75x</option><option value="1" selected>1x</option><option value="1.5">1,5x</option></select>
+      <button class="btn lin ico" data-a="mais" aria-label="Aproximar">+</button>
+      <button class="btn lin ico" data-a="menos" aria-label="Afastar">−</button>
+      <button class="btn lin" data-a="reset">Vista original</button>`;
+    this.cb = c.querySelector('[data-a=play]'); this.rg = c.querySelector('input'); this.tp = c.querySelector('.tempo'); this.mc = c.querySelector('.marcas');
+    this.cb.addEventListener('click', () => this.alternar());
+    this.rg.addEventListener('input', () => { if (this.tocando) this.pausar(); this.ir(Number(this.rg.value)); });
+    c.querySelector('.vel').addEventListener('change', e => { this.vel = Number(e.target.value); this.enviar({tipo: 'vel', vel: this.vel}); });
+    c.querySelector('[data-a=mais]').addEventListener('click', () => this.orbita({zoom: Math.min(3, this.orb.zoom * 1.25)}));
+    c.querySelector('[data-a=menos]').addEventListener('click', () => this.orbita({zoom: Math.max(.5, this.orb.zoom / 1.25)}));
+    c.querySelector('[data-a=reset]').addEventListener('click', () => this.orbita({yaw: 0, pitch: 0, zoom: 1}));
+  }
+  desenharMarcas() {
+    this.rg.max = this.dur;
+    this.mc.innerHTML = this.marcos.filter(m => m.tipo !== 'abertura').map(m => `<i style="left:${(m.a / this.dur * 100).toFixed(2)}%"></i>`).join('');
+  }
+  atualizar() {
+    this.rg.value = this.t;
+    this.tp.textContent = fmt(this.t) + ' / ' + fmt(this.dur);
+    this.cb.textContent = this.tocando ? '❚❚' : '▶';
+    this.cb.setAttribute('aria-label', this.tocando ? 'Pausar' : 'Reproduzir');
+    this.opc.aoTempo && this.opc.aoTempo(this);
+  }
+  ligarToque(z) {
+    let ini = null;
+    z.addEventListener('pointerdown', e => { ini = {x: e.clientX, y: e.clientY, yaw: this.orb.yaw, pitch: this.orb.pitch, mov: false}; z.setPointerCapture(e.pointerId); });
+    z.addEventListener('pointermove', e => {
+      if (!ini) return;
+      const dx = e.clientX - ini.x, dy = e.clientY - ini.y;
+      if (Math.abs(dx) + Math.abs(dy) > 6) ini.mov = true;
+      if (ini.mov) this.orbita({yaw: ini.yaw - dx * .35, pitch: Math.max(-60, Math.min(60, ini.pitch + dy * .25))});
+    });
+    z.addEventListener('pointerup', () => { if (ini && !ini.mov) this.alternar(); ini = null; });
+    z.addEventListener('pointercancel', () => { ini = null; });
+    z.addEventListener('wheel', e => { e.preventDefault(); this.orbita({zoom: Math.max(.5, Math.min(3, this.orb.zoom * Math.exp(-e.deltaY * .0012)))}); }, {passive: false});
+    z.addEventListener('dblclick', () => this.orbita({yaw: 0, pitch: 0, zoom: 1}));
+  }
+}
+
+const fixacoes = e => [].concat(e.fixacao || []);
+function rotuloMarco(m, f) {
+  if (m.tipo === 'abertura') return {n: '•', r: 'Abertura', t: f.abertura?.titulo || 'Monte você mesmo'};
+  if (m.tipo === 'etapa') return {n: m.i + 1, r: `Etapa ${m.i + 1} de ${f.etapas.length}`, t: f.etapas[m.i].titulo || ''};
+  if (m.tipo === 'pronto') return {n: '✓', r: 'Pronto', t: f.pronto?.titulo || `${f.categoria || ''} ${f.produto || ''}`.trim()};
+  if (m.tipo === 'agradecimento') return {n: '♥', r: 'Agradecimento', t: f.agradecimento?.rotulo || 'À equipe de montagem'};
+  return null;
+}
+
+// ---------- manual ----------
+const M = {f: null, id: 'donna'};
+const mPalco = new Palco($('#mPalco'), $('#mCtrl'), {
+  aoPronto: p => listarEtapas(p),
+  aoTempo: p => marcarEtapa(p)
+});
+function chipsManual() {
+  const r = lerRasc();
+  const itens = [...PRODUTOS.map(p => ({id: p.id, nome: p.nome})), ...r.map((x, i) => ({id: 'r' + i, nome: 'Rascunho · ' + (x.nome || 'sem nome')}))];
+  $('#mProdutos').innerHTML = itens.map(p => `<button class="chip" data-id="${esc(p.id)}" aria-pressed="${p.id === M.id}">${esc(p.nome)}</button>`).join('');
+}
+$('#mProdutos').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) abrirManual(b.dataset.id); });
+async function abrirManual(id) {
+  M.id = id;
+  let f;
+  if (id[0] === 'r') f = structuredClone(lerRasc()[Number(id.slice(1))]?.ficha);
+  else f = await abrirFicha(id);
+  if (!f) return;
+  M.f = f;
+  chipsManual();
+  $('#mTitulo').textContent = `${f.categoria || ''} ${f.produto || ''}`.trim();
+  $('#mFerr').innerHTML = f.etapas.flatMap((e, i) => fixacoes(e).map(x => `<div><b>${esc(x.letra || '•')}</b><span>${esc(x.texto)}<small>Etapa ${i + 1} · ${esc(e.titulo || '')}</small></span></div>`)).join('') || '<p class="sub">Sem ferragens indicadas.</p>';
+  $('#mEtapas').innerHTML = '';
+  mPalco.tocando = false;
+  // abre na peca pronta, como capa; o play comeca do inicio
+  mPalco.carregar(f, ARQ, {t: (ms) => { const p = ms.find(m => m.tipo === 'pronto'); return p ? p.b - .4 : 0; }});
+  mPalco.capa = true;
+}
+function listarEtapas(p) {
+  $('#mEtapas').innerHTML = p.marcos.map((m, k) => {
+    const r = rotuloMarco(m, M.f); if (!r) return '';
+    return `<li data-k="${k}"><button data-a="${m.a}"><span class="n">${esc(r.n)}</span><span class="r">${esc(r.r)}</span><span class="t">${esc(r.t)}</span></button></li>`;
+  }).join('');
+}
+$('#mEtapas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { mPalco.capa = false; mPalco.ir(Number(b.dataset.a) + .01, true); } });
+function marcarEtapa(p) {
+  const k = p.capa ? -1 : p.marcos.findIndex(m => p.t >= m.a && p.t < m.b);
+  document.querySelectorAll('#mEtapas li').forEach(li => li.classList.toggle('atual', Number(li.dataset.k) === k));
+}
+// o primeiro play sai da capa e comeca do inicio
+const tocarOrig = mPalco.tocar.bind(mPalco);
+mPalco.tocar = () => { if (mPalco.capa) { mPalco.capa = false; mPalco.t = 0; mPalco.enviar({tipo: 'ir', t: 0}); } tocarOrig(); };
+document.addEventListener('keydown', e => {
+  if ($('#vManual').hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); mPalco.alternar(); }
+  const ms = mPalco.marcos.filter(m => m.tipo !== 'fim');
+  const k = ms.findIndex(m => mPalco.t >= m.a && mPalco.t < m.b);
+  if (e.key === 'ArrowRight' && k < ms.length - 1) { mPalco.capa = false; mPalco.ir(ms[k + 1].a + .01, mPalco.tocando); }
+  if (e.key === 'ArrowLeft' && k > 0) { mPalco.capa = false; mPalco.ir(ms[k - 1].a + .01, mPalco.tocando); }
+});
+
+// ---------- criar ----------
+let F = null;            // ficha em edicao
+const ARQ = {};          // arquivos 3D enviados nesta sessao: nome -> ArrayBuffer
+let cPalco = null, tPrev = 0;
+const PALETA = ['', 'branco', 'areia', 'terracota', 'verde', 'marrom'];
+const ENTRADAS = ['direita', 'esquerda', 'cima', 'frente', 'tras', 'baixo'];
+const pegar = (o, k) => k.split('.').reduce((a, c) => a == null ? a : a[c], o);
+function pôr(o, k, v) {
+  const p = k.split('.'); let a = o;
+  p.slice(0, -1).forEach((c, i) => { if (a[c] == null) a[c] = /^\d+$/.test(p[i + 1]) ? [] : {}; a = a[c]; });
+  const u = p[p.length - 1];
+  if (v === undefined || v === '' || (typeof v === 'number' && isNaN(v))) delete a[u]; else a[u] = v;
+}
+const fixTxt = e => fixacoes(e).map(x => (x.letra ? x.letra + ': ' : '') + (x.texto || '')).join('\n');
+const fixDe = s => { const l = s.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^([A-Z])\s*:\s*(.*)$/); return m ? {letra: m[1], texto: m[2]} : {texto: x}; }); return l.length ? l : undefined; };
+const parTxt = e => (e.parafusos || []).map(p => [p.letra || '-', p.em || '-', p.x ?? 0, p.y ?? 0, p.z ?? 0].join(' ')).join('\n');
+const parDe = s => { const l = s.split('\n').map(x => x.trim().split(/\s+/)).filter(x => x.length >= 5).map(([letra, em, x, y, z]) => { const o = {}; if (letra !== '-') o.letra = letra; if (em !== '-') o.em = em; o.x = Number(x); o.y = Number(y); o.z = Number(z); return o; }); return l.length ? l : undefined; };
+const arquivosConhecidos = () => [...new Set(['donna.obj', ...Object.keys(ARQ), ...(F?.pecas || []).filter(p => p.arquivo).map(p => p.arquivo)])];
+
+const campo = (rot, k, v, t = 's', cls = '') => `<div class="${cls}"><label for="c_${esc(k)}">${esc(rot)}</label><input id="c_${esc(k)}" data-k="${esc(k)}" data-t="${t}" ${t === 'n' ? 'type="number" inputmode="decimal"' : ''} value="${esc(v)}"></div>`;
+const area = (rot, k, v, t, dica, cls = 'tudo') => `<div class="${cls}"><label for="c_${esc(k)}">${esc(rot)}</label><textarea id="c_${esc(k)}" data-k="${esc(k)}" data-t="${t}" placeholder="${esc(dica)}">${esc(v)}</textarea></div>`;
+const escolha = (rot, k, v, ops, cls = '') => `<div class="${cls}"><label for="c_${esc(k)}">${esc(rot)}</label><select id="c_${esc(k)}" data-k="${esc(k)}" data-t="s" data-re="1">${ops.map(o => `<option value="${esc(o)}" ${o === (v ?? '') ? 'selected' : ''}>${esc(o || '—')}</option>`).join('')}</select></div>`;
+const marca = (rot, k, v) => `<label class="ck"><input type="checkbox" data-k="${esc(k)}" data-t="b" ${v ? 'checked' : ''}> ${esc(rot)}</label>`;
+
+function editor() {
+  const r = lerRasc();
+  const pecas = F.pecas || [];
+  $('#ed').innerHTML = `
+  <div class="bloco" style="border-top:0;padding-top:0">
+    <div class="campos">
+      <div class="l2"><label for="cBase">Começar de</label><select id="cBase"><option value="">Escolha…</option>${PRODUTOS.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}<option value="vazio">Produto em branco</option>${r.map((x, i) => `<option value="r${i}">Rascunho · ${esc(x.nome)}</option>`).join('')}</select></div>
+    </div>
+    <div class="acoes" style="margin-top:12px">
+      <button class="btn" data-a="salvar">Salvar rascunho</button>
+      <button class="btn lin" data-a="copiar">Copiar ficha</button>
+      <button class="btn lin" data-a="manual">Ver no manual</button>
+      ${r.length ? '<button class="btn lin" data-a="apagar">Apagar rascunho</button>' : ''}
+    </div>
+    <div class="ok" id="cOk" role="status"></div>
+  </div>
+  <div class="bloco"><header><h3>Produto</h3></header>
+    <div class="campos">
+      ${campo('Categoria', 'categoria', F.categoria)}${campo('Nome do produto', 'produto', F.produto)}
+      ${campo('Subtítulo da abertura', 'abertura.subtitulo', F.abertura?.subtitulo, 's', 'l2')}
+      ${campo('Ritmo (1,3 = padrão)', 'ritmo', F.ritmo ?? 1.3, 'n')}
+      ${campo('Câmera: giro (°)', 'camera.yaw', F.camera?.yaw, 'n')}${campo('Câmera: altura (°)', 'camera.pitch', F.camera?.pitch, 'n')}
+      ${campo('Peças já montadas no início', 'cena.iniciais', (F.cena?.iniciais || []).join(', '), 'lista', 'tudo')}
+    </div>
+  </div>
+  <div class="bloco"><header><h3>Arquivos 3D</h3><label class="btn lin" style="margin:0;display:inline-flex;align-items:center;color:var(--ink);font-size:16px">Enviar OBJ, GLB ou STL<input type="file" id="cArq" accept=".obj,.glb,.gltf,.stl,.svg" multiple hidden></label></header>
+    <p class="arqs">${Object.keys(ARQ).length ? 'Nesta sessão: ' + Object.keys(ARQ).map(esc).join(', ') : 'Use o bloco 3D do SketchUp exportado em OBJ (em mm) para as peças ficarem idênticas às reais. Os arquivos ficam só nesta sessão do navegador.'}</p>
+  </div>
+  <div class="bloco"><header><h3>Peças (${pecas.length})</h3><span><button class="btn lin" data-a="+caixa">+ Peça em caixa</button> <button class="btn lin" data-a="+modelo">+ Peça do arquivo 3D</button></span></header>
+    ${F.nichos ? '<p class="sub">Esta ficha também tem nichos de estante; edite-os em “Ficha completa (JSON)”.</p>' : ''}
+    ${pecas.map((p, i) => `<div class="cartao"><header><strong>${esc(p.id)}</strong><button class="x" data-a="-peca" data-i="${i}">Remover</button></header><div class="campos">
+      ${campo('Nome (id)', `pecas.${i}.id`, p.id)}
+      ${escolha('Tipo', `pecas.${i}.tipo`, p.tipo || 'caixa', ['caixa', 'modelo'])}
+      ${p.tipo === 'modelo'
+        ? escolha('Arquivo', `pecas.${i}.arquivo`, p.arquivo, arquivosConhecidos(), 'l2') + campo('Objeto no arquivo', `pecas.${i}.objeto`, p.objeto) + campo('Ajuste x (mm)', `pecas.${i}.x`, p.x, 'n') + campo('Ajuste y (mm)', `pecas.${i}.y`, p.y, 'n') + campo('Ajuste z (mm)', `pecas.${i}.z`, p.z, 'n') + `<div>${marca('Manter posição do arquivo', `pecas.${i}.manter_posicao`, p.manter_posicao)}</div>`
+        : campo('x (mm)', `pecas.${i}.x`, p.x, 'n') + campo('y (mm)', `pecas.${i}.y`, p.y, 'n') + campo('z (mm)', `pecas.${i}.z`, p.z, 'n') + campo('Largura', `pecas.${i}.largura`, p.largura, 'n') + campo('Altura', `pecas.${i}.altura`, p.altura, 'n') + campo('Profundidade', `pecas.${i}.profundidade`, p.profundidade, 'n') + escolha('Cor pronta', `pecas.${i}.cor`, p.cor || '', PALETA)}
+    </div></div>`).join('')}
+  </div>
+  <div class="bloco"><header><h3>Etapas (${F.etapas.length})</h3><button class="btn lin" data-a="+etapa">+ Etapa</button></header>
+    ${F.etapas.map((e, i) => `<div class="cartao"><header><strong>Etapa ${i + 1}</strong><span>${i > 0 ? `<button class="x" data-a="sobe" data-i="${i}">Subir</button>` : ''}<button class="x" data-a="-etapa" data-i="${i}">Remover</button></span></header><div class="campos">
+      ${campo('Título', `etapas.${i}.titulo`, e.titulo, 's', 'tudo')}
+      ${campo('Peças desta etapa', `etapas.${i}.pecas`, (e.pecas || []).join(', '), 'lista', 'l2')}
+      ${escolha('Entrada', `etapas.${i}.entrada`, e.entrada || 'direita', ENTRADAS)}
+      <div>${marca('Mesa virada', `etapas.${i}.virado`, e.virado)}</div>
+      ${area('Ferragens (uma por linha, “A: texto”)', `etapas.${i}.fixacao`, fixTxt(e), 'fix', 'A: 4 parafusos 5,0 x 60 por pé')}
+      ${area('Pontos dos parafusos (letra, peça, x, y, z em mm; “-” = sem)', `etapas.${i}.parafusos`, parTxt(e), 'par', 'A base 576 708 492')}
+      ${campo('Zoom: giro (°)', `etapas.${i}.zoom.yaw`, e.zoom?.yaw, 'n')}${campo('Zoom: altura (°)', `etapas.${i}.zoom.pitch`, e.zoom?.pitch, 'n')}${campo('Zoom: área (mm)', `etapas.${i}.zoom.altura_vista_mm`, e.zoom?.altura_vista_mm, 'n')}
+    </div></div>`).join('')}
+  </div>
+  <div class="bloco"><header><h3>Agradecimento</h3></header>
+    <div class="campos">
+      ${campo('Para quem', 'agradecimento.rotulo', F.agradecimento?.rotulo, 's', 'l2')}${campo('Título', 'agradecimento.titulo', F.agradecimento?.titulo)}
+      ${area('Mensagem (um parágrafo por linha; vazio = sem agradecimento)', 'agradecimento.texto', [].concat(F.agradecimento?.texto || []).join('\n'), 'pars', '')}
+    </div>
+  </div>
+  <div class="bloco">
+    <details><summary>Ficha completa (JSON)</summary>
+      <p class="sub">Para ajustes avançados. Altere e clique em Aplicar.</p>
+      <textarea class="json" id="cJson" spellcheck="false" aria-label="Ficha em JSON"></textarea>
+      <div class="acoes"><button class="btn" data-a="aplicar">Aplicar</button></div>
+    </details>
+  </div>
+  <div class="bloco">
+    <h3>Para gerar o vídeo MP4</h3>
+    <ol class="passos sub" style="margin-top:8px">
+      <li>Clique em <strong>Copiar ficha</strong>.</li>
+      <li>Abra uma conversa no Claude com a skill <code>video-montagem-pollo-decor</code> ativa.</li>
+      <li>Cole a ficha, anexe os arquivos 3D usados e peça: “Gere o vídeo de montagem com esta ficha”.</li>
+      <li>O vídeo sai em 4K e em Full HD, no padrão da marca.</li>
+    </ol>
+  </div>`;
+  sincJson();
+}
+function sincJson() { const j = $('#cJson'); if (j && document.activeElement !== j) j.value = JSON.stringify(F, null, 2); }
+function aviso(t) { const o = $('#cOk'); if (o) { o.textContent = t; clearTimeout(aviso.h); aviso.h = setTimeout(() => o.textContent = '', 4000); } }
+function previa(agora) {
+  clearTimeout(tPrev);
+  tPrev = setTimeout(() => {
+    $('#cErro').hidden = true;
+    const t = cPalco.t;
+    cPalco.carregar(F, ARQ, {t: (ms, d) => Math.min(t, d - .05)});
+  }, agora ? 0 : 900);
+}
+function valor(el) {
+  const t = el.dataset.t, v = el.type === 'checkbox' ? el.checked : el.value;
+  if (t === 'n') return v === '' ? undefined : Number(String(v).replace(',', '.'));
+  if (t === 'b') return v || undefined;
+  if (t === 'lista') { const l = v.split(',').map(x => x.trim()).filter(Boolean); return l.length ? l : undefined; }
+  if (t === 'fix') return fixDe(v);
+  if (t === 'par') return parDe(v);
+  if (t === 'pars') { const l = v.split('\n').map(x => x.trim()).filter(Boolean); return l.length ? l : undefined; }
+  return v === '' ? undefined : v;
+}
+$('#ed').addEventListener('input', e => {
+  const el = e.target; if (!el.dataset.k) return;
+  pôr(F, el.dataset.k, valor(el));
+  if (el.dataset.k === 'agradecimento.texto' && !F.agradecimento?.texto) delete F.agradecimento;
+  if (el.dataset.re) { editor(); } else sincJson();
+  previa();
+});
+$('#ed').addEventListener('change', async e => {
+  if (e.target.id === 'cBase' && e.target.value) {
+    const v = e.target.value;
+    if (v === 'vazio') F = {produto: 'Novo produto', categoria: 'Móvel', ritmo: 1.3, abertura: {titulo: 'Monte você mesmo', subtitulo: 'faça com 2 pessoas'}, cena: {iniciais: ['lateral'], piso: true}, camera: {yaw: 26, pitch: 14, marcador_mm: 50},
+      pecas: [{id: 'lateral', tipo: 'caixa', x: 0, y: 0, z: 0, largura: 18, altura: 700, profundidade: 400}, {id: 'tampo', tipo: 'caixa', x: 0, y: 700, z: 0, largura: 800, altura: 18, profundidade: 400}],
+      etapas: [{pecas: ['tampo'], entrada: 'cima', titulo: 'O tampo sobre a lateral', fixacao: [{letra: 'A', texto: '2 parafusos 4,0 x 35'}], parafusos: [{letra: 'A', em: 'tampo', x: 9, y: 18, z: 100}, {letra: 'A', em: 'tampo', x: 9, y: 18, z: 300}]}],
+      agradecimento: {rotulo: 'À equipe de montagem', titulo: 'Obrigado', texto: ['Pelo zelo e pelo cuidado ao montar este móvel Pollo Decor na casa do cliente.']}};
+    else if (v[0] === 'r') F = structuredClone(lerRasc()[Number(v.slice(1))].ficha);
+    else F = await abrirFicha(v);
+    editor(); previa(true);
+  }
+  if (e.target.id === 'cArq') {
+    for (const f of e.target.files) ARQ[f.name] = await f.arrayBuffer();
+    aviso(e.target.files.length + ' arquivo(s) carregado(s). Escolha-os nas peças do tipo “modelo”.');
+    editor(); previa(true);
+  }
+});
+$('#ed').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, i = Number(b.dataset.i);
+  F.pecas ||= [];
+  if (a === '+caixa') F.pecas.push({id: 'peca' + (F.pecas.length + 1), tipo: 'caixa', x: 0, y: 0, z: 0, largura: 500, altura: 18, profundidade: 300});
+  else if (a === '+modelo') F.pecas.push({id: 'peca' + (F.pecas.length + 1), tipo: 'modelo', arquivo: Object.keys(ARQ)[0] || 'donna.obj', unidade: 'mm', manter_posicao: true});
+  else if (a === '-peca') F.pecas.splice(i, 1);
+  else if (a === '+etapa') F.etapas.push({pecas: [], entrada: 'direita', titulo: 'Nova etapa'});
+  else if (a === '-etapa') { if (F.etapas.length > 1) F.etapas.splice(i, 1); else return aviso('A ficha precisa de pelo menos uma etapa.'); }
+  else if (a === 'sobe') F.etapas.splice(i - 1, 0, F.etapas.splice(i, 1)[0]);
+  else if (a === 'aplicar') { try { F = JSON.parse($('#cJson').value); aviso('Ficha aplicada.'); } catch (err) { return aviso('JSON inválido: ' + err.message); } }
+  else if (a === 'salvar') {
+    const l = lerRasc(), nome = `${F.categoria || ''} ${F.produto || ''}`.trim() || 'sem nome';
+    const k = l.findIndex(x => x.nome === nome);
+    const item = {nome, ficha: F, quando: new Date().toLocaleString('pt-BR')};
+    if (k >= 0) l[k] = item; else l.push(item);
+    aviso(gravarRasc(l) ? `Rascunho “${nome}” salvo neste navegador.` : 'Este navegador não permite salvar. Use Copiar ficha.');
+    chipsManual(); editor(); return;
+  }
+  else if (a === 'apagar') {
+    const nome = `${F.categoria || ''} ${F.produto || ''}`.trim();
+    const l = lerRasc().filter(x => x.nome !== nome); gravarRasc(l); aviso('Rascunho apagado.'); chipsManual(); editor(); return;
+  }
+  else if (a === 'copiar') {
+    const txt = JSON.stringify(F, null, 2);
+    try { await navigator.clipboard.writeText(txt); aviso('Ficha copiada. Cole na conversa com o Claude.'); }
+    catch { const d = $('#ed details'); d.open = true; $('#cJson').value = txt; $('#cJson').select(); aviso('Selecione o texto da ficha completa e copie (Ctrl+C).'); }
+    return;
+  }
+  else if (a === 'manual') {
+    const l = lerRasc(), nome = `${F.categoria || ''} ${F.produto || ''}`.trim() || 'sem nome';
+    const k0 = l.findIndex(x => x.nome === nome);
+    const item = {nome, ficha: F, quando: new Date().toLocaleString('pt-BR')};
+    if (k0 >= 0) l[k0] = item; else l.push(item);
+    if (!gravarRasc(l)) return aviso('Este navegador não permite salvar o rascunho.');
+    location.hash = 'manual'; abrirManual('r' + (k0 >= 0 ? k0 : l.length - 1)); return;
+  }
+  else return;
+  editor(); previa(true);
+});
+async function abrirCriar() {
+  if (cPalco) return;
+  cPalco = new Palco($('#cPalco'), $('#cCtrl'), {altura: .72, max: 420, aoErro: m => { const x = $('#cErro'); x.hidden = false; x.textContent = 'A prévia não pôde ser montada: ' + m; }});
+  F = await abrirFicha('donna');
+  editor();
+  cPalco.carregar(F, ARQ, {t: ms => { const e = ms.find(m => m.tipo === 'etapa' && m.i === 1); return e ? e.b - 3.2 : 0; }});
+}
+
+// ---------- rotas ----------
+function rota() {
+  const criar = location.hash === '#criar';
+  $('#vManual').hidden = criar; $('#vCriar').hidden = !criar;
+  $('#nManual').toggleAttribute('aria-current', !criar); $('#nCriar').toggleAttribute('aria-current', criar);
+  if (!criar) $('#nManual').setAttribute('aria-current', 'page'); else $('#nCriar').setAttribute('aria-current', 'page');
+  if (criar) { mPalco.tocando && mPalco.pausar(); abrirCriar(); cPalco && cPalco.ajustar(); }
+  else { cPalco && cPalco.tocando && cPalco.pausar(); mPalco.ajustar(); }
+}
+window.addEventListener('hashchange', rota);
+rota();
+abrirManual('donna');
+}
+</script>
+</body>
+</html>
