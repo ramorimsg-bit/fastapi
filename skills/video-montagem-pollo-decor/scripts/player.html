@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Video de montagem - Pollo Decor</title>
+<style>
+/* Jost oficial da pasta do Manual da Marca (fonte variavel, pesos 100-900; licenca em assets/fonts/OFL.txt) */
+@font-face{font-family:"Jost";src:url(../assets/fonts/Jost-VariableFont_wght.ttf) format("truetype");font-weight:100 900;font-style:normal}
+@font-face{font-family:"Jost";src:url(../assets/fonts/Jost-Italic-VariableFont_wght.ttf) format("truetype");font-weight:100 900;font-style:italic}
+/* Manual da Marca Pollo Decor 2025: so as 4 cores da paleta (+ branco), fonte unica Jost */
+:root{
+  --marrom:#5D4B3D; --verde:#868873; --terracota:#B49D7D; --areia:#D3C3AA; --branco:#FFFFFF;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--branco)}
+body{position:relative;font-family:"Jost",sans-serif;color:var(--marrom);-webkit-font-smoothing:antialiased}
+/* cabecalho marrom com logo areia a esquerda, secao em areia a direita, filete terracota abaixo */
+#cab{position:absolute;left:0;right:0;top:0;height:300px;background:var(--marrom);border-bottom:3px solid var(--terracota)}
+#logo{position:absolute;left:72px;top:150px;height:92px}
+#logoTxt{position:absolute;left:72px;top:146px;line-height:1;text-align:center}
+#logoTxt .p{font-weight:400;font-size:66px;letter-spacing:.04em;color:var(--areia)}
+#logoTxt .d{font-weight:300;font-size:21px;letter-spacing:.5em;color:var(--areia);margin-top:4px;padding-left:.5em}
+#cat{position:absolute;right:72px;top:160px;font-weight:300;font-size:19px;letter-spacing:.4em;color:var(--terracota);text-transform:uppercase}
+#prod{position:absolute;right:72px;top:192px;font-weight:300;font-size:40px;letter-spacing:.22em;color:var(--areia);text-transform:uppercase;margin-right:-.22em}
+#palco{position:absolute;left:0;top:340px;width:1080px;height:1010px;display:block}
+#linha{position:absolute;left:72px;right:72px;top:1366px;height:2px;background:var(--areia)}
+#prog{position:absolute;left:0;top:-1px;height:4px;background:var(--terracota);width:0}
+#txt{position:absolute;left:72px;right:72px;top:1400px}
+#rotulo{font-weight:500;font-size:19px;letter-spacing:.34em;color:var(--terracota);text-transform:uppercase;height:28px}
+#titulo{font-weight:400;font-size:58px;line-height:1.12;margin-top:20px;max-width:920px;min-height:130px;color:var(--marrom)}
+#titulo.it{font-weight:300}
+#fix{position:absolute;top:208px;left:0;font-weight:400;font-size:24px;color:var(--marrom)}
+#fix b{font-weight:500;margin-right:12px;color:var(--terracota)}
+#fix div{margin-bottom:8px;line-height:1.3}
+/* rodape marrom com texto areia */
+#rod{position:absolute;left:0;right:0;bottom:0;height:110px;background:var(--marrom);color:var(--areia);font-weight:300;font-size:20px;letter-spacing:.3em;text-transform:uppercase}
+#rod span{position:absolute;top:44px}
+#rodSite{left:72px;text-transform:none;letter-spacing:.08em}
+#rodDir{right:72px;margin-right:-.3em}
+/* encerramento no padrao de capa: marrom solido, moldura dupla terracota, logo areia, filete curto, titulo Jost Light caixa alta */
+#fim{position:absolute;inset:0;background:var(--marrom);opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#fim .m1{position:absolute;inset:44px;border:2px solid var(--terracota)}
+#fim .m2{position:absolute;inset:55px;border:1px solid var(--terracota)}
+#fimLogo{height:150px}
+#fimLogoTxt{text-align:center;line-height:1}
+#fimLogoTxt .p{font-weight:400;font-size:104px;letter-spacing:.04em;color:var(--areia)}
+#fimLogoTxt .d{font-weight:300;font-size:32px;letter-spacing:.5em;color:var(--areia);margin-top:8px;padding-left:.5em}
+#fimFilete{width:90px;height:2px;background:var(--terracota);margin-top:64px}
+/* agradecimento a equipe de montagem: mesmo padrao do encerramento, com texto corrido */
+#agr{position:absolute;inset:0;background:var(--marrom);opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 150px}
+#agr .m1{position:absolute;inset:44px;border:2px solid var(--terracota)}
+#agr .m2{position:absolute;inset:55px;border:1px solid var(--terracota)}
+#agrRot{font-weight:400;font-size:26px;letter-spacing:.32em;color:var(--terracota);text-transform:uppercase;padding-left:.32em}
+#agrTit{font-weight:300;font-size:96px;color:var(--areia);margin-top:40px;line-height:1.1}
+#agrFil{width:90px;height:2px;background:var(--terracota);margin-top:56px}
+#agrTxt{font-weight:300;font-size:40px;line-height:1.55;color:var(--areia);margin-top:56px;max-width:760px}
+#agrTxt p{margin:0 0 28px}
+#fimTit{font-weight:300;font-size:40px;letter-spacing:.3em;color:var(--areia);text-transform:uppercase;margin-top:56px;padding-left:.3em}
+</style>
+</head>
+<body>
+<canvas id="palco" width="1080" height="1010"></canvas>
+<div id="cab">
+  <img id="logo" alt="" style="display:none">
+  <div id="logoTxt"><div class="p">POLLO</div><div class="d">DECOR</div></div>
+  <div id="cat"></div>
+  <div id="prod"></div>
+</div>
+<div id="linha"><div id="prog"></div></div>
+<div id="txt">
+  <div id="rotulo"></div>
+  <div id="titulo"></div>
+  <div id="fix"></div>
+</div>
+<div id="rod"><span id="rodSite"></span><span id="rodDir">Monte você mesmo</span></div>
+<div id="agr">
+  <div class="m1"></div><div class="m2"></div>
+  <div id="agrRot"></div><div id="agrTit"></div><div id="agrFil"></div><div id="agrTxt"></div>
+</div>
+<div id="fim">
+  <div class="m1"></div><div class="m2"></div>
+  <img id="fimLogo" alt="" style="display:none">
+  <div id="fimLogoTxt"><div class="p">POLLO</div><div class="d">DECOR</div></div>
+  <div id="fimFilete"></div>
+  <div id="fimTit"></div>
+</div>
+
+<script type="importmap">{"imports": {"three": "../assets/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from '../assets/three.module.min.js';
+import {GLTFLoader} from '../assets/addons/loaders/GLTFLoader.js';
+import {OBJLoader} from '../assets/addons/loaders/OBJLoader.js';
+import {STLLoader} from '../assets/addons/loaders/STLLoader.js';
+import {SVGLoader} from '../assets/addons/loaders/SVGLoader.js';
+
+const MM = 0.001;
+const COR = {
+  // paleta do Manual da Marca: marrom 5D4B3D, verde 868873, terracota B49D7D, areia D3C3AA (+ branco)
+  fundo: 0xFFFFFF, piso: 0xD3C3AA, pilastra: 0x868873, pronto: 0xFFFFFF,
+  destaque: 0xB49D7D, aresta: 0x5D4B3D, furo: '#D3C3AA', marcador: '#5D4B3D'
+};
+const ease = {
+  io: t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2,
+  out: t => 1 - Math.pow(1 - t, 3),
+};
+const clamp = (v,a=0,b=1) => Math.min(b, Math.max(a, v));
+const fase = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a,b,k) => a + (b - a) * k;
+const $ = id => document.getElementById(id);
+
+let S, renderer, scene, camera, timeline, duracao;
+const objetos = {};         // id -> {grupo, mats, final:Vector3, caixaMundo, spec, etapa, inicial, corPronto}
+const marcadores = [];      // por etapa: [sprites]
+
+// ---------- textura do fundo vazado (muxarabi) ----------
+function texturaFundo(spec) {
+  const f = spec.fundo || {};
+  const furoL = f.furo_largura ?? 34, furoA = f.furo_altura ?? 14;
+  const passoX = f.passo_x ?? 48, passoY = f.passo_y ?? 30;
+  const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * passoY / passoX);
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height);
+  g.fillStyle = COR.furo;
+  const sx = c.width / passoX, sy = c.height / passoY;
+  g.fillRect((passoX - furoL)/2*sx, (passoY - furoA)/2*sy, furoL*sx, furoA*sy);
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 3;
+  g.strokeRect((passoX - furoL)/2*sx, (passoY - furoA)/2*sy, furoL*sx, furoA*sy);
+  const tx = new THREE.CanvasTexture(c);
+  tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace;
+  tx.anisotropy = 8;
+  return {tx, passoX, passoY};
+}
+
+function caixa(grupo, mat, w, h, d, x, y, z) {
+  const geo = new THREE.BoxGeometry(w*MM, h*MM, d*MM);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set((x + w/2)*MM, (y + h/2)*MM, (z + d/2)*MM);
+  const ar = new THREE.LineSegments(new THREE.EdgesGeometry(geo), matAresta);
+  m.add(ar);
+  grupo.add(m);
+  return m;
+}
+let matAresta;
+
+// ---------- nicho: caixa com linhas de prateleiras e divisorias ----------
+function montarNicho(n, mat) {
+  const W = n.largura, H = n.altura, D = n.profundidade, t = n.espessura ?? 18;
+  const grupo = new THREE.Group();
+  caixa(grupo, mat, t, H, D, 0, 0, 0);            // lateral esquerda
+  caixa(grupo, mat, t, H, D, W - t, 0, 0);        // lateral direita
+  caixa(grupo, mat, W - 2*t, t, D, t, 0, 0);      // base
+  caixa(grupo, mat, W - 2*t, t, D, t, H - t, 0);  // tampo
+  // fundo vazado
+  const {tx, passoX, passoY} = texturaFundo(n);
+  const iw = W - 2*t, ih = H - 2*t;
+  const tex = tx.clone(); tex.needsUpdate = true;
+  tex.repeat.set(iw / passoX, ih / passoY);
+  const matFundo = new THREE.MeshLambertMaterial({color: COR.destaque, map: tex});
+  const fundo = new THREE.Mesh(new THREE.PlaneGeometry(iw*MM, ih*MM), matFundo);
+  fundo.position.set((t + iw/2)*MM, (t + ih/2)*MM, 6*MM);
+  grupo.add(fundo);
+  // linhas (de baixo para cima)
+  const linhas = n.linhas || [{altura:1, divisoes:[1]}];
+  const somaA = linhas.reduce((s,l) => s + l.altura, 0);
+  const livreA = ih - t * (linhas.length - 1);
+  let y = t;
+  linhas.forEach((l, i) => {
+    const lh = livreA * l.altura / somaA;
+    const div = l.divisoes || [1];
+    const somaD = div.reduce((s,v) => s + v, 0);
+    const livreL = iw - t * (div.length - 1);
+    let x = t;
+    div.forEach((v, j) => {
+      x += livreL * v / somaD;
+      if (j < div.length - 1) { caixa(grupo, mat, t, lh, D - 8, x, y, 8); x += t; }
+    });
+    y += lh;
+    if (i < linhas.length - 1) { caixa(grupo, mat, iw, t, D - 8, t, y, 8); y += t; }
+  });
+  return {grupo, mats: [mat, matFundo]};
+}
+
+// ---------- pecas genericas (mesas, aparadores, bancos...) ----------
+function malha(grupo, geo, mat) {
+  const m = new THREE.Mesh(geo, mat);
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), matAresta));
+  grupo.add(m);
+  return m;
+}
+function retArredondado(L, P, r) {
+  r = Math.min(r, L/2, P/2);
+  const sh = new THREE.Shape();
+  sh.moveTo(r, 0); sh.lineTo(L - r, 0); sh.quadraticCurveTo(L, 0, L, r);
+  sh.lineTo(L, P - r); sh.quadraticCurveTo(L, P, L - r, P);
+  sh.lineTo(r, P); sh.quadraticCurveTo(0, P, 0, P - r);
+  sh.lineTo(0, r); sh.quadraticCurveTo(0, 0, r, 0);
+  return sh;
+}
+// rasgo (oblongo de pontas arredondadas) entre dois pontos [x, y] em mm, com a largura dada
+function rasgoEntre(de, ate, largura) {
+  const [x1, y1] = de, [x2, y2] = ate, r = largura / 2;
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  const h = new THREE.Path();
+  h.absarc(x2*MM, y2*MM, r*MM, ang - Math.PI/2, ang + Math.PI/2, false);
+  h.absarc(x1*MM, y1*MM, r*MM, ang + Math.PI/2, ang + 3*Math.PI/2, false);
+  h.closePath();
+  return h;
+}
+function montarPeca(p, mat) {
+  const grupo = new THREE.Group();
+  const L = p.largura, A = p.altura, P = p.profundidade;
+  const tipo = p.tipo || 'caixa';
+  if (tipo === 'caixa') {
+    caixa(grupo, mat, L, A, P, 0, 0, 0);
+  } else if (tipo === 'tampo') {
+    // placa de cantos arredondados no plano X-Z, espessura = altura
+    const geo = new THREE.ExtrudeGeometry(retArredondado(L*MM, P*MM, (p.raio ?? 60)*MM), {depth: A*MM, bevelEnabled: false, curveSegments: 12});
+    geo.rotateX(Math.PI/2); geo.translate(0, A*MM, 0);
+    malha(grupo, geo, mat);
+  } else if (tipo === 'trapezio') {
+    // perfil trapezoidal no plano X-Y (largura embaixo, largura_topo em cima), extrudado na profundidade (Z)
+    const Lt = p.largura_topo ?? L, d = (L - Lt) / 2;
+    const inv = p.invertido === true;   // invertido: largo em cima
+    const yb = inv ? A : 0, yt = inv ? 0 : A;
+    const sh = new THREE.Shape();
+    sh.moveTo(0, yb*MM); sh.lineTo(L*MM, yb*MM); sh.lineTo((L - d)*MM, yt*MM); sh.lineTo(d*MM, yt*MM); sh.lineTo(0, yb*MM);
+    if (p.rasgo) {   // abertura vertical com pontas arredondadas, centralizada
+      const rl = p.rasgo.largura, ra = p.rasgo.altura, ry = p.rasgo.base_y ?? (A - ra) / 2, r = rl / 2, cx = L / 2;
+      const h = new THREE.Path();
+      h.absarc(cx*MM, (ry + r)*MM, r*MM, Math.PI, 0, true);
+      h.lineTo((cx + r)*MM, (ry + ra - r)*MM);
+      h.absarc(cx*MM, (ry + ra - r)*MM, r*MM, 0, Math.PI, true);
+      h.lineTo((cx - r)*MM, (ry + r)*MM);
+      sh.holes.push(h);
+    }
+    const geo = new THREE.ExtrudeGeometry(sh, {depth: P*MM, bevelEnabled: false, curveSegments: 16});
+    malha(grupo, geo, mat);
+  } else if (tipo === 'modelo') {
+    // peca vinda do arquivo 3D do projeto (GLB/GLTF/OBJ/STL), ja convertida em p._geos
+    p._geos.forEach(g => malha(grupo, g, mat));
+  } else if (tipo === 'cilindro') {
+    // haste redonda em pé: x, z = centro; altura total (com o topo arredondado, se pedido)
+    // raio = raio no topo; raio_base opcional (afunila); desloc_topo_x / desloc_topo_z inclinam a haste (mm no topo)
+    const R = p.raio * MM, Rb = (p.raio_base ?? p.raio) * MM, H = A * MM, arred = p.topo_arredondado !== false;
+    const hc = arred ? H - R : H;
+    const dx = (p.desloc_topo_x ?? 0) * MM, dz = (p.desloc_topo_z ?? 0) * MM;
+    const inclinar = geo => {   // desloca cada vertice proporcionalmente a altura (cisalhamento)
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const k = Math.min(pos.getY(i), hc) / hc;
+        pos.setX(i, pos.getX(i) + dx * k); pos.setZ(i, pos.getZ(i) + dz * k);
+      }
+      geo.computeVertexNormals();
+    };
+    const cil = new THREE.CylinderGeometry(R, Rb, hc, 32); cil.translate(0, hc / 2, 0); inclinar(cil);
+    malha(grupo, cil, mat);
+    if (arred) {
+      const cap = new THREE.SphereGeometry(R, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2); cap.translate(0, hc, 0); inclinar(cap);
+      malha(grupo, cap, mat);
+    }
+  } else if (tipo === 'perfil') {
+    // contorno livre no plano X-Y (pontos em mm), extrudado na profundidade (Z), com rasgos opcionais
+    let formas;
+    if (p._formas) formas = p._formas;          // contorno vindo de SVG (desenho de corte real)
+    else {
+      const pts = p.pontos;
+      const sh = new THREE.Shape();
+      sh.moveTo(pts[0][0]*MM, pts[0][1]*MM);
+      pts.slice(1).forEach(([x, y]) => sh.lineTo(x*MM, y*MM));
+      sh.closePath();
+      (p.furos || []).forEach(f => {             // furos/recortes internos fechados, em mm
+        const h = new THREE.Path(); h.moveTo(f[0][0]*MM, f[0][1]*MM);
+        f.slice(1).forEach(([x, y]) => h.lineTo(x*MM, y*MM)); h.closePath(); sh.holes.push(h);
+      });
+      (p.rasgos || []).forEach(r => sh.holes.push(rasgoEntre(r.de, r.ate, r.largura)));
+      formas = [sh];
+    }
+    const geo = new THREE.ExtrudeGeometry(formas, {depth: P*MM, bevelEnabled: false, curveSegments: 24});
+    if (p.giro_y != null) {   // lâmina girada em planta (graus), em torno da sua aresta u=0; espessura centrada
+      geo.translate(0, 0, -P*MM/2);
+      geo.rotateY(THREE.MathUtils.degToRad(p.giro_y));
+    } else if (p.plano === 'zy') {   // contorno de pé no plano Z-Y (atravessando a largura); espessura em X
+      geo.rotateY(-Math.PI / 2);
+      geo.computeBoundingBox();
+      geo.translate(-geo.boundingBox.min.x, 0, -geo.boundingBox.min.z);
+    }
+    malha(grupo, geo, mat);
+  } else {
+    throw new Error('tipo de peca desconhecido: ' + tipo);
+  }
+  return {grupo, mats: [mat]};
+}
+
+const PALETA = {branco: 0xFFFFFF, areia: 0xD3C3AA, terracota: 0xB49D7D, verde: 0x868873, marrom: 0x5D4B3D};
+function registrar(spec, construir) {
+  const mat = new THREE.MeshLambertMaterial({color: COR.destaque});
+  const {grupo, mats} = construir(spec, mat);
+  scene.add(grupo);
+  const final = new THREE.Vector3(spec.x*MM, spec.y*MM, (spec.z ?? 0)*MM);
+  grupo.position.copy(final);
+  grupo.updateMatrixWorld(true);
+  const caixaMundo = new THREE.Box3().setFromObject(grupo);
+  grupo.visible = false;
+  objetos[spec.id] = {grupo, mats, final, caixaMundo, spec, etapa: null, inicial: false,
+                      q0: grupo.quaternion.clone(), s0: grupo.scale.clone(),
+                      corPronto: PALETA[spec.cor] ?? COR.pronto};
+}
+function pintar(o, cor) { o.mats.forEach(m => m.color.set(cor)); }
+
+// ---------- mesa virada (montagem de cabeca para baixo) ----------
+// giro do conjunto em torno do eixo X (comprimento): com theta = pi, y -> H - y e z -> 2*cz - z,
+// ou seja, o que estava no topo (tampo) fica apoiado no piso. lift ergue o conjunto (mundo).
+let PIV = {y: 0, z: 0};
+const IDENT = new THREE.Matrix4();
+function matrizVirada(theta, lift = 0) {
+  if (!theta && !lift) return IDENT;
+  return new THREE.Matrix4().makeTranslation(0, PIV.y + lift, PIV.z)
+    .multiply(new THREE.Matrix4().makeRotationX(theta))
+    .multiply(new THREE.Matrix4().makeTranslation(0, -PIV.y, -PIV.z));
+}
+const virada = v => v ? matrizVirada(Math.PI) : IDENT;
+function pose(o, M, off) {
+  const m = M.clone().multiply(new THREE.Matrix4().compose(o.final, o.q0, o.s0));
+  m.decompose(o.grupo.position, o.grupo.quaternion, o.grupo.scale);
+  if (off) o.grupo.position.add(off);
+}
+// quanto erguer para nada atravessar o piso durante o giro
+function folgaPiso(os, theta) {
+  const M = matrizVirada(theta);
+  let minY = Infinity;
+  os.forEach(o => { const b = o.caixaMundo.clone().applyMatrix4(M); minY = Math.min(minY, b.min.y); });
+  return minY === Infinity ? 0 : Math.max(0, -minY);
+}
+
+function spriteMarcador(letra) {
+  // marcador do ponto de fixacao: circulo marrom; com "letra", a letra da legenda no centro (A, B, C...)
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.strokeStyle = COR.marcador; g.lineWidth = 6;
+  g.beginPath(); g.arc(64,64,52,0,Math.PI*2); g.stroke();
+  g.fillStyle = letra ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(64,64,49,0,Math.PI*2); g.fill();
+  g.fillStyle = COR.marcador;
+  if (letra) {
+    g.font = '500 64px Jost'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(letra, 64, 68);
+  } else { g.beginPath(); g.arc(64,64,9,0,Math.PI*2); g.fill(); }
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.SpriteMaterial({map: tx, depthTest: false, transparent: true});
+}
+
+// pecas de cada etapa: "pecas": [...] ou, no formato antigo, "nicho": "n1"
+const pecasDa = e => e.pecas || (e.nicho ? [e.nicho] : []);
+
+// ---------- cena ----------
+function montarCena() {
+  renderer = new THREE.WebGLRenderer({canvas: $('palco'), antialias: true, preserveDrawingBuffer: true});
+  renderer.setPixelRatio(1);
+  renderer.setSize(1080, 1010, false);
+  renderer.setClearColor(COR.fundo, 1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(S.camera?.fov ?? 24, 1080/1010, 0.05, 100);
+  scene.add(new THREE.AmbientLight(0xffffff, 2.2));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.0); dl.position.set(-3, 5, 6); scene.add(dl);
+  const dl2 = new THREE.DirectionalLight(0xffffff, 0.35); dl2.position.set(4, 2, 3); scene.add(dl2);
+  matAresta = new THREE.LineBasicMaterial({color: COR.aresta});
+
+  (S.nichos || []).forEach(n => registrar(n, montarNicho));
+  (S.pecas || []).forEach(p => registrar(p, montarPeca));
+  const cena = S.cena || {};
+  (cena.iniciais || []).forEach(id => { const o = objetos[id]; o.inicial = true; });
+  S.etapas.forEach((e, i) => pecasDa(e).forEach(id => {
+    if (!objetos[id]) throw new Error(`etapa ${i + 1}: peca "${id}" nao existe`);
+    objetos[id].etapa = i;
+  }));
+
+  const tudo = new THREE.Box3();
+  Object.values(objetos).forEach(o => tudo.union(o.caixaMundo));
+  PIV = {y: tudo.max.y / 2, z: (tudo.min.z + tudo.max.z) / 2};
+  const p = cena.pilastra;
+  if (p) {
+    const m = new THREE.MeshLambertMaterial({color: COR.pilastra});
+    caixa(scene, m, p.largura, p.altura ?? 3200, p.profundidade, p.x ?? -p.largura, 0, p.z ?? 0);
+    tudo.expandByPoint(new THREE.Vector3((p.x ?? -p.largura)*MM, 0, (p.z ?? 0)*MM));
+  }
+  if (cena.piso !== false) {
+    const m = new THREE.MeshLambertMaterial({color: PALETA[cena.piso_cor] ?? COR.piso});
+    const x0 = tudo.min.x/MM - 600, x1 = tudo.max.x/MM + 2000;
+    const z0 = Math.min(tudo.min.z/MM, 0) - 100, z1 = tudo.max.z/MM + 500;
+    caixa(scene, m, x1 - x0, 30, z1 - z0, x0, -30, z0);
+    scene.children[scene.children.length - 1].userData.piso = true;
+  }
+
+  const matM = {};
+  const marcadorDe = l => (matM[l || ''] ??= spriteMarcador(l));
+  S.etapas.forEach((e, i) => {
+    const fixs = [].concat(e.fixacao || []);
+    const lista = (e.parafusos || []).map(pt => {
+      const o = objetos[pt.em || pecasDa(e)[0]];
+      // com mais de uma fixacao na etapa, o marcador mostra a letra (pt.letra; sem ela, a da 1a fixacao)
+      const letra = pt.letra ?? (fixs.length > 1 ? fixs[0].letra : null);
+      const s = new THREE.Sprite(marcadorDe(letra).clone());
+      s.position.set(o.final.x + pt.x*MM, o.final.y + pt.y*MM, o.final.z + pt.z*MM).applyMatrix4(virada(e.virado));
+      s.scale.setScalar((S.camera?.marcador_mm ?? 60) * MM);
+      s.material.opacity = 0; s.visible = false;
+      scene.add(s);
+      return s;
+    });
+    marcadores.push(lista);
+  });
+}
+
+// ---------- enquadramentos ----------
+const VFOV = () => THREE.MathUtils.degToRad(camera.fov);
+function enquadrar(ids, opc = {}, M = IDENT) {
+  const b = new THREE.Box3();
+  Object.values(objetos).filter(o => o.inicial).forEach(o => b.union(o.caixaMundo.clone().applyMatrix4(M)));
+  ids.forEach(id => b.union(objetos[id].caixaMundo.clone().applyMatrix4(M)));
+  const p = S.cena?.pilastra;
+  if (p) b.expandByPoint(new THREE.Vector3((p.x ?? -p.largura)*MM, 0, 0));
+  b.expandByPoint(new THREE.Vector3(b.min.x, 0, b.min.z));
+  const c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+  const folga = opc.folga ?? S.camera?.folga ?? 1.32;
+  // largura aparente considera a profundidade (vista em angulo)
+  const yaw = THREE.MathUtils.degToRad(Math.abs(opc.yaw ?? (S.camera?.yaw ?? 26)));
+  const larg = sz.x * Math.cos(yaw) + sz.z * Math.sin(yaw);
+  const altura = Math.max(sz.y, larg / camera.aspect) * folga;
+  return {alvo: c, yaw: opc.yaw ?? (S.camera?.yaw ?? 26), pitch: opc.pitch ?? (S.camera?.pitch ?? 12), altura};
+}
+function enquadrarPontos(sprites, e) {
+  const z = e.zoom || {};
+  const c = new THREE.Vector3();
+  sprites.forEach(s => c.add(s.position)); c.divideScalar(Math.max(1, sprites.length));
+  const b = new THREE.Box3().setFromPoints(sprites.map(s => s.position));
+  const sz = b.getSize(new THREE.Vector3());
+  const altura = Math.max(z.altura_vista_mm ? z.altura_vista_mm*MM : 0.8, Math.max(sz.y, sz.x / camera.aspect) * 1.5);
+  return {alvo: c, yaw: z.yaw ?? 10, pitch: z.pitch ?? 5, altura};
+}
+function misturar(a, b, k) {
+  return {alvo: a.alvo.clone().lerp(b.alvo, k), yaw: lerp(a.yaw, b.yaw, k), pitch: lerp(a.pitch, b.pitch, k), altura: lerp(a.altura, b.altura, k)};
+}
+function aplicarCamera(v) {
+  const d = (v.altura / 2) / Math.tan(VFOV() / 2);
+  const y = THREE.MathUtils.degToRad(v.yaw), p = THREE.MathUtils.degToRad(v.pitch);
+  camera.position.set(v.alvo.x + d*Math.sin(y)*Math.cos(p), v.alvo.y + d*Math.sin(p), v.alvo.z + d*Math.cos(y)*Math.cos(p));
+  camera.lookAt(v.alvo);
+  camera.updateProjectionMatrix();
+}
+
+// ---------- linha do tempo ----------
+function montarTimeline() {
+  const r = S.ritmo ?? 1;
+  const T = {abertura: 2.4*r, entrada: 1.6*r, ida: 1.0*r, pausa: 1.6*r, volta: 1.0*r, cor: 0.7*r, pronto: 4.5*r, fim: 4.0*r, virar: 2.0*r, agradecimento: 7.5*r};
+  const segs = [];
+  let t = 0;
+  const acum = i => S.etapas.slice(0, i + 1).flatMap(pecasDa);
+  segs.push({tipo:'abertura', a:t, b:t + T.abertura, cam: enquadrar(acum(0), S.etapas[0].vista || {})});
+  t += T.abertura;
+  S.etapas.forEach((e, i) => {
+    const seg = {tipo:'etapa', i, a:t, T, virado: !!e.virado};
+    seg.virar = !!e.virado !== !!S.etapas[i - 1]?.virado ? T.virar : 0;   // giro do conjunto no inicio da etapa
+    seg.e = t + seg.virar;                                                 // inicio da entrada das pecas
+    seg.vista = enquadrar(acum(i), e.vista || {}, virada(e.virado));
+    seg.zoom = enquadrarPontos(marcadores[i], e);
+    seg.b = seg.e + T.entrada + (marcadores[i].length ? T.ida + T.pausa + T.volta : 0.6*r) + T.cor;
+    segs.push(seg); t = seg.b;
+  });
+  const vf = enquadrar(acum(S.etapas.length - 1), {folga: (S.camera?.folga ?? 1.32) * 0.97, ...(S.camera?.vista_final || {})});
+  const desvirar = S.etapas[S.etapas.length - 1].virado ? T.virar : 0;    // desvira a mesa no "Pronto"
+  segs.push({tipo:'pronto', a:t, b:t + T.pronto + desvirar, cam: vf, desvirar}); t += T.pronto + desvirar;
+  if (S.agradecimento) { segs.push({tipo:'agradecimento', a:t, b:t + T.agradecimento}); t += T.agradecimento; }
+  segs.push({tipo:'fim', a:t, b:t + T.fim}); t += T.fim;
+  timeline = segs; duracao = t;
+}
+
+// ---------- textos ----------
+let textoAtual = null;
+function textos(chave, rot, tit, fix, italico) {
+  if (textoAtual === chave) return;
+  textoAtual = chave;
+  $('rotulo').textContent = rot || '';
+  $('titulo').textContent = tit || '';
+  $('titulo').className = italico ? 'it' : '';
+  $('fix').innerHTML = '';
+  [].concat(fix || []).forEach(f => {   // uma linha por fixacao: letra + texto
+    const linha = document.createElement('div');
+    if (f.letra) { const b = document.createElement('b'); b.textContent = f.letra; linha.appendChild(b); }
+    linha.appendChild(document.createTextNode(f.texto || ''));
+    $('fix').appendChild(linha);
+  });
+}
+
+// ---------- quadro no tempo t ----------
+function quadro(t) {
+  t = clamp(t, 0, duracao - 1e-4);
+  const seg = timeline.find(s => t >= s.a && t < s.b) || timeline[timeline.length - 1];
+  const n = S.etapas.length;
+  let cam, prog = 0, alfaTxt = 1;
+
+  // estado padrao: pecas iniciais e de etapas passadas visiveis e prontas; as da etapa atual em destaque
+  const etapaAtual = seg.tipo === 'etapa' ? seg.i : (seg.tipo === 'abertura' ? -1 : n);
+  const Mest = virada(seg.tipo === 'etapa' && seg.virado);
+  Object.values(objetos).forEach(o => {
+    pose(o, Mest);
+    if (o.inicial) { o.grupo.visible = true; pintar(o, o.corPronto); return; }
+    o.grupo.visible = o.etapa !== null && o.etapa <= etapaAtual;
+    pintar(o, o.etapa < etapaAtual ? o.corPronto : COR.destaque);
+  });
+  marcadores.flat().forEach(s => { s.visible = false; });
+
+  const fadeIn = s => clamp((t - s.a) / 0.35);
+  if (seg.tipo === 'abertura') {
+    cam = seg.cam;
+    const ab = S.abertura || {};
+    textos('ab', '', ab.titulo || 'Monte você mesmo', ab.subtitulo ? {texto: ab.subtitulo} : null, true);
+    alfaTxt = clamp(t / 0.5);
+  } else if (seg.tipo === 'etapa') {
+    const e = S.etapas[seg.i], T = seg.T, os = pecasDa(e).map(id => objetos[id]);
+    const anterior = seg.i === 0 ? timeline[0].cam : timeline[seg.i].vista;
+    textos('e' + seg.i, `Etapa ${seg.i + 1} de ${n}`, e.titulo, e.fixacao, false);
+    alfaTxt = fadeIn(seg);
+    prog = lerp(seg.i / n, (seg.i + 1) / n, ease.io(fase(t, seg.a, seg.a + 0.8)));
+    // giro do conjunto ja montado (mesa virada): ergue, gira e, depois da entrada das pecas novas, desce
+    if (seg.virar) {
+      const resto = Object.values(objetos).filter(o => o.grupo.visible && !os.includes(o));
+      const pv = fase(t, seg.a, seg.e), kv = ease.io(pv);
+      const th0 = seg.virado ? 0 : Math.PI, th = th0 + Math.PI * kv;
+      const segura = 0.3 * ease.io(clamp(pv * 2.5)) * (1 - ease.io(fase(t, seg.e + 0.2*T.entrada, seg.e + T.entrada)));
+      const M = matrizVirada(th, folgaPiso(resto, th) + segura);
+      resto.forEach(o => pose(o, M));
+    }
+    // entrada das pecas da etapa (direcoes no mundo; com o giro, entram durante ele)
+    const tE = seg.virar ? seg.a : seg.e, dE = seg.virar ? seg.virar : T.entrada;
+    const k = ease.out(fase(t, tE, tE + dE));
+    const desloc = {direita: [1.6, 0, 0], esquerda: [-1.6, 0, 0], cima: [0, 1.3, 0], baixo: [0, -1.3, 0], frente: [0, 0, 1.4], tras: [0, 0, -1.4]}[e.entrada || 'direita'];
+    os.forEach(o => pose(o, Mest, new THREE.Vector3(desloc[0]*(1-k), desloc[1]*(1-k), desloc[2]*(1-k))));
+    cam = misturar(anterior, seg.vista, ease.io(fase(t, seg.a, seg.e + T.entrada)));
+    if (seg.virar) cam.altura *= 1 + 0.45 * Math.sin(Math.PI * fase(t, seg.a, seg.e + 0.5*T.entrada));   // afasta durante o giro
+    const ms = marcadores[seg.i];
+    let tCor = seg.e + T.entrada + 0.6*(S.ritmo ?? 1);
+    if (ms.length) {
+      const t1 = seg.e + T.entrada, t2 = t1 + T.ida, t3 = t2 + T.pausa, t4 = t3 + T.volta;
+      if (t >= t1) cam = misturar(seg.vista, seg.zoom, ease.io(fase(t, t1, t2)));
+      if (t >= t3) cam = misturar(seg.zoom, seg.vista, ease.io(fase(t, t3, t4)));
+      const am = Math.min(fase(t, t2 - 0.35, t2 + 0.05), 1 - fase(t, t3 - 0.05, t3 + 0.3));
+      ms.forEach((s, j) => {
+        const aj = clamp(am) * clamp((t - (t2 - 0.35 + j*0.12)) / 0.3);
+        s.visible = aj > 0.001; s.material.opacity = aj;
+        s.scale.setScalar((S.camera?.marcador_mm ?? 60) * MM * (0.6 + 0.4*ease.out(clamp(aj))));
+      });
+      tCor = t4;
+    }
+    const kc = ease.io(fase(t, tCor, tCor + T.cor));
+    os.forEach(o => pintar(o, new THREE.Color(COR.destaque).lerp(new THREE.Color(o.corPronto), kc)));
+  } else if (seg.tipo === 'pronto' || seg.tipo === 'agradecimento' || seg.tipo === 'fim') {
+    const s = timeline.find(x => x.tipo === 'pronto');
+    const ultimo = timeline.filter(x => x.tipo === 'etapa').pop().vista;
+    const kk = fase(t, s.a, s.b);
+    const giro = S.camera?.giro_final ?? -42;
+    if (s.desvirar) {   // desvira a mesa montada
+      const pv = fase(t, s.a, s.a + s.desvirar), th = Math.PI * (1 + ease.io(pv));
+      const vis = Object.values(objetos).filter(o => o.grupo.visible);
+      const M = matrizVirada(th, folgaPiso(vis, th) + 0.3 * Math.sin(Math.PI * pv));
+      vis.forEach(o => pose(o, M));
+    }
+    const base = s.cam;
+    cam = misturar(ultimo, base, ease.io(clamp(kk * 3)));
+    cam.yaw = base.yaw + giro * ease.io(kk);
+    cam.pitch = lerp(base.pitch, base.pitch * 0.6, ease.io(kk));
+    if (s.desvirar) cam.altura *= 1 + 0.4 * Math.sin(Math.PI * fase(t, s.a, s.a + s.desvirar + 0.6));
+    const pr = S.pronto || {};
+    textos('pr', 'Pronto', pr.titulo || `${S.categoria || ''} ${S.produto}`.trim(), pr.subtitulo ? {texto: pr.subtitulo} : null, false);
+    alfaTxt = seg.tipo === 'pronto' ? fadeIn(s) : 1;
+    prog = 1;
+  }
+  $('txt').style.opacity = alfaTxt;
+  $('prog').style.width = (prog * 100) + '%';
+  $('fim').style.opacity = seg.tipo === 'fim' ? ease.io(fase(t, seg.a, seg.a + 0.7)) : 0;
+  const sa = timeline.find(x => x.tipo === 'agradecimento');
+  $('agr').style.opacity = sa && t >= sa.a ? ease.io(fase(t, sa.a, sa.a + 0.7)) : 0;
+  if (sa) ['agrRot', 'agrTit', 'agrFil', 'agrTxt'].forEach((id, j) => {   // entra em sequencia
+    const k = ease.out(fase(t, sa.a + 0.5 + j*0.35, sa.a + 1.2 + j*0.35));
+    $(id).style.opacity = k * (1 - fase(t, sa.b - 0.45, sa.b));   // some antes da logo final $(id).style.transform = `translateY(${(1-k)*24}px)`;
+  });
+  aplicarCamera(cam);
+  renderer.render(scene, camera);
+}
+
+// ---------- arquivos reais das pecas (projeto 3D e desenhos de corte) ----------
+const MM_POR_UNIDADE = {mm: 1, cm: 10, m: 1000, pol: 25.4};
+function geometriasDe(raiz, nome) {
+  raiz.updateMatrixWorld(true);
+  let alvo = raiz;
+  if (nome) {
+    const n = nome.toLowerCase();
+    alvo = null;
+    raiz.traverse(o => { if (!alvo && (o.name || '').toLowerCase() === n) alvo = o; });
+    if (!alvo) raiz.traverse(o => { if (!alvo && (o.name || '').toLowerCase().includes(n)) alvo = o; });
+    if (!alvo) {
+      const nomes = []; raiz.traverse(o => o.name && nomes.push(o.name));
+      throw new Error(`objeto "${nome}" nao encontrado no arquivo. Nomes disponiveis: ${nomes.slice(0, 60).join(', ')}`);
+    }
+  }
+  const geos = [];
+  alvo.traverse(o => {
+    if (!o.isMesh) return;
+    const g = o.geometry.clone();
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    g.applyMatrix4(o.matrixWorld);
+    geos.push(g);
+  });
+  if (!geos.length) throw new Error(`nenhuma malha em "${nome || 'arquivo'}"`);
+  return geos;
+}
+async function carregarArquivos(S) {
+  const cache = {};
+  for (const p of (S.pecas || [])) {
+    if (p.tipo === 'modelo') {
+      const ext = p._url.split('.').pop().toLowerCase();
+      if (!cache[p._url]) {
+        const buf = await (await fetch(p._url)).arrayBuffer();
+        if (ext === 'glb' || ext === 'gltf') cache[p._url] = (await new GLTFLoader().parseAsync(buf, '')).scene;
+        else if (ext === 'obj') cache[p._url] = new OBJLoader().parse(new TextDecoder().decode(buf));
+        else if (ext === 'stl') { const m = new THREE.Mesh(new STLLoader().parse(buf)); const g = new THREE.Group(); g.add(m); cache[p._url] = g; }
+        else throw new Error('formato 3D nao suportado: ' + ext);
+      }
+      const geos = geometriasDe(cache[p._url], p.objeto);
+      const und = p.unidade ?? ((ext === 'glb' || ext === 'gltf') ? 'm' : 'mm');
+      const k = (MM_POR_UNIDADE[und] ?? 1) * MM;
+      const mtx = new THREE.Matrix4().makeScale(k, k, k);
+      if (p.z_para_cima) mtx.premultiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
+      if (p.rotacao) mtx.premultiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...p.rotacao.map(THREE.MathUtils.degToRad))));
+      geos.forEach(g => g.applyMatrix4(mtx));
+      if (!p.manter_posicao) {     // canto inferior-esquerdo-de-tras vai para x, y, z da ficha
+        const bb = new THREE.Box3(); geos.forEach(g => { g.computeBoundingBox(); bb.union(g.boundingBox); });
+        geos.forEach(g => g.translate(-bb.min.x, -bb.min.y, -bb.min.z));
+      }
+      geos.forEach(g => g.computeVertexNormals());
+      p._geos = geos;
+      p.x ??= 0; p.y ??= 0; p.z ??= 0;
+    } else if (p.svg) {
+      const dados = new SVGLoader().parse(await (await fetch(p._url)).text());
+      const k = (p.escala ?? 1) * MM;     // escala: mm por unidade do SVG (1 = desenhado em mm)
+      let formas = [];
+      dados.paths.forEach(path => formas.push(...SVGLoader.createShapes(path)));
+      if (!formas.length) throw new Error('SVG sem contornos fechados: ' + p.svg);
+      // SVG tem y para baixo: espelha e leva o canto inferior esquerdo para 0,0
+      const bb = new THREE.Box2();
+      formas.forEach(f => f.getPoints().forEach(v => bb.expandByPoint(v)));
+      const conv = v => new THREE.Vector2((v.x - bb.min.x) * k, (bb.max.y - v.y) * k);
+      formas = formas.map(f => {
+        const nova = new THREE.Shape(f.getPoints(48).map(conv).reverse());
+        f.holes.forEach(h => nova.holes.push(new THREE.Path(h.getPoints(48).map(conv).reverse())));
+        return nova;
+      });
+      p._formas = formas;
+    }
+  }
+}
+
+// vista tecnica do produto montado: frente, lado, topo (ortograficas) ou perspectiva
+window.__vista = (o = {}) => {
+  ['cab', 'txt', 'rod', 'fim', 'agr', 'linha'].forEach(id => { const el = $(id); if (el) el.style.visibility = 'hidden'; });
+  const so = o.so ? new Set(o.so) : null;
+  const caixa = new THREE.Box3();
+  Object.entries(objetos).forEach(([id, ob]) => {
+    const vis = !so || so.has(id);
+    ob.grupo.visible = vis; pose(ob, IDENT); pintar(ob, ob.corPronto);
+    if (vis) caixa.union(ob.caixaMundo);
+  });
+  marcadores.flat().forEach(s => { s.visible = false; });
+  scene.children.forEach(c => { if (c.userData.piso) c.visible = o.tipo === 'perspectiva' && o.piso !== false; });
+  const c = caixa.getCenter(new THREE.Vector3()), sz = caixa.getSize(new THREE.Vector3());
+  const asp = 1080 / 1010, folga = o.folga ?? 1.12;
+  let cam;
+  if (o.tipo === 'perspectiva') {
+    cam = camera;
+    const v = enquadrar(so ? [...so] : Object.keys(objetos), {yaw: o.yaw, pitch: o.pitch, folga: o.folga ?? 1.15});
+    aplicarCamera(v);
+  } else {
+    const [w, h] = o.tipo === 'topo' ? [sz.x, sz.z] : o.tipo === 'lado' ? [sz.z, sz.y] : [sz.x, sz.y];
+    const meiaA = Math.max(h, w / asp) * folga / 2;
+    cam = new THREE.OrthographicCamera(-meiaA * asp, meiaA * asp, meiaA, -meiaA, 0.01, 100);
+    const d = 20;
+    if (o.tipo === 'topo') { cam.position.set(c.x, c.y + d, c.z); cam.up.set(0, 0, -1); }
+    else if (o.tipo === 'lado') cam.position.set(c.x + d, c.y, c.z);
+    else cam.position.set(c.x, c.y, c.z + d);
+    cam.lookAt(c); cam.updateProjectionMatrix();
+  }
+  renderer.render(scene, cam);
+  return {largura: Math.round(sz.x / MM), altura: Math.round(sz.y / MM), profundidade: Math.round(sz.z / MM)};
+};
+
+// ---------- API usada pelo render.mjs ----------
+async function carregarImg(el, src) {
+  if (!src) return false;
+  el.src = src; el.style.display = '';
+  await el.decode();
+  return true;
+}
+window.__preparar = async (spec) => {
+  S = spec;
+  $('cat').textContent = S.categoria || '';
+  $('prod').textContent = S.produto || '';
+  // logo oficial na cor areia (Prancheta 2), usada no cabecalho marrom e no encerramento marrom
+  if (await carregarImg($('logo'), S.logo)) $('logoTxt').style.display = 'none';
+  if (await carregarImg($('fimLogo'), S.logo)) $('fimLogoTxt').style.display = 'none';
+  const enc = S.encerramento || {};
+  $('rodSite').textContent = S.site ?? 'pollodecor.com.br';
+  $('fimTit').textContent = enc.titulo || `${S.categoria || ''} ${S.produto}`.trim();
+  const ag = S.agradecimento || {};
+  $('agrRot').textContent = ag.rotulo || '';
+  $('agrTit').textContent = ag.titulo || 'Obrigado';
+  $('agrTxt').innerHTML = '';
+  [].concat(ag.texto || []).forEach(par => { const el = document.createElement('p'); el.textContent = par; $('agrTxt').appendChild(el); });
+  await document.fonts.ready;
+  await document.fonts.load('500 64px Jost');   // letras dos marcadores
+  await carregarArquivos(S);
+  montarCena();
+  montarTimeline();
+  return {duracao, marcos: timeline.map(s => ({tipo: s.tipo, i: s.i, a: s.a, b: s.b}))};
+};
+window.__quadro = (t) => { quadro(t); };
+window.__pronto = true;
+</script>
+</body>
+</html>

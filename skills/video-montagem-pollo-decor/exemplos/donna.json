@@ -1,0 +1,349 @@
+{
+  "_nota": "Mesa Donna a partir do bloco 3D oficial do SketchUp (MESA_DE_JANTAR_DONNA.skp), convertido em donna.obj com scripts/skp_para_obj (malha do pe simplificada de 15.700 para 2.600 triangulos). Medidas reais: 2205 x 1100 x 748 mm. Cada pe e um V de duas placas inclinadas unidas por um bico arredondado voltado para a cabeceira; base de 1405 x 600 x 20 mm sobre os pes; tampo por cima. As duas travessas nao estao no bloco 3D: foram desenhadas pelo video de montagem da fabrica (reguas de madeira por baixo da base, uma em cada placa do V, ligando o topo de um pe ao outro). Medida estimada 1004 x 50 x 30 mm: confirmar. Cada pe ja vem de fabrica com um taco de reforco atravessado entre as duas placas, logo abaixo da base (estimado 25 x 40 x 68 mm); as travessas encostam nele e o parafuso 5,0 x 70 passa por ele. Por cima de cada travessa entram 3 parafusos (5,0 x 70 nas pontas e 4,0 x 35 no meio). Pelo reforco de cada pe, o cliente coloca 2 parafusos 4,0 x 35 por dentro, que firmam as travessas no pe (etapa 3, letra F). Montagem como no video da fabrica: etapa 1 com a mesa em pe; nas etapas 2 e 3 a mesa fica de cabeca para baixo (\"virado\": true) e e desvirada no final. As travessas nao levam cavilhas nas pontas: as unicas cavilhas da mesa sao as 2 entre a base e o tampo.",
+  "produto": "Donna",
+  "categoria": "Mesa de Jantar",
+  "site": "pollodecor.com.br",
+  "abertura": {
+    "titulo": "Monte você mesmo",
+    "subtitulo": "faça com 2 pessoas"
+  },
+  "pronto": {
+    "titulo": "Mesa de Jantar Donna"
+  },
+  "agradecimento": {
+    "rotulo": "À equipe de montagem",
+    "titulo": "Obrigado",
+    "texto": [
+      "Pelo zelo e pelo cuidado ao montar este móvel Pollo Decor na casa do cliente.",
+      "Vocês são muito importantes para a nossa empresa: é com o trabalho de vocês que a qualidade Pollo Decor chega completa a cada lar."
+    ]
+  },
+  "encerramento": {
+    "titulo": "Mesa de Jantar Donna"
+  },
+  "cena": {
+    "iniciais": [
+      "pe1",
+      "reforco1",
+      "pe2",
+      "reforco2"
+    ],
+    "piso": true
+  },
+  "camera": {
+    "yaw": -50,
+    "pitch": 24,
+    "giro_final": 40,
+    "marcador_mm": 45,
+    "folga": 1.08
+  },
+  "ritmo": 1,
+  "pecas": [
+    {
+      "id": "pe1",
+      "tipo": "modelo",
+      "arquivo": "donna.obj",
+      "objeto": "pe_esquerdo",
+      "unidade": "mm",
+      "manter_posicao": true,
+      "y": -6
+    },
+    {
+      "id": "pe2",
+      "tipo": "modelo",
+      "arquivo": "donna.obj",
+      "objeto": "pe_direito",
+      "unidade": "mm",
+      "manter_posicao": true,
+      "y": -6
+    },
+    {
+      "id": "base",
+      "tipo": "modelo",
+      "arquivo": "donna.obj",
+      "objeto": "base",
+      "unidade": "mm",
+      "manter_posicao": true
+    },
+    {
+      "id": "tampo",
+      "tipo": "modelo",
+      "arquivo": "donna.obj",
+      "objeto": "tampo",
+      "unidade": "mm",
+      "manter_posicao": true
+    },
+    {
+      "id": "trav1",
+      "tipo": "caixa",
+      "x": 600,
+      "y": 638,
+      "z": 473,
+      "largura": 1004,
+      "altura": 50,
+      "profundidade": 30
+    },
+    {
+      "id": "trav2",
+      "tipo": "caixa",
+      "x": 600,
+      "y": 638,
+      "z": 597,
+      "largura": 1004,
+      "altura": 50,
+      "profundidade": 30
+    },
+    {
+      "id": "reforco1",
+      "tipo": "caixa",
+      "x": 590,
+      "y": 648,
+      "z": 516,
+      "largura": 25,
+      "altura": 40,
+      "profundidade": 68
+    },
+    {
+      "id": "reforco2",
+      "tipo": "caixa",
+      "x": 1589,
+      "y": 648,
+      "z": 516,
+      "largura": 25,
+      "altura": 40,
+      "profundidade": 68
+    }
+  ],
+  "etapas": [
+    {
+      "pecas": [
+        "base"
+      ],
+      "entrada": "cima",
+      "titulo": "A base de MDF sobre os pés",
+      "fixacao": {
+        "letra": "A",
+        "texto": "4 parafusos 5,0 x 60 por pé, pela base, de cima para baixo (2 em cada placa)"
+      },
+      "parafusos": [
+        {
+          "x": 576,
+          "y": 708,
+          "z": 492,
+          "letra": "A"
+        },
+        {
+          "x": 612,
+          "y": 708,
+          "z": 465,
+          "letra": "A"
+        },
+        {
+          "x": 576,
+          "y": 708,
+          "z": 608,
+          "letra": "A"
+        },
+        {
+          "x": 612,
+          "y": 708,
+          "z": 635,
+          "letra": "A"
+        },
+        {
+          "x": 1628,
+          "y": 708,
+          "z": 492,
+          "letra": "A"
+        },
+        {
+          "x": 1592,
+          "y": 708,
+          "z": 465,
+          "letra": "A"
+        },
+        {
+          "x": 1628,
+          "y": 708,
+          "z": 608,
+          "letra": "A"
+        },
+        {
+          "x": 1592,
+          "y": 708,
+          "z": 635,
+          "letra": "A"
+        }
+      ],
+      "zoom": {
+        "yaw": -24,
+        "pitch": 40,
+        "altura_vista_mm": 1100
+      }
+    },
+    {
+      "pecas": [
+        "tampo"
+      ],
+      "entrada": "frente",
+      "titulo": "Vire pés e base sobre o tampo",
+      "fixacao": [
+        {
+          "letra": "B",
+          "texto": "2 cavilhas 10 x 30 no tampo, virado no chão"
+        },
+        {
+          "letra": "C",
+          "texto": "parafusos 4,0 x 35 pela base, no tampo"
+        }
+      ],
+      "parafusos": [
+        {
+          "letra": "B",
+          "x": 800,
+          "y": 708,
+          "z": 550
+        },
+        {
+          "letra": "B",
+          "x": 1405,
+          "y": 708,
+          "z": 550
+        },
+        {
+          "letra": "C",
+          "x": 440,
+          "y": 688,
+          "z": 290
+        },
+        {
+          "letra": "C",
+          "x": 1103,
+          "y": 688,
+          "z": 290
+        },
+        {
+          "letra": "C",
+          "x": 1765,
+          "y": 688,
+          "z": 290
+        },
+        {
+          "letra": "C",
+          "x": 440,
+          "y": 688,
+          "z": 810
+        },
+        {
+          "letra": "C",
+          "x": 1103,
+          "y": 688,
+          "z": 810
+        },
+        {
+          "letra": "C",
+          "x": 1765,
+          "y": 688,
+          "z": 810
+        },
+        {
+          "letra": "C",
+          "x": 440,
+          "y": 688,
+          "z": 550
+        },
+        {
+          "letra": "C",
+          "x": 1765,
+          "y": 688,
+          "z": 550
+        }
+      ],
+      "zoom": {
+        "yaw": -20,
+        "pitch": 45,
+        "altura_vista_mm": 1400
+      },
+      "virado": true
+    },
+    {
+      "pecas": [
+        "trav1",
+        "trav2"
+      ],
+      "entrada": "frente",
+      "titulo": "Com a mesa virada, as duas travessas",
+      "fixacao": [
+        {
+          "letra": "D",
+          "texto": "parafuso 5,0 x 70 por cima, em cada ponta da travessa"
+        },
+        {
+          "letra": "E",
+          "texto": "parafuso 4,0 x 35 por cima, no meio (3 por travessa)"
+        },
+        {
+          "letra": "F",
+          "texto": "2 parafusos 4,0 x 35 por dentro, pelo reforço, firmando as travessas em cada pé"
+        }
+      ],
+      "parafusos": [
+        {
+          "em": "trav2",
+          "letra": "D",
+          "x": 110,
+          "y": 0,
+          "z": 15
+        },
+        {
+          "em": "trav2",
+          "letra": "D",
+          "x": 894,
+          "y": 0,
+          "z": 15
+        },
+        {
+          "em": "trav2",
+          "letra": "E",
+          "x": 502,
+          "y": 0,
+          "z": 15
+        },
+        {
+          "em": "reforco1",
+          "letra": "F",
+          "x": 25,
+          "y": 20,
+          "z": 4
+        },
+        {
+          "em": "reforco1",
+          "letra": "F",
+          "x": 25,
+          "y": 20,
+          "z": 64
+        },
+        {
+          "em": "reforco2",
+          "letra": "F",
+          "x": 0,
+          "y": 20,
+          "z": 4
+        },
+        {
+          "em": "reforco2",
+          "letra": "F",
+          "x": 0,
+          "y": 20,
+          "z": 64
+        }
+      ],
+      "zoom": {
+        "yaw": -25,
+        "pitch": 40,
+        "altura_vista_mm": 900
+      },
+      "virado": true
+    }
+  ]
+}
