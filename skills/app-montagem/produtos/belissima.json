@@ -1,0 +1,739 @@
+{
+  "_nota": "Bancada Belissima 2200 com as medidas e ferragens do Manual de Montagem (Monte voce mesmo, 16 p.): tampo e base 2200 x 450 x 15, laterais 425 x 398 x 15, divisao 393 x 398 x 25, costa 2185 x 415 x 6 no rasgo, batentes 1070 x 70 x 18, frentes 1094 x 178 x 18, base de pes ~2300 x 450 x 420 ja montada. Ferragens: A cavilha 6x30 (38), B haste minifix (28), C tambor minifix (28), D parafuso 3,5x14 (40), G parafuso 5,0x40 (16), H chapinha de uniao (4), I corredica telescopica 300 mm (4 pares), J parafuso 4,5x50 (6). Pecas de madeira e gavetas em belissima.obj (scripts/gerar_belissima_obj.py).",
+  "produto": "Belíssima 2200",
+  "categoria": "Bancada",
+  "site": "pollodecor.com.br",
+  "abertura": {
+    "titulo": "Monte você mesmo",
+    "subtitulo": "4 gavetas · 2 pessoas · cerca de 1h30"
+  },
+  "pronto": {
+    "titulo": "Bancada Belíssima 2200",
+    "subtitulo": "Abra e feche cada gaveta e confira se a bancada não balança"
+  },
+  "encerramento": {
+    "titulo": "Bancada Belíssima 2200"
+  },
+  "agradecimento": {
+    "rotulo": "À equipe de montagem",
+    "titulo": "Obrigado",
+    "texto": [
+      "Pelo zelo e pelo cuidado ao montar este móvel Pollo Decor na casa do cliente.",
+      "Vocês são muito importantes para a nossa empresa: é com o trabalho de vocês que a qualidade Pollo Decor chega completa a cada lar."
+    ]
+  },
+  "cena": {
+    "iniciais": [],
+    "piso": true
+  },
+  "camera": {
+    "yaw": -32,
+    "pitch": 20,
+    "giro_final": 40,
+    "marcador_mm": 55,
+    "folga": 1.1
+  },
+  "ritmo": 1.3,
+  "pecas": [
+    {
+      "id": "tampo",
+      "tipo": "caixa",
+      "x": 0,
+      "y": 593,
+      "z": 0,
+      "largura": 2200,
+      "altura": 15,
+      "profundidade": 450
+    },
+    {
+      "id": "lateral_e",
+      "tipo": "caixa",
+      "x": 0,
+      "y": 195,
+      "z": 0,
+      "largura": 15,
+      "altura": 398,
+      "profundidade": 425
+    },
+    {
+      "id": "divisao",
+      "tipo": "caixa",
+      "x": 1087.5,
+      "y": 195,
+      "z": 20,
+      "largura": 25,
+      "altura": 398,
+      "profundidade": 393
+    },
+    {
+      "id": "lateral_d",
+      "tipo": "caixa",
+      "x": 2185,
+      "y": 195,
+      "z": 0,
+      "largura": 15,
+      "altura": 398,
+      "profundidade": 425
+    },
+    {
+      "id": "costa",
+      "tipo": "caixa",
+      "x": 7.5,
+      "y": 187.5,
+      "z": 10,
+      "largura": 2185,
+      "altura": 415,
+      "profundidade": 6
+    },
+    {
+      "id": "base",
+      "tipo": "caixa",
+      "x": 0,
+      "y": 180,
+      "z": 0,
+      "largura": 2200,
+      "altura": 15,
+      "profundidade": 450
+    },
+    {
+      "id": "trilho1",
+      "tipo": "caixa",
+      "x": 15,
+      "y": 260,
+      "z": 115,
+      "largura": 12,
+      "altura": 35,
+      "profundidade": 310,
+      "cor": "marrom"
+    },
+    {
+      "id": "trilho2",
+      "tipo": "caixa",
+      "x": 15,
+      "y": 500,
+      "z": 115,
+      "largura": 12,
+      "altura": 35,
+      "profundidade": 310,
+      "cor": "marrom"
+    },
+    {
+      "id": "trilho3",
+      "tipo": "caixa",
+      "x": 1075.5,
+      "y": 260,
+      "z": 115,
+      "largura": 12,
+      "altura": 35,
+      "profundidade": 310,
+      "cor": "marrom"
+    },
+    {
+      "id": "trilho4",
+      "tipo": "caixa",
+      "x": 1075.5,
+      "y": 500,
+      "z": 115,
+      "largura": 12,
+      "altura": 35,
+      "profundidade": 310,
+      "cor": "marrom"
+    },
+    {
+      "id": "trilho5",
+      "tipo": "caixa",
+      "x": 1112.5,
+      "y": 260,
+      "z": 115,
+      "largura": 12,
+      "altura": 35,
+      "profundidade": 310,
+      "cor": "marrom"
+    },
+    {
+      "id": "trilho6",
+      "tipo": "caixa",
+      "x": 1112.5,
+      "y": 500,
+      "z": 115,
+      "largura": 12,
+      "altura": 35,
+      "profundidade": 310,
+      "cor": "marrom"
+    },
+    {
+      "id": "trilho7",
+      "tipo": "caixa",
+      "x": 2173,
+      "y": 260,
+      "z": 115,
+      "largura": 12,
+      "altura": 35,
+      "profundidade": 310,
+      "cor": "marrom"
+    },
+    {
+      "id": "trilho8",
+      "tipo": "caixa",
+      "x": 2173,
+      "y": 500,
+      "z": 115,
+      "largura": 12,
+      "altura": 35,
+      "profundidade": 310,
+      "cor": "marrom"
+    },
+    {
+      "id": "quadro_pes",
+      "tipo": "modelo",
+      "arquivo": "belissima.obj",
+      "objeto": "quadro_pes",
+      "unidade": "mm",
+      "manter_posicao": true,
+      "cor": "terracota"
+    },
+    {
+      "id": "batente1",
+      "tipo": "modelo",
+      "arquivo": "belissima.obj",
+      "objeto": "batente1",
+      "unidade": "mm",
+      "manter_posicao": true,
+      "cor": "terracota"
+    },
+    {
+      "id": "batente2",
+      "tipo": "modelo",
+      "arquivo": "belissima.obj",
+      "objeto": "batente2",
+      "unidade": "mm",
+      "manter_posicao": true,
+      "cor": "terracota"
+    },
+    {
+      "id": "gaveta1",
+      "tipo": "modelo",
+      "arquivo": "belissima.obj",
+      "objeto": "gaveta1",
+      "unidade": "mm",
+      "manter_posicao": true,
+      "cor": "terracota"
+    },
+    {
+      "id": "gaveta2",
+      "tipo": "modelo",
+      "arquivo": "belissima.obj",
+      "objeto": "gaveta2",
+      "unidade": "mm",
+      "manter_posicao": true,
+      "cor": "terracota"
+    },
+    {
+      "id": "gaveta3",
+      "tipo": "modelo",
+      "arquivo": "belissima.obj",
+      "objeto": "gaveta3",
+      "unidade": "mm",
+      "manter_posicao": true,
+      "cor": "terracota"
+    },
+    {
+      "id": "gaveta4",
+      "tipo": "modelo",
+      "arquivo": "belissima.obj",
+      "objeto": "gaveta4",
+      "unidade": "mm",
+      "manter_posicao": true,
+      "cor": "terracota"
+    }
+  ],
+  "etapas": [
+    {
+      "pecas": [
+        "tampo"
+      ],
+      "virado": true,
+      "entrada": "cima",
+      "titulo": "Comece pelo tampo, de cabeça para baixo",
+      "fixacao": [
+        {
+          "letra": "B",
+          "texto": "6 hastes minifix nos furos menores, rosqueadas até encostar"
+        },
+        {
+          "letra": "A",
+          "texto": "6 cavilhas 6 x 30 nos furos maiores, metade para fora"
+        }
+      ],
+      "parafusos": [
+        {
+          "letra": "B",
+          "em": "tampo",
+          "x": 7.5,
+          "y": 0,
+          "z": 60
+        },
+        {
+          "letra": "B",
+          "em": "tampo",
+          "x": 7.5,
+          "y": 0,
+          "z": 365
+        },
+        {
+          "letra": "A",
+          "em": "tampo",
+          "x": 7.5,
+          "y": 0,
+          "z": 140
+        },
+        {
+          "letra": "A",
+          "em": "tampo",
+          "x": 7.5,
+          "y": 0,
+          "z": 285
+        },
+        {
+          "letra": "B",
+          "em": "tampo",
+          "x": 1100,
+          "y": 0,
+          "z": 60
+        },
+        {
+          "letra": "B",
+          "em": "tampo",
+          "x": 1100,
+          "y": 0,
+          "z": 365
+        },
+        {
+          "letra": "A",
+          "em": "tampo",
+          "x": 1100,
+          "y": 0,
+          "z": 140
+        },
+        {
+          "letra": "A",
+          "em": "tampo",
+          "x": 1100,
+          "y": 0,
+          "z": 285
+        },
+        {
+          "letra": "B",
+          "em": "tampo",
+          "x": 2192.5,
+          "y": 0,
+          "z": 60
+        },
+        {
+          "letra": "B",
+          "em": "tampo",
+          "x": 2192.5,
+          "y": 0,
+          "z": 365
+        },
+        {
+          "letra": "A",
+          "em": "tampo",
+          "x": 2192.5,
+          "y": 0,
+          "z": 140
+        },
+        {
+          "letra": "A",
+          "em": "tampo",
+          "x": 2192.5,
+          "y": 0,
+          "z": 285
+        }
+      ],
+      "zoom": {
+        "yaw": -20,
+        "pitch": 50,
+        "altura_vista_mm": 900
+      }
+    },
+    {
+      "pecas": [
+        "lateral_e",
+        "divisao",
+        "lateral_d",
+        "trilho1",
+        "trilho2",
+        "trilho3",
+        "trilho4",
+        "trilho5",
+        "trilho6",
+        "trilho7",
+        "trilho8"
+      ],
+      "virado": true,
+      "entrada": "cima",
+      "titulo": "Laterais e divisão, com os trilhos grandes",
+      "fixacao": [
+        {
+          "letra": "I",
+          "texto": "antes, parafuse os trilhos grandes por dentro das laterais e dos dois lados da divisão, com D 3,5 x 14"
+        },
+        {
+          "letra": "C",
+          "texto": "6 tambores minifix, seta para a borda: gire até travar"
+        }
+      ],
+      "parafusos": [
+        {
+          "letra": "I",
+          "em": "trilho1",
+          "x": 6,
+          "y": 17,
+          "z": 155
+        },
+        {
+          "letra": "I",
+          "em": "trilho3",
+          "x": 6,
+          "y": 17,
+          "z": 155
+        },
+        {
+          "letra": "C",
+          "em": "lateral_e",
+          "x": 15,
+          "y": 363,
+          "z": 60
+        },
+        {
+          "letra": "C",
+          "em": "lateral_e",
+          "x": 15,
+          "y": 363,
+          "z": 365
+        },
+        {
+          "letra": "C",
+          "em": "divisao",
+          "x": 0,
+          "y": 363,
+          "z": 40
+        },
+        {
+          "letra": "C",
+          "em": "divisao",
+          "x": 0,
+          "y": 363,
+          "z": 345
+        },
+        {
+          "letra": "C",
+          "em": "lateral_d",
+          "x": 0,
+          "y": 363,
+          "z": 60
+        },
+        {
+          "letra": "C",
+          "em": "lateral_d",
+          "x": 0,
+          "y": 363,
+          "z": 365
+        }
+      ],
+      "zoom": {
+        "yaw": -30,
+        "pitch": 40,
+        "altura_vista_mm": 1000
+      }
+    },
+    {
+      "pecas": [
+        "costa"
+      ],
+      "virado": true,
+      "entrada": "cima",
+      "titulo": "A costa desce no rasgo, sem parafuso"
+    },
+    {
+      "pecas": [
+        "base"
+      ],
+      "virado": true,
+      "entrada": "cima",
+      "titulo": "Feche o gaveteiro com a base",
+      "fixacao": [
+        {
+          "letra": "B",
+          "texto": "6 hastes minifix e A 6 cavilhas 6 x 30 na base"
+        },
+        {
+          "letra": "C",
+          "texto": "6 tambores junto da base: gire até travar"
+        }
+      ],
+      "parafusos": [
+        {
+          "letra": "B",
+          "em": "base",
+          "x": 7.5,
+          "y": 15,
+          "z": 60
+        },
+        {
+          "letra": "B",
+          "em": "base",
+          "x": 7.5,
+          "y": 15,
+          "z": 365
+        },
+        {
+          "letra": "A",
+          "em": "base",
+          "x": 7.5,
+          "y": 15,
+          "z": 140
+        },
+        {
+          "letra": "A",
+          "em": "base",
+          "x": 7.5,
+          "y": 15,
+          "z": 285
+        },
+        {
+          "letra": "B",
+          "em": "base",
+          "x": 1100,
+          "y": 15,
+          "z": 60
+        },
+        {
+          "letra": "B",
+          "em": "base",
+          "x": 1100,
+          "y": 15,
+          "z": 365
+        },
+        {
+          "letra": "A",
+          "em": "base",
+          "x": 1100,
+          "y": 15,
+          "z": 140
+        },
+        {
+          "letra": "A",
+          "em": "base",
+          "x": 1100,
+          "y": 15,
+          "z": 285
+        },
+        {
+          "letra": "B",
+          "em": "base",
+          "x": 2192.5,
+          "y": 15,
+          "z": 60
+        },
+        {
+          "letra": "B",
+          "em": "base",
+          "x": 2192.5,
+          "y": 15,
+          "z": 365
+        },
+        {
+          "letra": "A",
+          "em": "base",
+          "x": 2192.5,
+          "y": 15,
+          "z": 140
+        },
+        {
+          "letra": "A",
+          "em": "base",
+          "x": 2192.5,
+          "y": 15,
+          "z": 285
+        },
+        {
+          "letra": "C",
+          "em": "lateral_e",
+          "x": 15,
+          "y": 35,
+          "z": 60
+        },
+        {
+          "letra": "C",
+          "em": "lateral_e",
+          "x": 15,
+          "y": 35,
+          "z": 365
+        },
+        {
+          "letra": "C",
+          "em": "divisao",
+          "x": 0,
+          "y": 35,
+          "z": 40
+        },
+        {
+          "letra": "C",
+          "em": "divisao",
+          "x": 0,
+          "y": 35,
+          "z": 345
+        },
+        {
+          "letra": "C",
+          "em": "lateral_d",
+          "x": 0,
+          "y": 35,
+          "z": 60
+        },
+        {
+          "letra": "C",
+          "em": "lateral_d",
+          "x": 0,
+          "y": 35,
+          "z": 365
+        }
+      ],
+      "zoom": {
+        "yaw": -20,
+        "pitch": 50,
+        "altura_vista_mm": 900
+      }
+    },
+    {
+      "pecas": [
+        "quadro_pes"
+      ],
+      "virado": false,
+      "entrada": "frente",
+      "titulo": "Desvire sobre a base de pés e parafuse por baixo",
+      "fixacao": {
+        "letra": "J",
+        "texto": "6 parafusos 4,5 x 50, 2 em cada travessa curta, de baixo para cima"
+      },
+      "parafusos": [
+        {
+          "letra": "J",
+          "em": "quadro_pes",
+          "x": 55,
+          "y": 160,
+          "z": 140
+        },
+        {
+          "letra": "J",
+          "em": "quadro_pes",
+          "x": 55,
+          "y": 160,
+          "z": 310
+        },
+        {
+          "letra": "J",
+          "em": "quadro_pes",
+          "x": 1100,
+          "y": 160,
+          "z": 140
+        },
+        {
+          "letra": "J",
+          "em": "quadro_pes",
+          "x": 1100,
+          "y": 160,
+          "z": 310
+        },
+        {
+          "letra": "J",
+          "em": "quadro_pes",
+          "x": 2145,
+          "y": 160,
+          "z": 140
+        },
+        {
+          "letra": "J",
+          "em": "quadro_pes",
+          "x": 2145,
+          "y": 160,
+          "z": 310
+        }
+      ],
+      "zoom": {
+        "yaw": -25,
+        "pitch": 28,
+        "altura_vista_mm": 1000
+      }
+    },
+    {
+      "pecas": [
+        "batente1",
+        "batente2"
+      ],
+      "entrada": "frente",
+      "titulo": "Encaixe os batentes canelados, canelado para a frente"
+    },
+    {
+      "pecas": [
+        "gaveta1",
+        "gaveta2",
+        "gaveta3",
+        "gaveta4"
+      ],
+      "entrada": "frente",
+      "titulo": "Monte e coloque as 4 gavetas",
+      "fixacao": [
+        {
+          "letra": "B",
+          "texto": "frente com 4 hastes, C 4 tambores e A cavilhas nas laterais"
+        },
+        {
+          "letra": "G",
+          "texto": "traseiro com 4 parafusos 5,0 x 40; fundo no canal, preso com H chapinha e D"
+        },
+        {
+          "letra": "I",
+          "texto": "trilho pequeno em cada lateral: empurre até o clique"
+        }
+      ],
+      "parafusos": [
+        {
+          "letra": "B",
+          "em": "gaveta2",
+          "x": 1132.25,
+          "y": 515,
+          "z": 425
+        },
+        {
+          "letra": "B",
+          "em": "gaveta2",
+          "x": 2165.25,
+          "y": 515,
+          "z": 425
+        },
+        {
+          "letra": "I",
+          "em": "gaveta3",
+          "x": 22,
+          "y": 277,
+          "z": 270
+        },
+        {
+          "letra": "I",
+          "em": "gaveta4",
+          "x": 2177.75,
+          "y": 277,
+          "z": 270
+        }
+      ],
+      "zoom": {
+        "yaw": -18,
+        "pitch": 30,
+        "altura_vista_mm": 900
+      }
+    }
+  ]
+}

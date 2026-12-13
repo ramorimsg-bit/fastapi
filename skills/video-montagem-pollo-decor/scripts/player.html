@@ -454,11 +454,11 @@ function montarTimeline() {
   const segs = [];
   let t = 0;
   const acum = i => S.etapas.slice(0, i + 1).flatMap(pecasDa);
-  segs.push({tipo:'abertura', a:t, b:t + T.abertura, cam: enquadrar(acum(0), S.etapas[0].vista || {})});
+  segs.push({tipo:'abertura', a:t, b:t + T.abertura, cam: enquadrar(acum(0), S.etapas[0].vista || {}, virada(S.etapas[0].virado))});
   t += T.abertura;
   S.etapas.forEach((e, i) => {
     const seg = {tipo:'etapa', i, a:t, T, virado: !!e.virado};
-    seg.virar = !!e.virado !== !!S.etapas[i - 1]?.virado ? T.virar : 0;   // giro do conjunto no inicio da etapa
+    seg.virar = i > 0 && !!e.virado !== !!S.etapas[i - 1]?.virado ? T.virar : 0;   // a 1a etapa ja comeca virada, sem giro   // giro do conjunto no inicio da etapa
     seg.e = t + seg.virar;                                                 // inicio da entrada das pecas
     seg.vista = enquadrar(acum(i), e.vista || {}, virada(e.virado));
     seg.zoom = enquadrarPontos(marcadores[i], e);

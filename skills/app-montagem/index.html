@@ -157,6 +157,7 @@ const LOGO = 'lib/logo_areia.png';
 const BASE = 'produtos/';
 const PRODUTOS = [
   {id: 'donna', nome: 'Mesa de Jantar Donna', arq: 'produtos/donna.json'},
+  {id: 'belissima', nome: 'Bancada Belíssima 2200', arq: 'produtos/belissima.json'},
   {id: 'ventrone', nome: 'Estante Ventrone', arq: 'produtos/ventrone.json'}
 ];
 const CHAVE = 'pollo-montagem-rascunhos';
@@ -340,7 +341,7 @@ const fixTxt = e => fixacoes(e).map(x => (x.letra ? x.letra + ': ' : '') + (x.te
 const fixDe = s => { const l = s.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^([A-Z])\s*:\s*(.*)$/); return m ? {letra: m[1], texto: m[2]} : {texto: x}; }); return l.length ? l : undefined; };
 const parTxt = e => (e.parafusos || []).map(p => [p.letra || '-', p.em || '-', p.x ?? 0, p.y ?? 0, p.z ?? 0].join(' ')).join('\n');
 const parDe = s => { const l = s.split('\n').map(x => x.trim().split(/\s+/)).filter(x => x.length >= 5).map(([letra, em, x, y, z]) => { const o = {}; if (letra !== '-') o.letra = letra; if (em !== '-') o.em = em; o.x = Number(x); o.y = Number(y); o.z = Number(z); return o; }); return l.length ? l : undefined; };
-const arquivosConhecidos = () => [...new Set(['donna.obj', ...Object.keys(ARQ), ...(F?.pecas || []).filter(p => p.arquivo).map(p => p.arquivo)])];
+const arquivosConhecidos = () => [...new Set(['donna.obj', 'belissima.obj', ...Object.keys(ARQ), ...(F?.pecas || []).filter(p => p.arquivo).map(p => p.arquivo)])];
 
 const campo = (rot, k, v, t = 's', cls = '') => `<div class="${cls}"><label for="c_${esc(k)}">${esc(rot)}</label><input id="c_${esc(k)}" data-k="${esc(k)}" data-t="${t}" ${t === 'n' ? 'type="number" inputmode="decimal"' : ''} value="${esc(v)}"></div>`;
 const area = (rot, k, v, t, dica, cls = 'tudo') => `<div class="${cls}"><label for="c_${esc(k)}">${esc(rot)}</label><textarea id="c_${esc(k)}" data-k="${esc(k)}" data-t="${t}" placeholder="${esc(dica)}">${esc(v)}</textarea></div>`;
