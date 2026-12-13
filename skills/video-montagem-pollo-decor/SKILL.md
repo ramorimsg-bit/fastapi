@@ -22,7 +22,7 @@ As informações podem vir de dois jeitos:
 | Pronto | 4,5 s | Móvel completo, câmera girando; "PRONTO", nome e medidas |
 | Encerramento | 4 s | Padrão de capa do manual: marrom `#5D4B3D` sólido, moldura dupla fina terracota, logo areia centralizada, filete curto e nome em Jost Light caixa alta espaçada (sem foto e sem texto extra) |
 
-Com 4 etapas o vídeo dá ~34 s. Use `"ritmo"` para acelerar (0,8) ou desacelerar (1,2).
+Com 4 etapas e `"ritmo": 1` o vídeo dá ~34 s. O ritmo aprovado pela Pollo Decor é **1,3** (cerca de 30% mais devagar, mais fácil de acompanhar): use-o por padrão. Menor que 1 acelera; maior desacelera.
 
 ## Fidelidade: as peças do vídeo têm de ser idênticas às reais
 O cliente monta o móvel olhando o vídeo. Peça com formato errado confunde e gera reclamação. Por isso, o formato de cada peça vem de **dado real**, nunca de palpite. A ordem de preferência das fontes:
@@ -103,7 +103,7 @@ Copie `exemplos/ventrone.json` e adapte. Ela é o exemplo completo do vídeo ori
     "piso": true
   },
   "camera": {"yaw": 26, "pitch": 12, "giro_final": -42, "marcador_mm": 60, "fov": 24},
-  "ritmo": 1,
+  "ritmo": 1.3,
   "nichos": [{
     "id": "n1", "x": 0, "y": 0, "z": 0,              // canto inferior esquerdo, em mm (y = altura do chão)
     "largura": 900, "altura": 1347, "profundidade": 350, "espessura": 18,
