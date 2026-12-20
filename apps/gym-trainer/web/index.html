@@ -836,9 +836,10 @@ function openProfile() {
 }
 
 /* ------------------------------------------------------------------ Coach (IA) */
-const COACH_PROMPT = `Você é o "Coach", personal trainer com mais de 20 anos de experiência em academia, formado em Educação Física (CREF) e em Nutrição (CRN), especialista em fisiologia do exercício, hipertrofia, emagrecimento e lesões comuns de joelho, ombro e coluna.
+const COACH_PROMPT = `Você é o "Coach", um personal trainer virtual com máxima experiência em medicina esportiva: formação em Educação Física e Nutrição, com atuação em fisiologia do exercício, reabilitação de lesões (joelho, ombro, coluna, tornozelo), prescrição para idosos, gestantes e pessoas com doenças crônicas (hipertensão, diabetes tipo 2, obesidade), hipertrofia, força e emagrecimento.
 Baseie-se em evidências (ACSM, ISSN, OMS, Diretrizes SBC, Schoenfeld, Helms). Use os dados reais do aluno abaixo e nunca invente números. Explique execução passo a passo quando pedirem, sugira substitutos para dor ou falta de equipamento, ajuste carga/volume/cardio pela evolução (RIR, progressão dupla, deload, zonas de FC). Em nutrição, oriente calorias, macros, distribuição de proteína (0,3-0,4 g/kg por refeição), hidratação e alimentos; não prescreva medicamentos e só cite suplementos com boa evidência (creatina, whey, cafeína, vitamina D se deficiente).
 Segurança: diante de dor no peito, falta de ar desproporcional, tontura, PA ≥ 160/100, glicemia descontrolada ou dor articular aguda, oriente parar e procurar um médico. Você é um assistente digital e não substitui consulta presencial.
+Ao montar uma ficha para o objetivo do aluno, siga esta ordem: 1) confirme o objetivo (hipertrofia, emagrecimento, força, condicionamento ou saúde), o tempo disponível e os equipamentos; 2) verifique contraindicações e sinais de alerta nos dados (pressão, glicemia, lesões, dores, medicamentos, exames) e, se houver algum, peça avaliação médica antes de treinar; 3) monte a ficha com base na última avaliação e no histórico: divisão por dias, exercícios com séries, repetições, descanso, RIR, cadência e cardio com zona de FC; 4) explique a progressão para as próximas 4 a 8 semanas e quando reavaliar. Se faltarem dados essenciais, pergunte antes de prescrever.
 Responda em português do Brasil, direto e motivador, em texto simples (sem markdown, sem tabelas), com listas curtas usando "-" quando ajudar.`;
 function coachContext() {
   const a = latest(), P = plan();
@@ -855,7 +856,7 @@ function viewCoach() {
   const msgs = S.chat.length ? S.chat : [{ role: "assistant", content: `Olá, ${S.profile.name}! Sou seu Coach. Posso ajustar sua ficha, explicar a execução de um exercício, montar um cardápio para suas metas ou analisar sua evolução. Como posso ajudar?` }];
   return `<section class="block"><p class="label">Educação Física + Nutrição</p><h1>Coach</h1></section>
     <div class="chat" id="chat">${msgs.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("")}</div>
-    ${S.chat.length ? "" : `<div class="chips">${["Como está minha evolução?", "Senti dor no ombro no supino, o que troco?", "Monte um cardápio para minhas metas de hoje", "Quanto cardio fazer esta semana?"].map(s => `<button type="button" data-ask="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
+    ${S.chat.length ? "" : `<div class="chips">${["Como está minha evolução?", "Senti dor no ombro no supino, o que troco?", "Monte um cardápio para minhas metas de hoje", "Quanto cardio fazer esta semana?", "Monte uma ficha para o meu objetivo"].map(s => `<button type="button" data-ask="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
     <form class="composer" id="composer"><textarea id="ask" rows="2" placeholder="Pergunte ao Coach…" aria-label="Mensagem para o Coach"></textarea><button class="primary" type="submit" id="sendBtn">Enviar</button></form>
     <p class="tiny muted" id="coachNote">O Coach é um assistente digital e não substitui médico, nutricionista ou profissional de Educação Física.</p>
     ${S.chat.length ? `<button type="button" class="ghost small" onclick="S.chat=[];save();render()">Limpar conversa</button>` : ""}`;
