@@ -110,8 +110,10 @@ struct AssessmentFormView: View {
             let response = try await api.submitAssessment(payload)
             result = response
             let c = response.results.composition
-            await health.saveAssessment(weightKg: w, bodyFatPct: c.bodyFatPct, leanMassKg: c.leanMassKg,
-                                        waistCm: numbers(circumferences)["waist"])
+            if api.isOwnerActive {
+                await health.saveAssessment(weightKg: w, bodyFatPct: c.bodyFatPct, leanMassKg: c.leanMassKg,
+                                            waistCm: numbers(circumferences)["waist"])
+            }
             await model.refresh()
         } catch {
             self.error = error.localizedDescription

@@ -46,6 +46,11 @@ def current_weight(user: User, db: Store) -> float:
 
 
 # ---------------- Usuários ----------------
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+
 @app.post("/users", response_model=User, status_code=201)
 def create_user(body: UserIn, db: Store = Depends(get_store)):
     return db.insert("users", {**body.model_dump(mode="json"), "created_at": datetime.now(timezone.utc).isoformat()})

@@ -19,6 +19,13 @@ struct ContentView: View {
 struct DashboardView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var health: HealthKitManager
+    @EnvironmentObject var api: APIClient
+    @State private var showingAddPerson = false
+    @State private var showingServer = false
+
+    private var activeName: String {
+        api.people.first(where: { $0.id == api.userId })?.name ?? "Pessoa"
+    }
 
     var body: some View {
         NavigationStack {
@@ -77,6 +84,30 @@ struct DashboardView: View {
             }
             .navigationTitle("GymTrainer")
             .refreshable { await model.refresh() }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        ForEach(api.people) { person in
+                            Button {
+                                Task { await model.switchPerson(person.id) }
+                            } label: {
+                                Label(person.name, systemImage: person.id == api.userId ? "checkmark" : "person")
+                            }
+                        }
+                        Divider()
+                        Button("Adicionar pessoa", systemImage: "person.badge.plus") { showingAddPerson = true }
+                        Button("Servidor", systemImage: "server.rack") { showingServer = true }
+                    } label: {
+                        Label(activeName, systemImage: "person.2.circle")
+                    }
+                }
+            }
+            .sheet(isPresented: $showingAddPerson) {
+                OnboardingView(addingPerson: true)
+            }
+            .sheet(isPresented: $showingServer) {
+                ServerSettingsView()
+            }
         }
     }
 }

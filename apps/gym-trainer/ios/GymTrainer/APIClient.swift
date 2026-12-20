@@ -7,7 +7,63 @@ final class APIClient: ObservableObject {
         didSet { UserDefaults.standard.set(userId, forKey: "userId") }
     }
 
-    var baseURL: URL = URL(string: UserDefaults.standard.string(forKey: "apiBaseURL") ?? "http://localhost:8000")!
+    /// Pessoas cadastradas neste aparelho (você, sua esposa...). `userId` é a pessoa ativa.
+    @Published var people: [PersonRef] = APIClient.loadPeople()
+
+    /// Dono do aparelho: só os dados do Apple Health dele são sincronizados com a API.
+    @Published var ownerId: String? = UserDefaults.standard.string(forKey: "ownerId") {
+        didSet { UserDefaults.standard.set(ownerId, forKey: "ownerId") }
+    }
+
+    var isOwnerActive: Bool { userId != nil && userId == ownerId }
+
+    /// Endereço padrão da API. Troque pelo endereço público do servidor depois de hospedá-lo
+    /// (em aparelho real, localhost aponta para o próprio iPhone e não funciona).
+    static let defaultBaseURL = "http://localhost:8000"
+
+    static func storedBaseURL() -> String {
+        UserDefaults.standard.string(forKey: "apiBaseURL") ?? defaultBaseURL
+    }
+
+    var baseURL: URL = URL(string: APIClient.storedBaseURL()) ?? URL(string: APIClient.defaultBaseURL)!
+
+    /// Valida e salva o endereço do servidor. Devolve a mensagem de erro, ou nil se deu certo.
+    func setBaseURL(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed), let scheme = url.scheme?.lowercased(), url.host != nil else {
+            return "Digite o endereço completo, como https://seu-servidor.com"
+        }
+        guard scheme == "https" || scheme == "http" else { return "Use http:// ou https://" }
+        baseURL = url
+        UserDefaults.standard.set(trimmed, forKey: "apiBaseURL")
+        return nil
+    }
+
+    init() {
+        // Instalações anteriores tinham uma única pessoa: ela passa a ser o dono do aparelho.
+        if let current = userId {
+            if ownerId == nil { ownerId = current }
+            if !people.contains(where: { $0.id == current }) {
+                people.append(PersonRef(id: current, name: "Eu"))
+                savePeople()
+            }
+        }
+    }
+
+    private static func loadPeople() -> [PersonRef] {
+        guard let data = UserDefaults.standard.data(forKey: "people"),
+              let list = try? JSONDecoder().decode([PersonRef].self, from: data) else { return [] }
+        return list
+    }
+
+    private func savePeople() {
+        if let data = try? JSONEncoder().encode(people) { UserDefaults.standard.set(data, forKey: "people") }
+    }
+
+    func switchTo(_ id: String) {
+        guard people.contains(where: { $0.id == id }) else { return }
+        userId = id
+    }
 
     struct APIError: LocalizedError {
         let status: Int
@@ -54,6 +110,11 @@ final class APIClient: ObservableObject {
 
     func createUser(_ payload: UserPayload) async throws {
         let created: CreatedUser = try await request("POST", "users", body: payload)
+        if !people.contains(where: { $0.id == created.id }) {
+            people.append(PersonRef(id: created.id, name: payload.name))
+            savePeople()
+        }
+        if ownerId == nil { ownerId = created.id }
         userId = created.id
     }
 
@@ -92,6 +153,11 @@ final class APIClient: ObservableObject {
         let id = try user
         return try await request("POST", "users/\(id)/coach/chat", body: Body(messages: messages))
     }
+}
+
+struct PersonRef: Codable, Hashable, Identifiable {
+    let id: String
+    var name: String
 }
 
 struct EmptyResponse: Decodable {

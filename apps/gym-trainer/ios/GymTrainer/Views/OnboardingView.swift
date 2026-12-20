@@ -3,6 +3,9 @@ import SwiftUI
 struct OnboardingView: View {
     @EnvironmentObject var api: APIClient
     @EnvironmentObject var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    /// `true` quando é uma pessoa extra (ex.: sua esposa), aberta a partir da tela Hoje.
+    var addingPerson = false
 
     @State private var name = ""
     @State private var sex = "male"
@@ -14,7 +17,7 @@ struct OnboardingView: View {
     @State private var days = 3
     @State private var minutes = 60
     @State private var injuries: Set<String> = []
-    @State private var apiURL = UserDefaults.standard.string(forKey: "apiBaseURL") ?? "http://localhost:8000"
+    @State private var apiURL = APIClient.storedBaseURL()
     @State private var error: String?
 
     var body: some View {
@@ -66,13 +69,20 @@ struct OnboardingView: View {
                 if let error { Text(error).foregroundStyle(.red) }
                 Button("Começar") { Task { await create() } }.disabled(name.isEmpty)
             }
-            .navigationTitle("Bem-vindo ao GymTrainer")
+            .navigationTitle(addingPerson ? "Nova pessoa" : "Bem-vindo ao GymTrainer")
+            .toolbar {
+                if addingPerson {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } }
+                }
+            }
         }
     }
 
     private func create() async {
-        UserDefaults.standard.set(apiURL, forKey: "apiBaseURL")
-        if let url = URL(string: apiURL) { api.baseURL = url }
+        if let message = api.setBaseURL(apiURL) {
+            error = message
+            return
+        }
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         // POSIX evita calendários não gregorianos (ex.: budista) que mudariam o ano enviado à API.
@@ -83,7 +93,10 @@ struct OnboardingView: View {
                 goal: goal, experience: experience, activityLevel: activity, daysPerWeek: days,
                 sessionMinutes: minutes, injuries: Array(injuries)
             ))
+            model.plan = nil
+            model.weekly = nil
             await model.refresh()
+            if addingPerson { dismiss() }
         } catch {
             self.error = error.localizedDescription
         }

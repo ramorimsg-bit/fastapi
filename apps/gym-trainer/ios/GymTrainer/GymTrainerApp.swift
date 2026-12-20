@@ -66,8 +66,18 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Troca a pessoa ativa e recarrega ficha, resumo e avaliação dela.
+    func switchPerson(_ id: String) async {
+        guard let api else { return }
+        api.switchTo(id)
+        plan = nil
+        weekly = nil
+        assessmentStatus = nil
+        await refresh()
+    }
+
     func syncHealth() async {
-        guard let api, let health, health.isAuthorized, api.userId != nil else { return }
+        guard let api, let health, health.isAuthorized, api.isOwnerActive else { return }
         do {
             try await api.syncHealth(await health.buildSyncPayload())
             weekly = try await api.weeklySummary()
