@@ -18,6 +18,7 @@ struct GymTrainerApp: App {
             .environmentObject(api)
             .environmentObject(health)
             .environmentObject(model)
+            .preferredColorScheme(.dark)
             .task {
                 model.configure(api: api, health: health)
                 await health.requestAuthorization()

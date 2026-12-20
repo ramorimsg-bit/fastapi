@@ -24,9 +24,9 @@ enum Theme {
                 alpha: 1)
     }
 
-    static let accent = adaptive(dark: rgb(0xC6F432), light: rgb(0x3F8C00))
+    static let accent = adaptive(dark: rgb(0xC6F432), light: rgb(0xC6F432))
     /// Texto e ícones sobre o destaque (preto no escuro, branco no claro).
-    static let accentInk = adaptive(dark: rgb(0x0A0C0E), light: UIColor.white)
+    static let accentInk = adaptive(dark: rgb(0x0A0C0E), light: rgb(0x0A0C0E))
     /// Fundo suave para destaques.
-    static let accentSoft = adaptive(dark: rgb(0x26320F), light: rgb(0xE4F4CF))
+    static let accentSoft = adaptive(dark: rgb(0x26320F), light: rgb(0x26320F))
 }
