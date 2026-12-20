@@ -84,6 +84,13 @@ struct ExerciseLogView: View {
     @State private var reps = 10
     @State private var weight = 20.0
 
+    /// Preenche repetições pela faixa da ficha e a carga pela última série do mesmo exercício.
+    private func syncFromPlan() {
+        guard let item = workout.currentItem else { return }
+        if let first = Int(item.reps.prefix(while: { $0.isNumber })) { reps = first }
+        if let last = workout.loggedSets.last(where: { $0.exerciseId == item.exercise.id })?.weightKg { weight = last }
+    }
+
     var body: some View {
         ScrollView {
             if let item = workout.currentItem {
@@ -98,6 +105,9 @@ struct ExerciseLogView: View {
                     NavigationLink("Como executar") { WatchDemoView(exercise: item.exercise) }
                     Button("Pular exercício") { workout.nextExercise() }.font(.caption)
                 }
+                .onAppear { syncFromPlan() }
+                .onChange(of: workout.setNumber) { _, _ in syncFromPlan() }
+                .onChange(of: workout.exerciseIndex) { _, _ in syncFromPlan() }
             } else if let cardio = workout.day?.cardio {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Cardio").font(.headline)

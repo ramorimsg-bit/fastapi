@@ -886,17 +886,19 @@ function cardioCommand(text) {
   if (m[1].toLowerCase() === "reset") { delete S.profile.cardio.all; delete S.profile.cardio.days; save(); return "Período de cardio voltou ao padrão do objetivo."; }
   const min = +m[1];
   if (min < 5 || min > 90) return "Use entre 5 e 90 minutos de cardio.";
+  const before = P0.days.map(d => d.items.length);
+  const dropped = () => { const now = plan().days; const lost = now.map((d, i) => before[i] - d.items.length).filter(x => x > 0); return lost.length ? ` Para caber no tempo, a ficha ficou com menos ${Math.max(...lost)} exercício(s) em algum treino.` : ""; };
   if (m[2]) {
     const idx = m[2].toUpperCase().charCodeAt(0) - 65;
     if (idx < 0 || idx >= P0.days.length) return `Não existe o treino ${m[2].toUpperCase()} nesta ficha (vão de A a ${String.fromCharCode(64 + P0.days.length)}).`;
     S.profile.cardio.days = S.profile.cardio.days || {};
     S.profile.cardio.days[idx] = min;
     save();
-    return `Cardio do treino ${P0.days[idx].label} definido em ${min} min. A ficha foi atualizada.`;
+    return `Cardio do treino ${P0.days[idx].label} definido em ${min} min. A ficha foi atualizada.` + dropped();
   }
   S.profile.cardio.all = min; delete S.profile.cardio.days;
   save();
-  return `Cardio definido em ${min} min em todos os treinos. A ficha foi atualizada.`;
+  return `Cardio definido em ${min} min em todos os treinos. A ficha foi atualizada.` + dropped();
 }
 async function ask(text) {
   text = (text || "").trim(); if (!text || coachBusy) return;
