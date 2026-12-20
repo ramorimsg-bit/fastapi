@@ -7,9 +7,14 @@ import UIKit
 enum Theme {
     /// Cor que muda com o tema do sistema (escuro ou claro).
     private static func adaptive(dark: UIColor, light: UIColor) -> Color {
-        Color(UIColor(dynamicProvider: { traits in
+        #if os(watchOS)
+        // O Apple Watch é sempre escuro e o watchOS não tem UIColor dinâmico.
+        return Color(dark)
+        #else
+        return Color(UIColor(dynamicProvider: { traits in
             traits.userInterfaceStyle == .dark ? dark : light
         }))
+        #endif
     }
 
     private static func rgb(_ hex: UInt32) -> UIColor {
