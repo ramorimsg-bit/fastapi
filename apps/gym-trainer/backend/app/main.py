@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 
 from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
 from . import assessment as assessment_service
 from . import calories, coach, exercises, planner
@@ -18,19 +19,28 @@ from .schemas import (
     Workout,
     WorkoutIn,
 )
+from .auth import (
+    create_account,
+    current_account,
+    find_account,
+    get_store,
+    open_session,
+    verify_password,
+)
 from .storage import Store
 
 app = FastAPI(title="GymTrainer API", version="1.0.0")
-store = Store()
 
 
-def get_store() -> Store:
-    return store
+class Credentials(BaseModel):
+    email: str = Field(min_length=5, max_length=200)
+    password: str = Field(min_length=8, max_length=200)
 
 
-def load_user(user_id: str, db: Store = Depends(get_store)) -> User:
+def load_user(user_id: str, account: dict = Depends(current_account), db: Store = Depends(get_store)) -> User:
     data = db.get("users", user_id)
-    if not data:
+    # Usuário de outra conta responde como inexistente, para não revelar que ele existe.
+    if not data or data.get("account_id") != account["id"]:
         raise HTTPException(404, "Usuário não encontrado")
     return User(**data)
 
@@ -51,9 +61,47 @@ def health_check():
     return {"status": "ok"}
 
 
+# ---------------- Contas e login ----------------
+@app.post("/auth/register", status_code=201)
+def register(body: Credentials, db: Store = Depends(get_store)):
+    if find_account(db, body.email):
+        raise HTTPException(409, "Já existe uma conta com este e-mail")
+    account = create_account(db, body.email, body.password)
+    return {"token": open_session(db, account["id"]), "account_id": account["id"], "email": account["email"]}
+
+
+@app.post("/auth/login")
+def login(body: Credentials, db: Store = Depends(get_store)):
+    account = find_account(db, body.email)
+    if not account or not verify_password(body.password, account["password_hash"]):
+        raise HTTPException(401, "E-mail ou senha incorretos")
+    return {"token": open_session(db, account["id"]), "account_id": account["id"], "email": account["email"]}
+
+
+@app.post("/auth/logout")
+def logout(account: dict = Depends(current_account), db: Store = Depends(get_store)):
+    # Invalida o token: a sessão passa a constar como expirada.
+    session = db.get("sessions", account["token"]) or {}
+    db.put("sessions", {**session, "id": account["token"], "expires_at": "1970-01-01T00:00:00+00:00"},
+           owner=account["id"])
+    return {"status": "ok"}
+
+
+@app.get("/me")
+def me(account: dict = Depends(current_account)):
+    return {"account_id": account["id"], "email": account["email"]}
+
+
+# ---------------- Usuários (pessoas) da conta ----------------
+@app.get("/users", response_model=list[User])
+def list_users(account: dict = Depends(current_account), db: Store = Depends(get_store)):
+    return [User(**u) for u in db.list("users", account["id"])]
+
+
 @app.post("/users", response_model=User, status_code=201)
-def create_user(body: UserIn, db: Store = Depends(get_store)):
-    return db.insert("users", {**body.model_dump(mode="json"), "created_at": datetime.now(timezone.utc).isoformat()})
+def create_user(body: UserIn, account: dict = Depends(current_account), db: Store = Depends(get_store)):
+    return db.insert("users", {**body.model_dump(mode="json"), "account_id": account["id"],
+                               "created_at": datetime.now(timezone.utc).isoformat()}, owner=account["id"])
 
 
 @app.get("/users/{user_id}", response_model=User)

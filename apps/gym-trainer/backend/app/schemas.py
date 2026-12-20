@@ -28,6 +28,7 @@ class UserIn(BaseModel):
 class User(UserIn):
     id: str
     created_at: datetime
+    account_id: str | None = None
 
     @property
     def age(self) -> int:

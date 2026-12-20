@@ -12,8 +12,23 @@ from app.storage import Store
 def client(tmp_path):
     db = Store(str(tmp_path / "test.db"))
     app.dependency_overrides[get_store] = lambda: db
-    yield TestClient(app)
+    c = TestClient(app)
+    c.headers["Authorization"] = f"Bearer {register(c, 'ana@example.com')}"
+    yield c
     app.dependency_overrides.clear()
+
+
+def register(c, email, password="senha-forte-1"):
+    r = c.post("/auth/register", json={"email": email, "password": password})
+    assert r.status_code == 201, r.text
+    return r.json()["token"]
+
+
+def login_as(email, password="senha-forte-1"):
+    """Cliente autenticado como outra conta, no mesmo banco de testes."""
+    other = TestClient(app)
+    other.headers["Authorization"] = f"Bearer {register(other, email, password)}"
+    return other
 
 
 def make_user(client, **overrides):
@@ -145,3 +160,53 @@ def test_every_alternative_exists():
         for slot in slots:
             for cid in slot:
                 assert cid in exercises.BY_ID, cid
+
+
+# ---------------- Login e isolamento entre contas ----------------
+def test_requests_without_login_are_rejected(tmp_path):
+    app.dependency_overrides[get_store] = lambda: Store(str(tmp_path / "anon.db"))
+    try:
+        anon = TestClient(app)
+        assert anon.get("/users").status_code == 401
+        assert anon.post("/users", json={"name": "X", "sex": "male", "birth_date": "1990-01-01",
+                                         "height_cm": 170, "goal": "health", "experience": "beginner",
+                                         "days_per_week": 3}).status_code == 401
+        assert anon.get("/health").status_code == 200
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_login_and_duplicate_email(client):
+    anon = TestClient(app)
+    assert anon.post("/auth/register", json={"email": "ana@example.com", "password": "outra-senha-1"}).status_code == 409
+    assert anon.post("/auth/login", json={"email": "ana@example.com", "password": "errada-123"}).status_code == 401
+    assert anon.post("/auth/login", json={"email": "ninguem@example.com", "password": "errada-123"}).status_code == 401
+    ok = anon.post("/auth/login", json={"email": "ANA@example.com", "password": "senha-forte-1"})
+    assert ok.status_code == 200 and "token" in ok.json()
+
+
+def test_logout_invalidates_token(client):
+    assert client.post("/auth/logout").json() == {"status": "ok"}
+    assert client.get("/users").status_code == 401
+
+
+def test_accounts_cannot_see_each_others_users(client):
+    mine = make_user(client, name="Ana")
+    assert client.get(f"/users/{mine['id']}").status_code == 200
+    assert [u["id"] for u in client.get("/users").json()] == [mine["id"]]
+
+    other = login_as("bia@example.com")
+    assert other.get("/users").json() == []
+    assert other.get(f"/users/{mine['id']}").status_code == 404
+    assert other.get(f"/users/{mine['id']}/plans/current").status_code == 404
+    assert client.get(f"/users/{mine['id']}").json()["name"] == "Ana"
+
+
+def test_each_account_has_its_own_people(client):
+    a = make_user(client, name="Rafael")
+    other = login_as("bia@example.com")
+    b = other.post("/users", json={"name": "Bia", "sex": "female", "birth_date": "1992-03-01",
+                                   "height_cm": 165, "goal": "fat_loss", "experience": "beginner",
+                                   "days_per_week": 3}).json()
+    assert [u["id"] for u in client.get("/users").json()] == [a["id"]]
+    assert [u["id"] for u in other.get("/users").json()] == [b["id"]]

@@ -9,7 +9,9 @@ struct GymTrainerApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if api.userId == nil {
+                if !api.isLoggedIn {
+                    AuthView()
+                } else if api.userId == nil {
                     OnboardingView()
                 } else {
                     ContentView()
@@ -21,6 +23,7 @@ struct GymTrainerApp: App {
             .preferredColorScheme(.dark)
             .task {
                 model.configure(api: api, health: health)
+                if api.isLoggedIn { _ = try? await api.loadUsers() }
                 await health.requestAuthorization()
                 await model.refresh()
             }

@@ -3,6 +3,11 @@ import Foundation
 /// Cliente da GymTrainer API.
 @MainActor
 final class APIClient: ObservableObject {
+    /// Token da conta logada (guardado no Keychain). Sem ele, o app mostra a tela de login.
+    @Published private(set) var token: String? = Keychain.read(account: "apiToken")
+
+    var isLoggedIn: Bool { token != nil }
+
     @Published var userId: String? = UserDefaults.standard.string(forKey: "userId") {
         didSet { UserDefaults.standard.set(userId, forKey: "userId") }
     }
@@ -75,13 +80,78 @@ final class APIClient: ObservableObject {
         var req = URLRequest(url: baseURL.appendingPathComponent(path))
         req.httpMethod = method
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let token { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         if let body { req.httpBody = try JSONCoding.encoder.encode(body) }
         let (data, response) = try await URLSession.shared.data(for: req)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
+            // Sessão expirada ou revogada: volta para a tela de login (login/cadastro tratam o próprio erro).
+            if status == 401 && !path.hasPrefix("auth/") { clearSession() }
             throw APIError(status: status, body: String(decoding: data, as: UTF8.self))
         }
         return try JSONCoding.decoder.decode(T.self, from: data)
+    }
+
+    // MARK: Conta
+
+    struct AuthResponse: Decodable {
+        let token: String
+        let accountId: String
+        let email: String
+    }
+
+    struct ServerUser: Decodable {
+        let id: String
+        let name: String
+    }
+
+    struct ServerOK: Decodable {
+        let status: String
+    }
+
+    func register(email: String, password: String) async throws {
+        try await authenticate("auth/register", email: email, password: password)
+    }
+
+    func login(email: String, password: String) async throws {
+        try await authenticate("auth/login", email: email, password: password)
+    }
+
+    private func authenticate(_ path: String, email: String, password: String) async throws {
+        struct Body: Encodable {
+            let email: String
+            let password: String
+        }
+        let auth: AuthResponse = try await request("POST", path, body: Body(email: email, password: password))
+        Keychain.save(auth.token, account: "apiToken")
+        token = auth.token
+        try? await loadUsers()
+    }
+
+    /// Baixa as pessoas desta conta (só as cadastradas por ela) e ajusta a pessoa ativa.
+    func loadUsers() async throws {
+        let list: [ServerUser] = try await request("GET", "users")
+        people = list.map { PersonRef(id: $0.id, name: $0.name) }
+        savePeople()
+        if userId == nil || !people.contains(where: { $0.id == userId }) { userId = people.first?.id }
+        if ownerId == nil || !people.contains(where: { $0.id == ownerId }) { ownerId = people.first?.id }
+    }
+
+    /// Encerra a sessão no servidor (se possível) e limpa tudo que é deste usuário no aparelho.
+    func logout() async {
+        if token != nil {
+            let _: ServerOK? = try? await request("POST", "auth/logout")
+        }
+        clearSession()
+    }
+
+    func clearSession() {
+        Keychain.delete(account: "apiToken")
+        token = nil
+        userId = nil
+        ownerId = nil
+        people = []
+        UserDefaults.standard.removeObject(forKey: "people")
     }
 
     private var user: String {

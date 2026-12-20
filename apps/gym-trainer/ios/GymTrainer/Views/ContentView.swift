@@ -97,6 +97,9 @@ struct DashboardView: View {
                         Divider()
                         Button("Adicionar pessoa", systemImage: "person.badge.plus") { showingAddPerson = true }
                         Button("Servidor", systemImage: "server.rack") { showingServer = true }
+                        Button("Sair da conta", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                            Task { await api.logout() }
+                        }
                     } label: {
                         Label(activeName, systemImage: "person.2.circle")
                     }
