@@ -74,6 +74,8 @@ struct OnboardingView: View {
         if let url = URL(string: apiURL) { api.baseURL = url }
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
+        // POSIX evita calendários não gregorianos (ex.: budista) que mudariam o ano enviado à API.
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         do {
             try await api.createUser(.init(
                 name: name, sex: sex, birthDate: formatter.string(from: birthDate), heightCm: height,

@@ -43,7 +43,10 @@ final class WorkoutManager: NSObject, ObservableObject {
     }
 
     func requestAuthorization() async {
-        let share: Set<HKSampleType> = [HKObjectType.workoutType()]
+        // O HKLiveWorkoutBuilder grava FC e energia junto com o treino: precisa de permissão de escrita para ambos.
+        let share: Set<HKSampleType> = [
+            HKObjectType.workoutType(), HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned),
+        ]
         let read: Set<HKObjectType> = [
             HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned),
             HKQuantityType(.distanceWalkingRunning), HKObjectType.activitySummaryType(),
