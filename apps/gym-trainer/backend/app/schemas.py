@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Sex = Literal["male", "female"]
-Goal = Literal["fat_loss", "hypertrophy", "strength", "health", "endurance"]
+Goal = Literal["fat_loss", "hypertrophy", "recomposition", "strength", "health", "endurance"]
 Experience = Literal["beginner", "intermediate", "advanced"]
 ActivityLevel = Literal["sedentary", "light", "moderate", "very_active", "extra_active"]
 

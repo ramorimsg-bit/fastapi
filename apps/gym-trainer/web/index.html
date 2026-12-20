@@ -215,10 +215,10 @@ function zones(age, rest) {
 const kcalHR = (hr, w, a, sex, min) => r1(Math.max(sex === "male" ? -55.0969 + 0.6309 * hr + 0.1988 * w + 0.2017 * a : -20.4022 + 0.4472 * hr - 0.1263 * w + 0.074 * a, 0) / 4.184 * min);
 const kcalMET = (met, w, min) => r1(met * 3.5 * w / 200 * min);
 function nutrition(tdee, w, goal, lean) {
-  const f = { fat_loss: .8, hypertrophy: 1.1, strength: 1.05 }[goal] || 1;
+  const f = { fat_loss: .8, recomposition: .9, hypertrophy: 1.1, strength: 1.05 }[goal] || 1;
   const kcal = Math.round(tdee * f);
-  let protein = Math.round((goal === "fat_loss" ? 2.0 : 1.8) * w);
-  if (lean && goal === "fat_loss") protein = Math.max(protein, Math.round(2.3 * lean));
+  let protein = Math.round((["fat_loss", "recomposition"].includes(goal) ? 2.0 : 1.8) * w);
+  if (lean && ["fat_loss", "recomposition"].includes(goal)) protein = Math.max(protein, Math.round(2.3 * lean));
   const fat = Math.round(Math.max(.9 * w, kcal * .2 / 9));
   const carbs = Math.round(Math.max((kcal - protein * 4 - fat * 9) / 4, 0));
   return { kcal, protein, carbs, fat, water: Math.round(35 * w), fiber: Math.round(kcal / 1000 * 14) };
@@ -293,6 +293,7 @@ function evaluate(p, a, prev) {
 const LEVEL = { beginner: 1, intermediate: 2, advanced: 3 };
 const PRESC = {
   hypertrophy: { sets: 4, reps: "8-12", rest: 90, rir: "1-2" }, strength: { sets: 5, reps: "3-6", rest: 180, rir: "2-3" },
+  recomposition: { sets: 4, reps: "8-12", rest: 75, rir: "1-2" },
   fat_loss: { sets: 3, reps: "10-15", rest: 60, rir: "1-3" }, health: { sets: 3, reps: "10-15", rest: 60, rir: "2-3" },
   endurance: { sets: 3, reps: "15-20", rest: 45, rir: "2-3" },
 };
@@ -315,10 +316,10 @@ const strengthTime = items => items.reduce((s, it) => s + it.sets * (40 + it.res
 function buildPlan(p, a) {
   const R = a.results, rs = new Set(R.restrictions), lvl = LEVEL[p.experience], w = a.weight;
   const base = { ...PRESC[p.goal] };
-  if (p.experience === "beginner") { base.sets = Math.max(2, base.sets - 1); if (["hypertrophy", "strength"].includes(p.goal)) base.reps = "10-12"; }
+  if (p.experience === "beginner") { base.sets = Math.max(2, base.sets - 1); if (["hypertrophy", "recomposition", "strength"].includes(p.goal)) base.reps = "10-12"; }
   if (R.clearance) { base.rir = "3-4"; base.reps = "12-15"; }
   const z = R.hr.zones;
-  let cmin = { fat_loss: 30, health: 25, endurance: 40, hypertrophy: 15, strength: 10 }[p.goal];
+  let cmin = { fat_loss: 30, recomposition: 25, health: 25, endurance: 40, hypertrophy: 15, strength: 10 }[p.goal];
   if (p.minutes <= 45) cmin = Math.min(cmin, 20);
   const order = ["treadmill_incline_walk", "elliptical", "bike", "treadmill_walk"];
   if (p.goal === "endurance" && p.experience !== "beginner") order.unshift("treadmill_run");
@@ -339,7 +340,7 @@ function buildPlan(p, a) {
     const st = strengthTime(items);
     const fit = Math.max(10, Math.round(p.minutes - st - 10));
     const shortened = fit < cardioMin; if (shortened) cardioMin = fit;
-    const metS = MET[["hypertrophy", "strength"].includes(p.goal) ? "strength_moderate" : "strength_light"];
+    const metS = MET[["hypertrophy", "recomposition", "strength"].includes(p.goal) ? "strength_moderate" : "strength_light"];
     const cardio = { id: cid, min: cardioMin, zone, kcal: kcalMET(MET[EX[cid].met], w, cardioMin), shortened, hiit: hiit ? { zone: z[3], kcal: kcalMET(MET.hiit, w, 21) } : null };
     return { label, items, cardio, minutes: Math.round(st + cardioMin + 10), kcal: Math.round(kcalMET(metS, w, st) + cardio.kcal) };
   });
@@ -439,7 +440,7 @@ function suggLabel(sg) {
 /* ------------------------------------------------------------------ Utilidades de interface */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmtDate = s => new Date(s.length === 10 ? s + "T12:00:00" : s).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
-const GOALS = { hypertrophy: "Hipertrofia", fat_loss: "Emagrecimento", strength: "Força", health: "Saúde", endurance: "Resistência" };
+const GOALS = { hypertrophy: "Hipertrofia", fat_loss: "Emagrecimento", recomposition: "Emagrecimento e hipertrofia", strength: "Força", health: "Saúde", endurance: "Resistência" };
 const EXP = { beginner: "Iniciante", intermediate: "Intermediário", advanced: "Avançado" };
 function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2600); }
 const videoURL = id => "https://www.youtube.com/results?search_query=" + encodeURIComponent(EX[id].n + " execução correta");
@@ -540,7 +541,7 @@ function viewProgress() {
       if (pts.length < 2) return "";
       return `<div class="card"><div class="row between"><span class="label">${title}</span>${trend(pts[pts.length - 1].y - pts[0].y, goodUp, unit)}</div>${lineChart(pts, unit, digits)}</div>`;
     };
-    const goalUpWeight = ["hypertrophy", "strength"].includes(S.profile.goal);
+    const goalUpWeight = ["hypertrophy", "recomposition", "strength"].includes(S.profile.goal);
     h += metric("Peso", "weight", "kg", goalUpWeight, 1) + metric("Gordura corporal", "bf", "%", false, 1) + metric("Massa magra", "lean", "kg", true, 1);
     h += `<p class="tiny muted">Desde ${lbl(first)} (${A.length} avaliações). Verde é a direção do seu objetivo.</p>`;
   } else {

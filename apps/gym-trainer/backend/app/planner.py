@@ -19,6 +19,7 @@ LEVEL = {"beginner": 1, "intermediate": 2, "advanced": 3}
 
 PRESCRIPTION = {
     "hypertrophy": {"sets": 4, "reps": "8-12", "rest_s": 90, "rir": "1-2", "method": "Progressão dupla"},
+    "recomposition": {"sets": 4, "reps": "8-12", "rest_s": 75, "rir": "1-2", "method": "Progressão dupla com déficit calórico leve"},
     "strength": {"sets": 5, "reps": "3-6", "rest_s": 180, "rir": "2-3", "method": "Carga progressiva linear"},
     "fat_loss": {"sets": 3, "reps": "10-15", "rest_s": 60, "rir": "1-3", "method": "Progressão dupla com descanso curto"},
     "health": {"sets": 3, "reps": "10-15", "rest_s": 60, "rir": "2-3", "method": "Progressão dupla"},
@@ -142,7 +143,7 @@ def cardio_block(user: User, results: dict, restrictions: set[str], weight: floa
     zones = list(results["heart_rate"]["zones"].items())
     z2_name, z2 = zones[1]
     z3_name, z3 = zones[2]
-    minutes = {"fat_loss": 30, "health": 25, "endurance": 40, "hypertrophy": 15, "strength": 10}[goal]
+    minutes = {"fat_loss": 30, "recomposition": 25, "health": 25, "endurance": 40, "hypertrophy": 15, "strength": 10}[goal]
     if user.session_minutes <= 45:
         minutes = min(minutes, 20)
 
@@ -193,7 +194,7 @@ def build_plan(user: User, assessment: dict) -> dict:
     base = dict(PRESCRIPTION[user.goal])
     if user.experience == "beginner":
         base["sets"] = max(2, base["sets"] - 1)
-        base["reps"] = "10-12" if user.goal in ("hypertrophy", "strength") else base["reps"]
+        base["reps"] = "10-12" if user.goal in ("hypertrophy", "recomposition", "strength") else base["reps"]
     if results["needs_medical_clearance"]:
         base["rir"] = "3-4"
         base["reps"] = "12-15"
@@ -231,7 +232,7 @@ def build_plan(user: User, assessment: dict) -> dict:
             cardio["duration_min"] = fit
             cardio["estimated_kcal"] = science.kcal_from_met(met_cardio, weight, fit)
             cardio["note"] = "Complete o restante do cardio semanal em dias alternados ou com caminhadas."
-        met = science.MET_VALUES["strength_moderate" if user.goal in ("hypertrophy", "strength") else "strength_light"]
+        met = science.MET_VALUES["strength_moderate" if user.goal in ("hypertrophy", "recomposition", "strength") else "strength_light"]
         days.append({
             "label": label,
             "warmup": "5 min de cardio leve (Z1) + mobilidade articular + 1-2 séries de aproximação (50-70% da carga) no 1º exercício.",

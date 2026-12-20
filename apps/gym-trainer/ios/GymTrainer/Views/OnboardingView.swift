@@ -33,6 +33,7 @@ struct OnboardingView: View {
                     Picker("Objetivo", selection: $goal) {
                         Text("Hipertrofia").tag("hypertrophy")
                         Text("Emagrecimento").tag("fat_loss")
+                        Text("Emagrecimento e hipertrofia").tag("recomposition")
                         Text("Força").tag("strength")
                         Text("Saúde e bem-estar").tag("health")
                         Text("Resistência").tag("endurance")

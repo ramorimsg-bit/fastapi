@@ -187,11 +187,11 @@ def nutrition_targets(
       até 2,3-3,1 g/kg de massa magra em déficit, Helms et al. 2014).
     - Gordura: 0,9 g/kg (mínimo de ~20% das kcal para saúde hormonal).
     """
-    factor = {"fat_loss": 0.80, "hypertrophy": 1.10, "strength": 1.05}.get(goal, 1.0)
+    factor = {"fat_loss": 0.80, "recomposition": 0.90, "hypertrophy": 1.10, "strength": 1.05}.get(goal, 1.0)
     kcal = round(tdee * factor)
-    protein_per_kg = 2.0 if goal == "fat_loss" else 1.8
+    protein_per_kg = 2.0 if goal in ("fat_loss", "recomposition") else 1.8
     protein = round(protein_per_kg * weight_kg)
-    if lean_mass_kg and goal == "fat_loss":
+    if lean_mass_kg and goal in ("fat_loss", "recomposition"):
         protein = max(protein, round(2.3 * lean_mass_kg))
     fat = round(max(0.9 * weight_kg, kcal * 0.20 / 9))
     carbs = round(max((kcal - protein * 4 - fat * 9) / 4, 0))
