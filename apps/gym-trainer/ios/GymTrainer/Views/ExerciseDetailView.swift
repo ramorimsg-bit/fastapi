@@ -45,7 +45,7 @@ struct ExerciseDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(exercise.name).font(.largeTitle.bold())
-            Text(exercise.muscles.joined(separator: " · ")).foregroundStyle(.orange)
+            Text(exercise.muscles.joined(separator: " · ")).foregroundStyle(Theme.accent)
             Label(exercise.equipment, systemImage: "dumbbell").font(.callout).foregroundStyle(.secondary)
         }
     }
@@ -74,7 +74,7 @@ struct ExerciseDetailView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
-        .background(.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 12))
     }
 
     /// Passo a passo da execução, com reprodução automática.
@@ -93,7 +93,7 @@ struct ExerciseDetailView: View {
                     Text("\(i + 1)")
                         .font(.headline)
                         .frame(width: 30, height: 30)
-                        .background(i == currentStep ? Color.orange : Color.gray.opacity(0.2), in: Circle())
+                        .background(i == currentStep ? Theme.accent : Color.gray.opacity(0.2), in: Circle())
                         .foregroundStyle(i == currentStep ? .white : .primary)
                     Text(demo.steps[i])
                         .fontWeight(i == currentStep ? .semibold : .regular)
@@ -148,7 +148,7 @@ struct TempoView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(6)
-                        .background(running && phase == i ? Color.orange : Color.gray.opacity(0.15),
+                        .background(running && phase == i ? Theme.accent : Color.gray.opacity(0.15),
                                     in: RoundedRectangle(cornerRadius: 8))
                     }
                 }

@@ -50,11 +50,11 @@ struct MetricsView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             VStack(alignment: .leading, spacing: 4) {
-                Text(elapsed(context.date)).font(.system(.title, design: .rounded).monospacedDigit()).foregroundStyle(.yellow)
+                Text(elapsed(context.date)).font(.system(.title, design: .rounded).monospacedDigit()).foregroundStyle(Theme.accent)
                 Label("\(Int(workout.heartRate)) bpm", systemImage: "heart.fill")
                     .font(.title3.monospacedDigit()).foregroundStyle(zoneColor)
                 Label("\(Int(workout.activeEnergy)) kcal", systemImage: "flame.fill")
-                    .font(.title3.monospacedDigit()).foregroundStyle(.orange)
+                    .font(.title3.monospacedDigit()).foregroundStyle(Theme.accent)
                 if let zone = workout.targetZone {
                     Text("Alvo: \(Int(zone.lowerBound))-\(Int(zone.upperBound)) bpm").font(.caption)
                 }
@@ -94,7 +94,7 @@ struct ExerciseLogView: View {
                     Stepper("\(reps) reps", value: $reps, in: 1...50)
                     Stepper(String(format: "%.1f kg", weight), value: $weight, in: 0...400, step: 2.5)
                     Button("Concluir série") { workout.logSet(reps: reps, weight: weight) }
-                        .buttonStyle(.borderedProminent).tint(.orange)
+                        .buttonStyle(.borderedProminent).tint(Theme.accent).foregroundStyle(Theme.accentInk)
                     NavigationLink("Como executar") { WatchDemoView(exercise: item.exercise) }
                     Button("Pular exercício") { workout.nextExercise() }.font(.caption)
                 }

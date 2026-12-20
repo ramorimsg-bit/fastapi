@@ -25,7 +25,7 @@ struct CoachChatView: View {
                             ForEach(messages) { msg in
                                 Text(LocalizedStringKey(msg.content))
                                     .padding(12)
-                                    .background(msg.role == "user" ? Color.orange.opacity(0.2) : Color.gray.opacity(0.12),
+                                    .background(msg.role == "user" ? Theme.accentSoft : Color.gray.opacity(0.12),
                                                 in: RoundedRectangle(cornerRadius: 14))
                                     .frame(maxWidth: .infinity, alignment: msg.role == "user" ? .trailing : .leading)
                                     .id(msg.id)

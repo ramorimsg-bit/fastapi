@@ -59,7 +59,7 @@ struct PlanDayView: View {
                         ExerciseDetailView(exercise: item.exercise, item: item)
                     } label: {
                         HStack {
-                            Text("\(item.order)").font(.title3.bold()).foregroundStyle(.orange).frame(width: 28)
+                            Text("\(item.order)").font(.title3.bold()).foregroundStyle(Theme.accent).frame(width: 28)
                             VStack(alignment: .leading) {
                                 Text(item.exercise.name).font(.headline)
                                 Text("\(item.sets) x \(item.reps) · descanso \(item.restS)s · RIR \(item.rir) · cadência \(item.tempo)")

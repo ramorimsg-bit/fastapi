@@ -12,7 +12,7 @@ struct ContentView: View {
             CoachChatView()
                 .tabItem { Label("Coach", systemImage: "bubble.left.and.text.bubble.right") }
         }
-        .tint(.orange)
+        .tint(Theme.accent)
     }
 }
 
@@ -27,7 +27,7 @@ struct DashboardView: View {
                     Section {
                         if status.due {
                             Label("Hora da sua avaliação física bimestral!", systemImage: "exclamationmark.circle.fill")
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(Theme.accent)
                         } else {
                             Label("Próxima avaliação em \(status.daysLeft) dias", systemImage: "calendar")
                         }

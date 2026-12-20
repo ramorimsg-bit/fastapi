@@ -18,6 +18,7 @@ struct GymTrainerWatchApp: App {
             }
             .environmentObject(workout)
             .environmentObject(connectivity)
+            .tint(Theme.accent)
             .task {
                 connectivity.activate()
                 await workout.requestAuthorization()
