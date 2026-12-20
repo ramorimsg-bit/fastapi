@@ -375,6 +375,40 @@ let S = exampleState();
 let db = null, uid = null, storage = "memória";
 const DOC = () => `data/users/${uid}/app/state`;
 
+/* Pessoas: uma mesma conta pode ter vários perfis (ex.: você e sua esposa), cada um com avaliação, ficha e treinos próprios. */
+let PEOPLE = {}, ACTIVE = "p1";
+const personName = st => (st && st.profile && st.profile.name) || "Sem nome";
+function packPeople() {
+  PEOPLE[ACTIVE] = S;
+  const out = {};
+  for (const k in PEOPLE) out[k] = { ...PEOPLE[k], chat: PEOPLE[k].chat.slice(-30), workouts: PEOPLE[k].workouts.slice(-200) };
+  return JSON.stringify({ v: 2, active: ACTIVE, people: out });
+}
+function loadPeople(raw) {
+  const obj = JSON.parse(raw);
+  if (obj && obj.v === 2 && obj.people) { PEOPLE = obj.people; ACTIVE = PEOPLE[obj.active] ? obj.active : Object.keys(PEOPLE)[0]; }
+  else { PEOPLE = { p1: obj }; ACTIVE = "p1"; }
+  for (const k in PEOPLE) if (!PEOPLE[k].loads) PEOPLE[k].loads = {};
+  S = PEOPLE[ACTIVE];
+}
+function switchPerson(id) {
+  if (!PEOPLE[id] || id === ACTIVE) return;
+  PEOPLE[ACTIVE] = S; ACTIVE = id; S = PEOPLE[id];
+  save(); go("hoje");
+}
+function addPerson() {
+  PEOPLE[ACTIVE] = S;
+  const id = "p" + Date.now().toString(36);
+  PEOPLE[id] = { example: false, profile: { name: "", sex: "female", birth: "1990-01-01", height: 165, goal: "hypertrophy", experience: "beginner", activity: "moderate", days: 3, minutes: 60, injuries: [] }, assessments: [], workouts: [], loads: {}, chat: [] };
+  ACTIVE = id; S = PEOPLE[id];
+  save(); go("hoje"); openProfile();
+}
+function peopleBar() {
+  const ids = Object.keys(PEOPLE);
+  if (!ids.length) return "";
+  return `<div class="daytabs people" aria-label="Pessoas">${ids.map(id => `<button type="button" aria-pressed="${id === ACTIVE}" onclick="switchPerson('${id}')">${esc(personName(PEOPLE[id]))}</button>`).join("")}<button type="button" class="ghost" onclick="addPerson()">+ Pessoa</button></div>`;
+}
+
 async function initStore() {
   try {
     const c = window.claude;
@@ -386,21 +420,22 @@ async function initStore() {
   if (db) {
     try {
       const snap = await db.doc(DOC()).get();
-      if (snap.exists && snap.data().state) { S = JSON.parse(snap.data().state); }
+      if (snap.exists && snap.data().state) { loadPeople(snap.data().state); }
       storage = "nuvem";
     } catch (e) { db = null; }
   }
   if (!db) {
-    try { const raw = localStorage.getItem("gymtrainer"); if (raw) S = JSON.parse(raw); storage = "este navegador"; } catch (e) { storage = "memória"; }
+    try { const raw = localStorage.getItem("gymtrainer"); if (raw) loadPeople(raw); storage = "este navegador"; } catch (e) { storage = "memória"; }
   }
   if (!S.loads) S.loads = {};
+  if (!Object.keys(PEOPLE).length) { PEOPLE = { p1: S }; ACTIVE = "p1"; }
   setPill(); render();
 }
 let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    const payload = JSON.stringify({ ...S, chat: S.chat.slice(-30), workouts: S.workouts.slice(-200) });
+    const payload = packPeople();
     if (db) { try { await db.doc(DOC()).set({ state: payload, updated: new Date().toISOString() }); return; } catch (e) { toast("Não foi possível salvar na nuvem. Tente de novo."); } }
     try { localStorage.setItem("gymtrainer", payload); } catch (e) { }
   }, 400);
@@ -466,7 +501,7 @@ document.getElementById("tabs").addEventListener("click", e => { const b = e.tar
 function render() {
   renderTabs(); setPill();
   const v = document.getElementById("view");
-  v.innerHTML = ({ hoje: viewToday, ficha: viewPlan, treino: viewWorkout, avaliacao: viewAssessment, coach: viewCoach }[tab])();
+  v.innerHTML = peopleBar() + ({ hoje: viewToday, ficha: viewPlan, treino: viewWorkout, avaliacao: viewAssessment, coach: viewCoach }[tab])();
   if (tab === "coach") bindCoach();
   if (tab === "treino") bindWorkout();
 }
