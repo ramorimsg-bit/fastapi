@@ -326,7 +326,7 @@ function buildPlan(p, a) {
   const cid = order.find(id => !EX[id].r.some(x => rs.has(x)));
   const zone = p.goal === "endurance" ? z[2] : z[1];
   const hiit = ["fat_loss", "endurance"].includes(p.goal) && p.experience !== "beginner" && !R.clearance && !rs.has("hypertension_uncontrolled");
-  const days = split(p).map(label => {
+  const days = split(p).map((label, di) => {
     const used = new Set(); let items = [];
     TPL[label].forEach((slot, i) => {
       const id = pick(slot, lvl, rs, used); if (!id) return; used.add(id);
@@ -335,11 +335,13 @@ function buildPlan(p, a) {
       if (e.t === "isometria") pr = { sets: 3, reps: "30-45 s", rest: 45, rir: "-" };
       items.push({ id, sets: pr.sets, reps: pr.reps, rest: pr.rest, rir: pr.rir, tempo: e.t });
     });
-    let cardioMin = cmin;
+    const ov = p.cardio || {};
+    const forced = ov.days && ov.days[di] != null ? ov.days[di] : ov.all;
+    let cardioMin = forced != null ? forced : cmin;
     while (strengthTime(items) + cardioMin + 10 > p.minutes && items.length > 4) items.pop();
     const st = strengthTime(items);
     const fit = Math.max(10, Math.round(p.minutes - st - 10));
-    const shortened = fit < cardioMin; if (shortened) cardioMin = fit;
+    const shortened = forced == null && fit < cardioMin; if (shortened) cardioMin = fit;
     const metS = MET[["hypertrophy", "recomposition", "strength"].includes(p.goal) ? "strength_moderate" : "strength_light"];
     const cardio = { id: cid, min: cardioMin, zone, kcal: kcalMET(MET[EX[cid].met], w, cardioMin), shortened, hiit: hiit ? { zone: z[3], kcal: kcalMET(MET.hiit, w, 21) } : null };
     return { label, items, cardio, minutes: Math.round(st + cardioMin + 10), kcal: Math.round(kcalMET(metS, w, st) + cardio.kcal) };
@@ -838,7 +840,7 @@ function openProfile() {
     const g = id => document.getElementById(id).value;
     const prof = { name: g("p_name").trim(), sex: g("p_sex"), birth: g("p_birth"), height: +g("p_h"), goal: g("p_goal"), experience: g("p_exp"), activity: g("p_act"), days: +g("p_days"), minutes: +g("p_min"), injuries: ["knee", "lower_back", "shoulder"].filter(k => document.getElementById("inj_" + k).checked) };
     if (S.example) S = { example: false, profile: prof, assessments: [], workouts: [], chat: [] };
-    else { S.profile = prof; S.assessments.forEach((a, i) => a.results = evaluate(prof, a, S.assessments[i - 1] || null)); }
+    else { prof.cardio = S.profile.cardio; S.profile = prof; S.assessments.forEach((a, i) => a.results = evaluate(prof, a, S.assessments[i - 1] || null)); }
     save(); closeSheet(); toast("Perfil salvo."); go(S.assessments.length ? "hoje" : "avaliacao");
   });
 }
@@ -867,6 +869,7 @@ function viewCoach() {
     ${S.chat.length ? "" : `<div class="chips">${["Como está minha evolução?", "Senti dor no ombro no supino, o que troco?", "Monte um cardápio para minhas metas de hoje", "Quanto cardio fazer esta semana?", "Monte uma ficha para o meu objetivo"].map(s => `<button type="button" data-ask="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
     <form class="composer" id="composer"><textarea id="ask" rows="2" placeholder="Pergunte ao Coach…" aria-label="Mensagem para o Coach"></textarea><button class="primary" type="submit" id="sendBtn">Enviar</button></form>
     <p class="tiny muted" id="coachNote">O Coach é um assistente digital e não substitui médico, nutricionista ou profissional de Educação Física.</p>
+    <p class="tiny muted">Comandos: <b>/cardio 30</b> (todos os treinos) · <b>/cardio 25 B</b> (um treino) · <b>/cardio reset</b></p>
     ${S.chat.length ? `<button type="button" class="ghost small" onclick="S.chat=[];save();render()">Limpar conversa</button>` : ""}`;
 }
 function bindCoach() {
@@ -874,8 +877,35 @@ function bindCoach() {
   document.querySelectorAll("[data-ask]").forEach(b => b.addEventListener("click", () => ask(b.dataset.ask)));
   const chat = document.getElementById("chat"); chat.lastElementChild?.scrollIntoView({ block: "end" });
 }
+function cardioCommand(text) {
+  const m = text.match(/^\/cardio\s+(reset|\d{1,3})(?:\s+([A-Za-z]))?\s*$/i);
+  if (!m) return null;
+  const P0 = plan();
+  if (!P0) return "Ainda não tenho sua ficha. Faça a avaliação física primeiro e depois ajuste o cardio.";
+  S.profile.cardio = S.profile.cardio || {};
+  if (m[1].toLowerCase() === "reset") { delete S.profile.cardio.all; delete S.profile.cardio.days; save(); return "Período de cardio voltou ao padrão do objetivo."; }
+  const min = +m[1];
+  if (min < 5 || min > 90) return "Use entre 5 e 90 minutos de cardio.";
+  if (m[2]) {
+    const idx = m[2].toUpperCase().charCodeAt(0) - 65;
+    if (idx < 0 || idx >= P0.days.length) return `Não existe o treino ${m[2].toUpperCase()} nesta ficha (vão de A a ${String.fromCharCode(64 + P0.days.length)}).`;
+    S.profile.cardio.days = S.profile.cardio.days || {};
+    S.profile.cardio.days[idx] = min;
+    save();
+    return `Cardio do treino ${P0.days[idx].label} definido em ${min} min. A ficha foi atualizada.`;
+  }
+  S.profile.cardio.all = min; delete S.profile.cardio.days;
+  save();
+  return `Cardio definido em ${min} min em todos os treinos. A ficha foi atualizada.`;
+}
 async function ask(text) {
   text = (text || "").trim(); if (!text || coachBusy) return;
+  if (text.startsWith("/")) {
+    S.chat.push({ role: "user", content: text });
+    const reply = cardioCommand(text);
+    if (reply !== null) { S.chat.push({ role: "assistant", content: reply }); save(); render(); return; }
+    S.chat.push({ role: "assistant", content: "Comandos disponíveis: /cardio 30 (todos os treinos), /cardio 25 B (só o treino B) e /cardio reset." }); save(); render(); return;
+  }
   if (!sampleFn) { try { sampleFn = window.claude && window.claude.use ? await window.claude.use("sample") : null; } catch (e) { sampleFn = null; } }
   S.chat.push({ role: "user", content: text });
   render();
