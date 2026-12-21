@@ -446,7 +446,28 @@ function setPill() {
   p.className = "pill " + (S.example ? "warn" : storage === "memória" ? "bad" : "ok");
 }
 const latest = () => S.assessments[S.assessments.length - 1];
-const plan = () => latest() ? buildPlan(S.profile, latest()) : null;
+const plan = () => latest() ? applyEdits(buildPlan(S.profile, latest()), S.profile.edits || []) : null;
+
+/* Alterações da ficha feitas pelo Coach (salvas no perfil, por posição de treino: 0 = A, 1 = B...). */
+function applyEdits(P, edits) {
+  if (!edits.length) return P;
+  const days = P.days.map(d => ({ ...d, items: d.items.map(i => ({ ...i })) }));
+  for (const e of edits) {
+    const d = days[e.dia]; if (!d) continue;
+    const at = d.items.findIndex(i => i.id === (e.op === "troca" ? e.de : e.exercicio));
+    if (e.op === "troca" && at >= 0 && EX[e.para]) d.items[at] = { ...d.items[at], id: e.para, tempo: EX[e.para].t };
+    else if (e.op === "remove" && at >= 0) d.items.splice(at, 1);
+    else if (e.op === "adiciona" && at < 0 && EX[e.exercicio]) d.items.push({ id: e.exercicio, sets: e.series ?? 3, reps: e.reps ?? "10-12", rest: e.descanso ?? 60, rir: "2", tempo: EX[e.exercicio].t });
+    else if (e.op === "ajusta" && at >= 0) {
+      const it = d.items[at];
+      if (e.series != null) it.sets = e.series;
+      if (e.reps != null) it.reps = e.reps;
+      if (e.descanso != null) it.rest = e.descanso;
+    }
+    d.minutes = Math.round(strengthTime(d.items) + d.cardio.min + 10);
+  }
+  return { ...P, days };
+}
 
 /* ------------------------------------------------------------------ Progressão de carga (progressão dupla, ACSM 2009) */
 const LOWER = new Set(["squat", "hinge", "lunge", "isolation_legs", "calves"]);
@@ -875,7 +896,7 @@ function openProfile() {
     const g = id => document.getElementById(id).value;
     const prof = { name: g("p_name").trim(), sex: g("p_sex"), birth: g("p_birth"), height: +g("p_h"), goal: g("p_goal"), experience: g("p_exp"), activity: g("p_act"), days: +g("p_days"), minutes: +g("p_min"), injuries: ["knee", "lower_back", "shoulder"].filter(k => document.getElementById("inj_" + k).checked) };
     if (S.example) S = { example: false, profile: prof, assessments: [], workouts: [], chat: [] };
-    else { prof.cardio = S.profile.cardio; S.profile = prof; S.assessments.forEach((a, i) => a.results = evaluate(prof, a, S.assessments[i - 1] || null)); }
+    else { prof.cardio = S.profile.cardio; prof.edits = S.profile.edits; S.profile = prof; S.assessments.forEach((a, i) => a.results = evaluate(prof, a, S.assessments[i - 1] || null)); }
     save(); closeSheet(); toast("Perfil salvo."); go(S.assessments.length ? "hoje" : "avaliacao");
   });
 }
@@ -885,6 +906,8 @@ const COACH_PROMPT = `Você é o "Coach", um personal trainer virtual com máxim
 Baseie-se em evidências (ACSM, ISSN, OMS, Diretrizes SBC, Schoenfeld, Helms). Use os dados reais do aluno abaixo e nunca invente números. Explique execução passo a passo quando pedirem, sugira substitutos para dor ou falta de equipamento, ajuste carga/volume/cardio pela evolução (RIR, progressão dupla, deload, zonas de FC). Em nutrição, oriente calorias, macros, distribuição de proteína (0,3-0,4 g/kg por refeição), hidratação e alimentos; não prescreva medicamentos e só cite suplementos com boa evidência (creatina, whey, cafeína, vitamina D se deficiente).
 Segurança: diante de dor no peito, falta de ar desproporcional, tontura, PA ≥ 160/100, glicemia descontrolada ou dor articular aguda, oriente parar e procurar um médico. Você é um assistente digital e não substitui consulta presencial.
 Ao montar uma ficha para o objetivo do aluno, siga esta ordem: 1) confirme o objetivo (hipertrofia, emagrecimento, força, condicionamento ou saúde), o tempo disponível e os equipamentos; 2) verifique contraindicações e sinais de alerta nos dados (pressão, glicemia, lesões, dores, medicamentos, exames) e, se houver algum, peça avaliação médica antes de treinar; 3) monte a ficha com base na última avaliação e no histórico: divisão por dias, exercícios com séries, repetições, descanso, RIR, cadência e cardio com zona de FC; 4) explique a progressão para as próximas 4 a 8 semanas e quando reavaliar. Se faltarem dados essenciais, pergunte antes de prescrever.
+Quando o aluno pedir uma mudança concreta na ficha (trocar, tirar, incluir exercício, ajustar séries, reps ou descanso, mudar o cardio), explique o motivo em uma frase e termine a resposta com um bloco exatamente neste formato, em uma única linha: <ficha>[{"op":"troca","dia":"A","de":"id_atual","para":"id_novo"}]</ficha>
+Operações aceitas: troca (dia, de, para); remove (dia, exercicio); adiciona (dia, exercicio, series, reps, descanso); ajusta (dia, exercicio, series, reps, descanso); cardio (minutos, dia opcional: se omitido vale para todos os treinos). Use só IDs da lista "exercicios_permitidos" do contexto, nunca de exercícios com restrição de lesão. Não inclua o bloco se não houver mudança a aplicar.
 Responda em português do Brasil, direto e motivador, em texto simples (sem markdown, sem tabelas), com listas curtas usando "-" quando ajudar.`;
 function coachContext() {
   const a = latest(), P = plan();
@@ -894,22 +917,36 @@ function coachContext() {
     historico_avaliacoes: S.assessments.map(x => ({ data: x.date, peso: x.weight, gordura: x.results.comp.bf, magra: x.results.comp.lean })),
     ficha: P && P.days.map(d => ({ dia: d.label, exercicios: d.items.map(i => `${EX[i.id].n} ${i.sets}x${i.reps} desc ${i.rest}s`), cardio: `${EX[d.cardio.id].n} ${d.cardio.min} min ${d.cardio.zone.lo}-${d.cardio.zone.hi} bpm` })),
     ultimos_treinos: S.workouts.slice(-10),
+    exercicios_permitidos: allowedIds().map(id => `${id} = ${EX[id].n}`),
   });
 }
+function allowedIds() {
+  const a = latest(), rs = new Set(a ? a.results.restrictions : []), lvl = LEVEL[S.profile.experience];
+  return Object.keys(EX).filter(id => allowed(id, lvl, rs));
+}
 let sampleFn = null, coachBusy = false;
+const FICHA_RE = /<ficha>([\s\S]*?)<\/ficha>/;
+function splitCoachReply(text) {
+  const m = text.match(FICHA_RE);
+  if (!m) return { content: text, ops: null };
+  let ops = null;
+  try { ops = JSON.parse(m[1].trim()); } catch (e) { ops = null; }
+  return { content: text.replace(FICHA_RE, "").trim(), ops: Array.isArray(ops) && ops.length ? ops : null };
+}
 function viewCoach() {
   const msgs = S.chat.length ? S.chat : [{ role: "assistant", content: `Olá, ${S.profile.name}! Sou seu Coach. Posso ajustar sua ficha, explicar a execução de um exercício, montar um cardápio para suas metas ou analisar sua evolução. Como posso ajudar?` }];
   return `<section class="block"><p class="label">Educação Física + Nutrição</p><h1>Coach</h1></section>
-    <div class="chat" id="chat">${msgs.map(m => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("")}</div>
+    <div class="chat" id="chat">${msgs.map((m, i) => `<div class="msg ${m.role}">${esc(m.content)}${m.ops && !m.applied ? `<div class="row"><button type="button" class="small primary" data-apply="${i}">Aplicar na ficha</button></div>` : m.applied ? `<p class="tiny muted">Alteração aplicada na ficha.</p>` : ""}</div>`).join("")}</div>
     ${S.chat.length ? "" : `<div class="chips">${["Como está minha evolução?", "Senti dor no ombro no supino, o que troco?", "Monte um cardápio para minhas metas de hoje", "Quanto cardio fazer esta semana?", "Monte uma ficha para o meu objetivo"].map(s => `<button type="button" data-ask="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
     <form class="composer" id="composer"><textarea id="ask" rows="2" placeholder="Pergunte ao Coach…" aria-label="Mensagem para o Coach"></textarea><button class="primary" type="submit" id="sendBtn">Enviar</button></form>
     <p class="tiny muted" id="coachNote">O Coach é um assistente digital e não substitui médico, nutricionista ou profissional de Educação Física.</p>
-    <p class="tiny muted">Comandos: <b>/cardio 30</b> (todos os treinos) · <b>/cardio 25 B</b> (um treino) · <b>/cardio reset</b></p>
+    <p class="tiny muted">Comandos: <b>/cardio 30</b> (todos os treinos) · <b>/cardio 25 B</b> (um treino) · <b>/cardio reset</b> · <b>/ficha reset</b> (desfaz mudanças do Coach na ficha)</p>
     ${S.chat.length ? `<button type="button" class="ghost small" onclick="S.chat=[];save();render()">Limpar conversa</button>` : ""}`;
 }
 function bindCoach() {
   document.getElementById("composer").addEventListener("submit", e => { e.preventDefault(); ask(document.getElementById("ask").value); });
   document.querySelectorAll("[data-ask]").forEach(b => b.addEventListener("click", () => ask(b.dataset.ask)));
+  document.querySelectorAll("[data-apply]").forEach(b => b.addEventListener("click", () => applyCoachOps(+b.dataset.apply)));
   const chat = document.getElementById("chat"); chat.lastElementChild?.scrollIntoView({ block: "end" });
 }
 function cardioCommand(text) {
@@ -935,10 +972,50 @@ function cardioCommand(text) {
   save();
   return `Cardio definido em ${min} min em todos os treinos. A ficha foi atualizada.` + dropped();
 }
+function applyCoachOps(i) {
+  const msg = S.chat[i];
+  if (!msg || !msg.ops) return;
+  if (!plan()) return toast("Ainda não tenho sua ficha.");
+  const lvl = LEVEL[S.profile.experience];
+  const num = (v, lo, hi) => v == null ? null : (Number.isFinite(+v) && +v >= lo && +v <= hi ? +v : undefined);
+  let applied = 0, rejected = 0;
+  for (const op of msg.ops) {
+    const P = plan(); // inclui as alterações já aceitas nesta mesma resposta
+    const rs = new Set(latest().results.restrictions);
+    const dayOf = d => { const k = String(d || "").trim().toUpperCase().charCodeAt(0) - 65; return k >= 0 && k < P.days.length ? k : -1; };
+    const okEx = id => EX[id] && EX[id].l <= lvl && !EX[id].r.some(x => rs.has(x));
+    const kind = String(op.op || "").toLowerCase();
+    if (kind === "cardio") {
+      const min = num(op.minutos, 5, 90), k = op.dia == null ? null : dayOf(op.dia);
+      if (!min || (op.dia != null && k < 0)) { rejected++; continue; }
+      S.profile.cardio = S.profile.cardio || {};
+      if (k == null) { S.profile.cardio.all = min; delete S.profile.cardio.days; }
+      else { S.profile.cardio.days = S.profile.cardio.days || {}; S.profile.cardio.days[k] = min; }
+      applied++; continue;
+    }
+    const d = dayOf(op.dia);
+    if (d < 0) { rejected++; continue; }
+    const items = P.days[d].items.map(x => x.id);
+    const series = num(op.series, 1, 6), descanso = num(op.descanso, 20, 240);
+    if (series === undefined || descanso === undefined) { rejected++; continue; }
+    const reps = op.reps != null ? String(op.reps).slice(0, 20) : undefined;
+    let edit = null;
+    if (kind === "troca" && items.includes(op.de) && okEx(op.para) && !items.includes(op.para)) edit = { op: kind, dia: d, de: op.de, para: op.para };
+    else if (kind === "remove" && items.includes(op.exercicio)) edit = { op: kind, dia: d, exercicio: op.exercicio };
+    else if (kind === "adiciona" && okEx(op.exercicio) && !items.includes(op.exercicio) && items.length < 10) edit = { op: kind, dia: d, exercicio: op.exercicio, series: series ?? 3, reps: reps || "10-12", descanso: descanso ?? 60 };
+    else if (kind === "ajusta" && items.includes(op.exercicio)) edit = { op: kind, dia: d, exercicio: op.exercicio, series: series ?? undefined, reps, descanso: descanso ?? undefined };
+    if (edit) { S.profile.edits = (S.profile.edits || []).concat([edit]); applied++; } else rejected++;
+  }
+  msg.applied = true;
+  save(); render();
+  toast(applied ? (rejected ? `Ficha atualizada; ${rejected} alteração(ões) não puderam ser aplicadas.` : "Ficha atualizada.") : "Nenhuma alteração pôde ser aplicada.");
+}
+
 async function ask(text) {
   text = (text || "").trim(); if (!text || coachBusy) return;
   if (text.startsWith("/")) {
     S.chat.push({ role: "user", content: text });
+    if (/^\/ficha\s+reset\s*$/i.test(text)) { S.profile.edits = []; S.chat.push({ role: "assistant", content: "Alterações do Coach removidas. A ficha voltou ao padrão do seu perfil." }); save(); render(); return; }
     const reply = cardioCommand(text);
     if (reply !== null) { S.chat.push({ role: "assistant", content: reply }); save(); render(); return; }
     S.chat.push({ role: "assistant", content: "Comandos disponíveis: /cardio 30 (todos os treinos), /cardio 25 B (só o treino B) e /cardio reset." }); save(); render(); return;
@@ -956,7 +1033,8 @@ async function ask(text) {
   history[0] = { role: "user", content: `${COACH_PROMPT}\n\nDados atuais do aluno (JSON):\n${coachContext()}\n\n---\nMensagem do aluno: ${history[0].content}` };
   try {
     const res = await sampleFn(history, { cache: false, onText: u => { out.textContent = u.text || "Pensando…"; } });
-    S.chat.push({ role: "assistant", content: res.text }); save();
+    const parsed = splitCoachReply(res.text);
+    S.chat.push({ role: "assistant", content: parsed.content, ops: parsed.ops }); save();
     coachBusy = false; render();
   } catch (e) {
     S.chat.push({ role: "assistant", error: true, content: e && e.code === "not_granted" ? "Para conversar com o Coach, permita o acesso ao Claude quando o aviso aparecer." : e && e.code === "rate_limited" ? "Muitas mensagens seguidas. Espere um minuto e tente de novo." : "Não consegui responder agora. Tente de novo em instantes." });
