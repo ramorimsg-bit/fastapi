@@ -848,6 +848,10 @@ function viewAssessment() {
   let h = `<section class="block"><p class="label">A cada 60 dias</p><h1>Avaliação física</h1><p class="small muted">Com os resultados e exames, o Coach recalcula suas metas e monta uma nova ficha.</p></section>`;
   if (lastResult) h += resultCard(lastResult, true);
   h += `<form id="assessForm" class="stack" style="gap:16px">
+    <div class="card"><h3>Ler dados de uma foto</h3><p class="tiny muted">Envie fotos de exames, da balança de bioimpedância ou de medidas. O app preenche os campos abaixo para você conferir antes de avaliar.</p>
+      <input type="file" id="imgInput" accept="image/jpeg,image/png" multiple hidden>
+      <div class="row"><button type="button" class="ghost" id="imgPick">Escolher fotos</button><button type="button" class="primary" id="imgRead" disabled>Ler fotos</button></div>
+      <p class="tiny muted" id="imgStatus" aria-live="polite"></p></div>
     <div class="card"><h3>Peso</h3>${numField("w", "Peso (kg)", a?.weight, "ex.: 82,5")}</div>
     <div class="card"><h3>Dobras cutâneas (mm)</h3><p class="tiny muted">Lado direito, média de 2-3 medidas com adipômetro. Com as 3 dobras abaixo usamos Jackson & Pollock 3; com as 7, o protocolo de 7.</p>
       <div class="grid3">${three.map(([k, l]) => numField("sf_" + k, l, "")).join("")}</div>
@@ -858,8 +862,46 @@ function viewAssessment() {
     <div class="card"><h3>PAR-Q</h3><p class="tiny muted">Triagem de saúde antes do exercício.</p>${parq.map(([k, q]) => `<label class="check"><input type="checkbox" id="pq_${k}"><span>${q}</span></label>`).join("")}</div>
     <button type="submit" class="primary full">Avaliar e gerar nova ficha</button></form>`;
   if (S.assessments.length) h += `<section class="block"><h2>Histórico</h2>${S.assessments.slice().reverse().map(x => resultCard(x, false)).join("")}</section>`;
-  setTimeout(() => { const f = document.getElementById("assessForm"); if (f) f.addEventListener("submit", submitAssessment); });
+  setTimeout(() => { const f = document.getElementById("assessForm"); if (f) f.addEventListener("submit", submitAssessment); bindImageReader(); });
   return h;
+}
+const READ_PROMPT = `Você está lendo fotos de exames e de avaliação física de um aluno. Extraia APENAS valores que aparecem legíveis nas imagens; nunca invente nem estime. Responda somente com um objeto JSON, sem texto antes ou depois, com estas chaves, usando null quando o valor não aparecer: w (peso em kg), sf_chest, sf_midaxillary, sf_triceps, sf_subscapular, sf_abdominal, sf_suprailiac, sf_thigh (dobras cutâneas em mm), c_neck, c_waist, c_hip, c_arm, c_thigh, c_calf (circunferências em cm), e_sys, e_dia (pressão em mmHg), e_rhr (frequência de repouso em bpm), e_glucose (glicemia de jejum em mg/dL), e_hba1c (em %), e_ldl, e_hdl, e_tg (mg/dL), e_vitd (ng/mL). Use ponto como separador decimal. Se a foto for de bioimpedância, leia o peso e não invente dobras.`;
+function parseReading(text) {
+  const m = String(text || "").match(/\{[\s\S]*\}/);
+  if (!m) return {};
+  try { const o = JSON.parse(m[0]); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; }
+}
+function fillAssessment(data) {
+  let filled = 0;
+  for (const [k, v] of Object.entries(data)) {
+    const el = document.getElementById(k);
+    if (!el || typeof v !== "number" || !Number.isFinite(v)) continue;
+    el.value = String(v); filled++;
+  }
+  return filled;
+}
+function bindImageReader() {
+  const input = document.getElementById("imgInput"), pick = document.getElementById("imgPick"), read = document.getElementById("imgRead"), st = document.getElementById("imgStatus");
+  if (!input) return;
+  let files = [];
+  pick.onclick = () => input.click();
+  input.onchange = () => { files = [...input.files].slice(0, 4); read.disabled = !files.length; st.textContent = files.length ? `${files.length} foto(s) escolhida(s).` : ""; };
+  read.onclick = async () => {
+    const sample = await getSample();
+    const caps = sample ? await sample.limits().catch(() => null) : null;
+    if (!caps || !caps.images) { st.textContent = "A leitura de fotos não está disponível nesta visualização. Abra o app pelo claude.ai com sua conta."; return; }
+    const bad = files.find(f => f.size > caps.images.maxInputBytes || !caps.images.mediaTypes.includes(f.type));
+    if (bad) { st.textContent = `Foto não aceita: ${bad.name}. Use JPEG ou PNG de até ${Math.round(caps.images.maxInputBytes / 1048576)} MB.`; return; }
+    read.disabled = true; st.textContent = "Lendo as fotos…";
+    try {
+      const res = await sample(READ_PROMPT, { images: files, cache: false });
+      const n = fillAssessment(parseReading(res.text));
+      st.textContent = n ? `Preenchi ${n} campo(s). Confira os valores antes de avaliar.` : "Não encontrei valores legíveis nas fotos. Preencha manualmente.";
+    } catch (e) {
+      st.textContent = e && e.code === "not_granted" ? "Permita o acesso ao Claude para ler fotos." : "Não consegui ler as fotos agora. Tente de novo.";
+    }
+    read.disabled = false;
+  };
 }
 function resultCard(a, fresh) {
   const R = a.results, c = R.comp;
@@ -946,6 +988,10 @@ function allowedIds() {
   return Object.keys(EX).filter(id => allowed(id, lvl, rs));
 }
 let sampleFn = null, coachBusy = false;
+async function getSample() {
+  if (!sampleFn) { try { sampleFn = window.claude && window.claude.use ? await window.claude.use("sample") : null; } catch (e) { sampleFn = null; } }
+  return sampleFn;
+}
 /* Miniaturas: postura inicial (pa) e final (pb) de cada padrão de movimento. Coordenadas em 100x100. */
 const POSES = {
   stand: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [44, 46], hd: [42, 60], k: [52, 76], f: [50, 92] }, { h: [50, 14], s: [50, 30], p: [50, 60], e: [44, 46], hd: [42, 60], k: [52, 76], f: [50, 92] }],
@@ -1071,7 +1117,7 @@ async function ask(text) {
     if (reply !== null) { S.chat.push({ role: "assistant", content: reply }); save(); render(); return; }
     S.chat.push({ role: "assistant", content: "Comandos disponíveis: /cardio 30 (todos os treinos), /cardio 25 B (só o treino B) e /cardio reset." }); save(); render(); return;
   }
-  if (!sampleFn) { try { sampleFn = window.claude && window.claude.use ? await window.claude.use("sample") : null; } catch (e) { sampleFn = null; } }
+  await getSample();
   S.chat.push({ role: "user", content: text });
   render();
   const chat = document.getElementById("chat");
