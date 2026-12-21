@@ -1,0 +1,4 @@
+gym_trainer.db
+__pycache__
+*.egg-info
+tests

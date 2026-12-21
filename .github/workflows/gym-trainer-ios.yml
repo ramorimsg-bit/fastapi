@@ -1,0 +1,48 @@
+name: Gym Trainer iOS build
+
+# Compila os apps do iPhone e do Apple Watch para simulador, sem assinatura
+# (não exige conta de desenvolvedor Apple). Roda só quando o código iOS muda.
+on:
+  push:
+    branches: [claude/hopeful-goldberg-mdzpn9]
+    paths:
+      - "apps/gym-trainer/ios/**"
+      - ".github/workflows/gym-trainer-ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build iPhone + Apple Watch (simulador)
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: apps/gym-trainer/ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Gerar projeto Xcode a partir do project.yml
+        run: xcodegen generate
+
+      - name: Compilar app do iPhone
+        run: >
+          xcodebuild -project GymTrainer.xcodeproj
+          -scheme GymTrainer
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+          build
+
+      - name: Compilar app do Apple Watch
+        run: >
+          xcodebuild -project GymTrainer.xcodeproj
+          -scheme GymTrainerWatch
+          -destination 'generic/platform=watchOS Simulator'
+          -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+          build
