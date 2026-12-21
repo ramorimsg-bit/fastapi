@@ -89,7 +89,20 @@ nav.tabs button { font-family: var(--display); font-size: 14px; font-weight: 700
 .daytabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .daytabs button { white-space: nowrap; padding: 8px 12px; font-size: 14px; }
 .daytabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.exitem { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); background: none; border-radius: 0; border-left: 0; border-right: 0; border-top: 0; text-align: left; font-weight: 400; width: 100%; }
+.thumb { width: 56px; height: 56px; flex: none; color: var(--ink); background: var(--surface-2); border-radius: 10px; }
+.thumb-lg { width: 180px; height: 180px; margin: 4px auto 14px; color: var(--ink); background: var(--surface-2); border-radius: 16px; }
+.thumb-lg svg, .thumb svg { width: 100%; height: 100%; display: block; }
+.thumb line, .thumb circle { stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; fill: none; }
+.thumb .fill { fill: currentColor; stroke: none; }
+.thumb .floor { stroke-width: 2; opacity: .3; }
+.thumb .pb { color: var(--accent); }
+.thumb .pa, .thumb .pb { animation: 3.2s ease-in-out infinite; }
+.thumb .pa { animation-name: fadeA; }
+.thumb .pb { animation-name: fadeB; }
+@keyframes fadeA { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes fadeB { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .thumb .pa, .thumb .pb { animation: none; } .thumb .pb { opacity: 0; } }
+.exitem { display: grid; grid-template-columns: 34px 56px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); background: none; border-radius: 0; border-left: 0; border-right: 0; border-top: 0; text-align: left; font-weight: 400; width: 100%; }
 .exitem:last-child { border-bottom: 0; }
 .exnum { font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--accent); text-align: center; }
 .exname { font-weight: 700; }
@@ -621,10 +634,10 @@ function viewPlan() {
     <div class="daytabs" role="group" aria-label="Dias">${P.days.map((x, i) => `<button type="button" aria-pressed="${i === dayIdx}" onclick="dayIdx=${i};render()">${String.fromCharCode(65 + i)} · ${esc(x.label)}</button>`).join("")}</div></section>`;
   h += `<div class="grid3"><div class="stat"><b>${d.items.length}</b><span class="tiny">exercícios</span></div><div class="stat"><b>~${d.minutes}</b><span class="tiny">minutos</span></div><div class="stat"><b>~${d.kcal}</b><span class="tiny">kcal</span></div></div>`;
   h += `<div class="card"><span class="label">Aquecimento</span><p class="small">5 min de cardio leve (Z1) + mobilidade + 1-2 séries leves (50-70% da carga) no 1º exercício.</p></div>`;
-  h += `<section class="block"><h2>Musculação</h2><div class="card" style="padding-block:4px">${d.items.map((it, i) => `<button type="button" class="exitem" onclick="openExercise('${it.id}',${dayIdx},${i})"><span class="exnum">${i + 1}</span><span class="stack" style="gap:2px"><span class="exname">${esc(EX[it.id].n)}</span><span class="tiny muted num">${it.sets} × ${esc(it.reps)} · descanso ${it.rest}s · RIR ${esc(it.rir)} · cadência ${esc(it.tempo)}</span>${suggLabel(suggest(it.id, it.reps))}</span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
+  h += `<section class="block"><h2>Musculação</h2><div class="card" style="padding-block:4px">${d.items.map((it, i) => `<button type="button" class="exitem" onclick="openExercise('${it.id}',${dayIdx},${i})"><span class="exnum">${i + 1}</span>${thumb(it.id)}<span class="stack" style="gap:2px"><span class="exname">${esc(EX[it.id].n)}</span><span class="tiny muted num">${it.sets} × ${esc(it.reps)} · descanso ${it.rest}s · RIR ${esc(it.rir)} · cadência ${esc(it.tempo)}</span>${suggLabel(suggest(it.id, it.reps))}</span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
     <p class="tiny muted">Setas: carga sugerida para hoje com base no seu último treino (↑ subir, → manter, ↓ reduzir).</p></section>`;
   h += `<section class="block"><h2>Cardio</h2><div class="card">
-    <button type="button" class="exitem" style="border:0;padding:0" onclick="openExercise('${c.id}',${dayIdx},-1)"><span class="exnum">♥</span><span class="stack" style="gap:2px"><span class="exname">${esc(ce.n)}</span><span class="tiny muted num">${c.min} min contínuo + 5 min de aquecimento · ~${Math.round(c.kcal)} kcal</span></span><span class="chev" aria-hidden="true">›</span></button>
+    <button type="button" class="exitem" style="border:0;padding:0" onclick="openExercise('${c.id}',${dayIdx},-1)"><span class="exnum">♥</span>${thumb(c.id)}<span class="stack" style="gap:2px"><span class="exname">${esc(ce.n)}</span><span class="tiny muted num">${c.min} min contínuo + 5 min de aquecimento · ~${Math.round(c.kcal)} kcal</span></span><span class="chev" aria-hidden="true">›</span></button>
     <div class="row between"><span class="pill"><span class="zdot ${c.zone.k}"></span>${c.zone.name}</span><b class="num">${c.zone.lo}-${c.zone.hi} bpm</b></div>
     <p class="tiny muted">Faça depois da musculação para preservar a força nos exercícios principais.${c.shortened ? " Cardio encurtado para caber no seu tempo: complete o restante em dias alternados." : ""}</p>
     ${c.hiit ? `<div class="alert"><span><b>Opção HIIT (1-2x/semana):</b> 8 × (30 s forte + 90 s leve) na bike ou elíptico, tiros em ${c.hiit.zone.lo}-${c.hiit.zone.hi} bpm. ~21 min, ~${Math.round(c.hiit.kcal)} kcal.</span></div>` : ""}</div></section>`;
@@ -652,7 +665,7 @@ function libItems() {
 function libListHTML() {
   const items = libItems();
   if (!items.length) return `<p class="small muted" style="padding:10px 0">Nenhum exercício encontrado. Tente outro nome ou músculo.</p>`;
-  return items.map(([id, e]) => `<button type="button" class="exitem" onclick="openExercise('${id}',-1,-1)"><span class="exnum" style="font-size:16px">${["", "I", "II", "III"][e.l]}</span><span class="stack" style="gap:2px"><span class="exname">${esc(e.n)}</span><span class="tiny muted">${e.m.map(esc).join(" · ")} · ${esc(e.q)}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join("");
+  return items.map(([id, e]) => `<button type="button" class="exitem" onclick="openExercise('${id}',-1,-1)"><span class="exnum" style="font-size:16px">${["", "I", "II", "III"][e.l]}</span>${thumb(id)}<span class="stack" style="gap:2px"><span class="exname">${esc(e.n)}</span><span class="tiny muted">${e.m.map(esc).join(" · ")} · ${esc(e.q)}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join("");
 }
 function viewLibrary() {
   return `<section class="block" id="biblioteca"><h2>Biblioteca de exercícios</h2>
@@ -670,6 +683,7 @@ function openExercise(id, di, ii) {
   const sh = document.getElementById("sheet");
   sh.innerHTML = `<div class="app">
     <div class="row between"><button type="button" onclick="closeSheet()">‹ Voltar</button><a class="btn" href="${videoURL(id)}" target="_blank" rel="noopener">Ver vídeo ↗</a></div>
+    ${thumb(id, true)}
     <section class="block"><p class="label">${esc(e.q)} · nível ${["", "iniciante", "intermediário", "avançado"][e.l]}</p><h1>${esc(e.n)}</h1><p class="small" style="color:var(--accent);font-weight:700">${e.m.map(esc).join(" · ")}</p></section>
     ${it ? `<div class="grid3"><div class="stat"><b>${it.sets}×${esc(it.reps)}</b><span class="tiny">séries × reps</span></div><div class="stat"><b>${it.rest}s</b><span class="tiny">descanso</span></div><div class="stat"><b>${esc(it.rir)}</b><span class="tiny">RIR (reps na reserva)</span></div></div>` : ""}
     ${(() => { const last = (S.loads || {})[id], sg = it && suggest(id, it.reps); if (!last) return ""; return `<div class="card"><span class="label">Último treino · ${fmtDate(last.date)}</span><p class="small num">${last.sets.map(x => `${x.reps} × ${fmtKg(x.kg)} kg`).join(" · ")}</p>${sg ? `<p class="small">${suggLabel(sg)} <span class="muted">${esc(sg.why)}</span></p>` : ""}</div>`; })()}
@@ -925,6 +939,36 @@ function allowedIds() {
   return Object.keys(EX).filter(id => allowed(id, lvl, rs));
 }
 let sampleFn = null, coachBusy = false;
+/* Miniaturas: postura inicial (pa) e final (pb) de cada padrão de movimento. Coordenadas em 100x100. */
+const POSES = {
+  stand: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [44, 46], hd: [42, 60], k: [52, 76], f: [50, 92] }, { h: [50, 14], s: [50, 30], p: [50, 60], e: [44, 46], hd: [42, 60], k: [52, 76], f: [50, 92] }],
+  squat: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [44, 46], hd: [42, 60], k: [52, 76], f: [50, 92] }, { h: [62, 36], s: [62, 50], p: [42, 68], e: [74, 52], hd: [82, 56], k: [64, 74], f: [54, 92] }],
+  lunge: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [44, 46], hd: [42, 60], k: [52, 76], f: [50, 92], k2: [48, 76], f2: [46, 92] }, { h: [50, 24], s: [50, 40], p: [50, 62], e: [56, 50], hd: [64, 56], k: [68, 76], f: [68, 92], k2: [36, 86], f2: [22, 92] }],
+  hinge: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [50, 46], hd: [50, 62], k: [50, 76], f: [50, 92] }, { h: [80, 34], s: [70, 44], p: [42, 54], e: [72, 58], hd: [72, 70], k: [44, 74], f: [44, 92] }],
+  push_h: [{ h: [22, 50], s: [32, 56], p: [66, 58], e: [34, 40], hd: [40, 30], k: [80, 72], f: [84, 88] }, { h: [22, 50], s: [32, 56], p: [66, 58], e: [34, 30], hd: [46, 14], k: [80, 72], f: [84, 88] }],
+  push_v: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [38, 36], hd: [46, 22], k: [52, 76], f: [50, 92] }, { h: [50, 14], s: [50, 30], p: [50, 60], e: [38, 18], hd: [46, 4], k: [52, 76], f: [50, 92] }],
+  pull_v: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [40, 14], hd: [40, 2], k: [52, 76], f: [50, 92] }, { h: [50, 14], s: [50, 30], p: [50, 60], e: [38, 44], hd: [48, 36], k: [52, 76], f: [50, 92] }],
+  pull_h: [{ h: [60, 30], s: [56, 44], p: [36, 60], e: [64, 56], hd: [72, 70], k: [40, 76], f: [40, 92] }, { h: [60, 30], s: [56, 44], p: [36, 60], e: [52, 48], hd: [56, 58], k: [40, 76], f: [40, 92] }],
+  isolation_arms: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [46, 46], hd: [46, 60], k: [52, 76], f: [50, 92] }, { h: [50, 14], s: [50, 30], p: [50, 60], e: [46, 46], hd: [56, 36], k: [52, 76], f: [50, 92] }],
+  isolation_legs: [{ h: [40, 22], s: [40, 36], p: [40, 60], e: [46, 46], hd: [48, 56], k: [60, 62], f: [60, 82] }, { h: [40, 22], s: [40, 36], p: [40, 60], e: [46, 46], hd: [48, 56], k: [84, 60], f: [94, 58] }],
+  calves: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [44, 46], hd: [42, 60], k: [52, 76], f: [50, 92] }, { h: [50, 10], s: [50, 26], p: [50, 56], e: [44, 42], hd: [42, 56], k: [52, 72], f: [50, 84] }],
+  isolation_chest: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [60, 42], hd: [74, 40], k: [52, 76], f: [50, 92] }, { h: [50, 14], s: [50, 30], p: [50, 60], e: [56, 50], hd: [64, 60], k: [52, 76], f: [50, 92] }],
+  isolation_shoulder: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [46, 46], hd: [46, 60], k: [52, 76], f: [50, 92] }, { h: [50, 14], s: [50, 30], p: [50, 60], e: [46, 34], hd: [62, 30], k: [52, 76], f: [50, 92] }],
+  core: [{ h: [24, 62], s: [34, 66], p: [60, 68], e: [40, 56], hd: [38, 46], k: [74, 52], f: [84, 70] }, { h: [36, 52], s: [44, 62], p: [60, 68], e: [48, 60], hd: [56, 50], k: [74, 52], f: [84, 70] }],
+  cardio: [{ h: [50, 14], s: [50, 30], p: [50, 60], e: [60, 46], hd: [68, 40], k: [58, 74], f: [66, 90], k2: [40, 74], f2: [32, 90] }, { h: [50, 14], s: [50, 30], p: [50, 60], e: [40, 46], hd: [34, 40], k: [42, 74], f: [34, 90], k2: [60, 76], f2: [68, 90] }],
+};
+function poseSVG(P, cls) {
+  const L = (a, b, far) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"${far ? ' opacity=".4"' : ""}/>`;
+  let g = `<g class="${cls}"><circle cx="${P.h[0]}" cy="${P.h[1]}" r="6.5" class="fill"/>`;
+  g += L(P.s, P.p) + L(P.s, P.e) + L(P.e, P.hd) + L(P.p, P.k) + L(P.k, P.f);
+  if (P.k2) g += L(P.p, P.k2, 1) + L(P.k2, P.f2, 1);
+  return g + "</g>";
+}
+/* Miniatura animada do exercício: alterna entre a postura inicial e a final do padrão de movimento. */
+function thumb(id, big = false) {
+  const [a, b] = POSES[EX[id].p] || POSES.stand;
+  return `<div class="${big ? "thumb-lg" : "thumb"}" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><line class="floor" x1="6" y1="93" x2="94" y2="93"/>${poseSVG(a, "pa")}${poseSVG(b, "pb")}</svg></div>`;
+}
 const FICHA_RE = /<ficha>([\s\S]*?)<\/ficha>/;
 function splitCoachReply(text) {
   const m = text.match(FICHA_RE);
