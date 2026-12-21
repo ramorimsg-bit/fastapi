@@ -386,7 +386,7 @@ function exampleState() {
 }
 let S = exampleState();
 let db = null, uid = null, storage = "memória";
-const DOC = () => `data/users/${uid}/app/state`;
+const DOC = () => `data/users/${uid}/app`;
 
 /* Pessoas: uma mesma conta pode ter vários perfis (ex.: você e sua esposa), cada um com avaliação, ficha e treinos próprios. */
 let PEOPLE = {}, ACTIVE = "p1";
@@ -422,6 +422,7 @@ function peopleBar() {
   return `<div class="daytabs people" aria-label="Pessoas">${ids.map(id => `<button type="button" aria-pressed="${id === ACTIVE}" onclick="switchPerson('${id}')">${esc(personName(PEOPLE[id]))}</button>`).join("")}<button type="button" class="ghost" onclick="addPerson()">+ Pessoa</button></div>`;
 }
 
+let migrated = false;
 async function initStore() {
   try {
     const c = window.claude;
@@ -433,8 +434,13 @@ async function initStore() {
   if (db) {
     try {
       const snap = await db.doc(DOC()).get();
-      if (snap.exists && snap.data().state) { loadPeople(snap.data().state); }
       storage = "nuvem";
+      if (snap.exists && snap.data().state) loadPeople(snap.data().state);
+      else {
+        // Primeira vez na conta: os dados que estavam neste navegador passam para a conta.
+        const raw = localStorage.getItem("gymtrainer");
+        if (raw) { loadPeople(raw); migrated = true; }
+      }
     } catch (e) { db = null; }
   }
   if (!db) {
@@ -443,14 +449,15 @@ async function initStore() {
   if (!S.loads) S.loads = {};
   if (!Object.keys(PEOPLE).length) { PEOPLE = { p1: S }; ACTIVE = "p1"; }
   setPill(); render();
+  if (migrated) { save(); toast("Seus dados deste navegador foram salvos na sua conta."); }
 }
 let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     const payload = packPeople();
-    if (db) { try { await db.doc(DOC()).set({ state: payload, updated: new Date().toISOString() }); return; } catch (e) { toast("Não foi possível salvar na nuvem. Tente de novo."); } }
     try { localStorage.setItem("gymtrainer", payload); } catch (e) { }
+    if (db) { try { await db.doc(DOC()).set({ state: payload, updated: new Date().toISOString() }); return; } catch (e) { toast("Não foi possível salvar na nuvem. Tente de novo."); } }
   }, 400);
 }
 function setPill() {
