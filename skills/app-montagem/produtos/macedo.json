@@ -1,5 +1,5 @@
 {
-  "_nota": "Mesa de Jantar Macedo pela listagem da fabrica e pelo video do montador. Tampo 2400 x 1200 x 25 laminado, contra tampo MDF 1900 x 600 x 15, 4 pes de madeira 720 x 460 (gota) em dois pares em V, 2 travessas menores 290 x 55 x 30 com corte 45, travessa maior 1200 x 50 x 30, 2 detalhes laminados 290 x 30 x 3,6 com fita dupla face, 8 sapatas regulaveis oitavadas pretas. Altura 750. Pes com 60 mm de espessura; contorno do pe e abertura do V estimados pelo video. Pecas de madeira e tampo em macedo.obj (scripts/gerar_macedo_obj.py).",
+  "_nota": "Mesa de Jantar Macedo pela listagem da fabrica e pelo video do montador. Tampo 2400 x 1200 x 25 laminado, contra tampo MDF 1900 x 600 x 15, 4 pes de madeira 720 x 460 (gota) em dois pares em V, 2 travessas menores 290 x 55 x 30 com corte 45, travessa maior 1200 x 50 x 30, 2 detalhes laminados 290 x 30 x 3,6 com fita dupla face, 8 sapatas regulaveis oitavadas pretas. Altura 750. Pes com 60 mm de espessura; contorno do pe e abertura do V estimados pelo video. Pecas de madeira e tampo em macedo.obj (scripts/gerar_macedo_obj.py). Ordem desta mesa: pes em pe no chao, contra tampo apoiado por cima e preso de cima para baixo, travessas por baixo, detalhe e tampo.",
   "produto": "Macedo",
   "categoria": "Mesa de Jantar",
   "site": "pollodecor.com.br",
@@ -139,92 +139,124 @@
   "etapas": [
     {
       "pecas": [
-        "contra_tampo"
-      ],
-      "virado": true,
-      "entrada": "cima",
-      "titulo": "O contra tampo, de cabeça para baixo",
-      "fixacao": {
-        "letra": "A",
-        "texto": "8 parafusos 1/4 x 30 mm, 2 para cada pé, com a rosca para fora"
-      },
-      "parafusos": [
-        {
-          "letra": "A",
-          "em": "contra_tampo",
-          "x": 1469.1,
-          "y": 0,
-          "z": 406.1
-        },
-        {
-          "letra": "A",
-          "em": "contra_tampo",
-          "x": 1610.5,
-          "y": 0,
-          "z": 547.5
-        },
-        {
-          "letra": "A",
-          "em": "contra_tampo",
-          "x": 1469.1,
-          "y": 0,
-          "z": 193.9
-        },
-        {
-          "letra": "A",
-          "em": "contra_tampo",
-          "x": 1610.5,
-          "y": 0,
-          "z": 52.5
-        },
-        {
-          "letra": "A",
-          "em": "contra_tampo",
-          "x": 430.9,
-          "y": 0,
-          "z": 406.1
-        },
-        {
-          "letra": "A",
-          "em": "contra_tampo",
-          "x": 289.5,
-          "y": 0,
-          "z": 547.5
-        },
-        {
-          "letra": "A",
-          "em": "contra_tampo",
-          "x": 430.9,
-          "y": 0,
-          "z": 193.9
-        },
-        {
-          "letra": "A",
-          "em": "contra_tampo",
-          "x": 289.5,
-          "y": 0,
-          "z": 52.5
-        }
-      ],
-      "zoom": {
-        "yaw": -25,
-        "pitch": 50,
-        "altura_vista_mm": 900
-      }
-    },
-    {
-      "pecas": [
         "pe1",
         "pe2",
         "pe3",
         "pe4"
       ],
-      "virado": true,
       "entrada": "cima",
-      "titulo": "Os 4 pés, em dois pares em V",
+      "titulo": "Os 4 pés em pé no chão, em dois pares em V",
       "fixacao": {
-        "letra": "A",
-        "texto": "cada pé tem 2 buchas americanas 1/4 x 20: encaixe nos parafusos e aperte"
+        "letra": "E",
+        "texto": "8 sapatas reguláveis já nos pés: regule para a mesa não balançar"
+      }
+    },
+    {
+      "pecas": [
+        "contra_tampo"
+      ],
+      "entrada": "cima",
+      "titulo": "O contra tampo apoiado sobre os pés",
+      "fixacao": [
+        {
+          "letra": "A",
+          "texto": "8 parafusos 1/4 x 30, de cima para baixo, nas buchas americanas dos pés (2 por pé)"
+        },
+        {
+          "letra": "B",
+          "texto": "1 parafuso 5 x 70 no meio de cada pé, entre os parafusos 1/4: a base não fica bamba"
+        }
+      ],
+      "parafusos": [
+        {
+          "letra": "A",
+          "em": "contra_tampo",
+          "x": 1469.1,
+          "y": 15,
+          "z": 406.1
+        },
+        {
+          "letra": "A",
+          "em": "contra_tampo",
+          "x": 1610.5,
+          "y": 15,
+          "z": 547.5
+        },
+        {
+          "letra": "A",
+          "em": "contra_tampo",
+          "x": 1469.1,
+          "y": 15,
+          "z": 193.9
+        },
+        {
+          "letra": "A",
+          "em": "contra_tampo",
+          "x": 1610.5,
+          "y": 15,
+          "z": 52.5
+        },
+        {
+          "letra": "A",
+          "em": "contra_tampo",
+          "x": 430.9,
+          "y": 15,
+          "z": 406.1
+        },
+        {
+          "letra": "A",
+          "em": "contra_tampo",
+          "x": 289.5,
+          "y": 15,
+          "z": 547.5
+        },
+        {
+          "letra": "A",
+          "em": "contra_tampo",
+          "x": 430.9,
+          "y": 15,
+          "z": 193.9
+        },
+        {
+          "letra": "A",
+          "em": "contra_tampo",
+          "x": 289.5,
+          "y": 15,
+          "z": 52.5
+        },
+        {
+          "letra": "B",
+          "em": "contra_tampo",
+          "x": 1539.8,
+          "y": 15,
+          "z": 476.8
+        },
+        {
+          "letra": "B",
+          "em": "contra_tampo",
+          "x": 1539.8,
+          "y": 15,
+          "z": 123.2
+        },
+        {
+          "letra": "B",
+          "em": "contra_tampo",
+          "x": 360.2,
+          "y": 15,
+          "z": 476.8
+        },
+        {
+          "letra": "B",
+          "em": "contra_tampo",
+          "x": 360.2,
+          "y": 15,
+          "z": 123.2
+        }
+      ],
+      "zoom": {
+        "yaw": -30,
+        "pitch": 45,
+        "altura_vista_mm": 1300
       }
     },
     {
@@ -232,9 +264,8 @@
         "travessa_menor1",
         "travessa_menor2"
       ],
-      "virado": true,
-      "entrada": "cima",
-      "titulo": "Travessas menores, entre os pés de cada par",
+      "entrada": "frente",
+      "titulo": "Travessas menores, por baixo, entre os pés de cada par",
       "fixacao": {
         "letra": "B",
         "texto": "8 parafusos 5 x 70, 2 em cada pé, pelos furos da travessa"
@@ -270,21 +301,20 @@
         }
       ],
       "zoom": {
-        "yaw": -60,
-        "pitch": 35,
-        "altura_vista_mm": 800
+        "yaw": -55,
+        "pitch": 8,
+        "altura_vista_mm": 900
       }
     },
     {
       "pecas": [
         "travessa_maior"
       ],
-      "virado": true,
-      "entrada": "cima",
+      "entrada": "frente",
       "titulo": "A travessa maior liga as duas bases",
       "fixacao": {
         "letra": "C",
-        "texto": "4 parafusos 4 x 50 prendendo a travessa no contra tampo"
+        "texto": "4 parafusos 4 x 50, de baixo para cima, prendendo a travessa no contra tampo"
       },
       "parafusos": [
         {
@@ -317,9 +347,9 @@
         }
       ],
       "zoom": {
-        "yaw": -30,
-        "pitch": 45,
-        "altura_vista_mm": 900
+        "yaw": -25,
+        "pitch": 6,
+        "altura_vista_mm": 1000
       }
     },
     {
@@ -327,8 +357,7 @@
         "detalhe1",
         "detalhe2"
       ],
-      "virado": true,
-      "entrada": "cima",
+      "entrada": "frente",
       "titulo": "O detalhe tampa os furos",
       "fixacao": {
         "letra": "D",
@@ -349,63 +378,17 @@
           "y": 687,
           "z": 600
         }
-      ]
-    },
-    {
-      "pecas": [],
-      "virado": false,
-      "titulo": "Desvire a base e reforce",
-      "fixacao": [
-        {
-          "letra": "B",
-          "texto": "4 parafusos 5 x 70, um no meio de cada pé, entre os parafusos 1/4: a base não fica bamba"
-        },
-        {
-          "letra": "E",
-          "texto": "8 sapatas reguláveis nos pés: regule para a mesa não balançar"
-        }
-      ],
-      "parafusos": [
-        {
-          "letra": "B",
-          "em": "contra_tampo",
-          "x": 1539.8,
-          "y": 15,
-          "z": 476.8
-        },
-        {
-          "letra": "B",
-          "em": "contra_tampo",
-          "x": 1539.8,
-          "y": 15,
-          "z": 123.2
-        },
-        {
-          "letra": "B",
-          "em": "contra_tampo",
-          "x": 360.2,
-          "y": 15,
-          "z": 476.8
-        },
-        {
-          "letra": "B",
-          "em": "contra_tampo",
-          "x": 360.2,
-          "y": 15,
-          "z": 123.2
-        }
       ],
       "zoom": {
-        "yaw": -30,
-        "pitch": 40,
-        "altura_vista_mm": 1400
+        "yaw": -60,
+        "pitch": 8,
+        "altura_vista_mm": 800
       }
     },
     {
       "pecas": [
         "tampo"
       ],
-      "virado": false,
       "entrada": "cima",
       "titulo": "O tampo, preso por baixo",
       "fixacao": {
