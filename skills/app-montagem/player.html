@@ -359,7 +359,7 @@ function montarCena() {
   renderer.setClearColor(COR.fundo, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(S.camera?.fov ?? 24, 1080/1010, 0.05, 100);
+  camera = new THREE.PerspectiveCamera(S.camera?.fov ?? 24, 1080/1010, 0.2, 40);
   scene.add(new THREE.AmbientLight(0xffffff, 2.2));
   const dl = new THREE.DirectionalLight(0xffffff, 1.0); dl.position.set(-3, 5, 6); scene.add(dl);
   const dl2 = new THREE.DirectionalLight(0xffffff, 0.35); dl2.position.set(4, 2, 3); scene.add(dl2);
@@ -367,6 +367,8 @@ function montarCena() {
 
   (S.nichos || []).forEach(n => registrar(n, montarNicho));
   (S.pecas || []).forEach(p => registrar(p, montarPeca));
+  // faces empurradas um pouco para tras: as arestas ficam sempre por cima, sem piscar
+  scene.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { m.side = THREE.DoubleSide; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1; }); });
   const cena = S.cena || {};
   (cena.iniciais || []).forEach(id => { const o = objetos[id]; o.inicial = true; });
   S.etapas.forEach((e, i) => pecasDa(e).forEach(id => {
@@ -528,12 +530,13 @@ function quadro(t) {
       const resto = Object.values(objetos).filter(o => o.grupo.visible && !os.includes(o));
       const pv = fase(t, seg.a, seg.e), kv = ease.io(pv);
       const th0 = seg.virado ? 0 : Math.PI, th = th0 + Math.PI * kv;
-      const segura = 0.3 * ease.io(clamp(pv * 2.5)) * (1 - ease.io(fase(t, seg.e + 0.2*T.entrada, seg.e + T.entrada)));
+      const segura = 0.3 * ease.io(clamp(pv * 2.5)) * (1 - ease.io(clamp((pv - 0.55) / 0.45)));   // termina o giro ja apoiada
       const M = matrizVirada(th, folgaPiso(resto, th) + segura);
       resto.forEach(o => pose(o, M));
     }
-    // entrada das pecas da etapa (direcoes no mundo; com o giro, entram durante ele)
-    const tE = seg.virar ? seg.a : seg.e, dE = seg.virar ? seg.virar : T.entrada;
+    // entrada das pecas da etapa (direcoes no mundo; so depois do giro, para nao atravessar o conjunto)
+    const tE = seg.e, dE = T.entrada;
+    if (seg.virar && t < seg.e) os.forEach(o => { o.grupo.visible = false; });
     const k = ease.out(fase(t, tE, tE + dE));
     const desloc = {direita: [1.6, 0, 0], esquerda: [-1.6, 0, 0], cima: [0, 1.3, 0], baixo: [0, -1.3, 0], frente: [0, 0, 1.4], tras: [0, 0, -1.4]}[e.entrada || 'direita'];
     os.forEach(o => pose(o, Mest, new THREE.Vector3(desloc[0]*(1-k), desloc[1]*(1-k), desloc[2]*(1-k))));

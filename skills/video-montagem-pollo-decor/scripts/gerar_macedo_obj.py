@@ -31,7 +31,7 @@ pts=[]
 for i in range(96):
     a=2*math.pi*i/96; c,s=math.cos(a),math.sin(a)
     pts.append((CX+1200*math.copysign(abs(c)**(2/3.2),c), CZ-600*math.copysign(abs(s)**(2/3.2),s)))
-prisma(pts,725,750)
+prisma(pts,725.6,750)   # 0,6 mm de folga: sem faces coincidentes (evita piscar)
 # pe em gota: 460 de largura no alto, afinando ate a base arredondada; 698 de altura (sapata de 12 embaixo)
 # pe em gota (ovo): base reta, mais largo embaixo (460), afinando ate o topo de 300 preso no contra tampo
 GOTA=[(0,110),(8,150),(25,182),(60,208),(120,224),(200,230),(300,226),(400,212),(500,192),(600,170),(698,150)]
@@ -49,22 +49,22 @@ for k,(org,ang) in enumerate(pes,1):
     obj(f"pe{k}"); lamina(perfil,ESP,org,ang)
     c,s=math.cos(math.radians(ang)),math.sin(math.radians(ang))
     for u in (-70,70):                   # 2 sapatas reguláveis por pe
-        cilindro(org[0]+u*c, org[1]+u*s, 0, 12, 14)
+        cilindro(org[0]+u*c, org[1]+u*s, 0, 11.4, 14)
 # travessas menores: 290 x 55 x 30, de lado a lado do V, encostadas no contra tampo (y 655-710)
 for k,lado in enumerate((1,-1),1):
     x0=CX+lado*600; x1=x0+lado*30
     xa,xb=min(x0,x1),max(x0,x1)
     obj(f"travessa_menor{k}")            # corte 45: face de dentro 290, face de fora 350
     xi,xo=x0,x1
-    q=[(xi,CZ-145),(xo,CZ-175),(xo,CZ+175),(xi,CZ+145)]
+    q=[(xi,CZ-144.2),(xo,CZ-174.2),(xo,CZ+174.2),(xi,CZ+144.2)]
     if lado>0: q=q[::-1]
-    prisma(q,655,710)
+    prisma(q,655,709.4)
     obj(f"detalhe{k}")                   # laminado 290 x 30 x 3,6 sobre a face com os furos (voltada para fora)
     xf=xb if lado>0 else xa
-    xg=xf+lado*3.6
+    xf=xf+lado*0.6; xg=xf+lado*3.6
     prisma([(min(xf,xg),CZ+145),(max(xf,xg),CZ+145),(max(xf,xg),CZ-145),(min(xf,xg),CZ-145)],667,707)
 # travessa maior 1200 x 50 x 30 entre as menores, no eixo da mesa
 obj("travessa_maior")
-prisma([(CX-600,CZ-15),(CX+600,CZ-15),(CX+600,CZ+15),(CX-600,CZ+15)][::-1],660,710)
+prisma([(CX-599.4,CZ-15),(CX+599.4,CZ-15),(CX+599.4,CZ+15),(CX-599.4,CZ+15)][::-1],660,709.4)
 open(sys.argv[1] if len(sys.argv)>1 else 'macedo.obj','w').write("# Mesa de Jantar Macedo (mm)\n"+"\n".join(f"v {x:.1f} {y:.1f} {z:.1f}" for x,y,z in V)+"\n"+"\n".join(out)+"\n")
 print(len(V),'vertices',sum(1 for l in out if l[0]=='f'),'faces')

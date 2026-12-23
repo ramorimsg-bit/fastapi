@@ -39,10 +39,10 @@
       "id": "contra_tampo",
       "tipo": "caixa",
       "x": 250,
-      "y": 710,
+      "y": 710.4,
       "z": 300,
       "largura": 1900,
-      "altura": 15,
+      "altura": 14.6,
       "profundidade": 600
     },
     {
