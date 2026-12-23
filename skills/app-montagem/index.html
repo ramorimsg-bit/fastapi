@@ -116,6 +116,7 @@ code{background:var(--card);padding:1px 6px;border-radius:4px;font-size:14px;ove
   <h1 id="mTitulo">Mesa de Jantar Donna</h1>
   <p class="sub">Siga a montagem etapa por etapa. Arraste a imagem para girar o móvel e use a roda do mouse ou os botões para aproximar.</p>
   <div class="chips" id="mProdutos" role="group" aria-label="Produto"></div>
+  <p style="margin:-12px 0 22px"><a class="btn lin" id="mBaixar" hidden>Baixar vídeo (MP4)</a></p>
   <div class="grid">
     <div>
       <div class="palco" id="mPalco"></div>
@@ -158,6 +159,7 @@ const BASE = 'produtos/';
 const PRODUTOS = [
   {id: 'donna', nome: 'Mesa de Jantar Donna', arq: 'produtos/donna.json'},
   {id: 'belissima', nome: 'Bancada Belíssima 2200', arq: 'produtos/belissima.json'},
+  {id: 'macedo', nome: 'Mesa de Jantar Macedo', arq: 'produtos/macedo.json'},
   {id: 'ventrone', nome: 'Estante Ventrone', arq: 'produtos/ventrone.json'}
 ];
 const CHAVE = 'pollo-montagem-rascunhos';
@@ -294,6 +296,7 @@ async function abrirManual(id) {
   M.f = f;
   chipsManual();
   $('#mTitulo').textContent = `${f.categoria || ''} ${f.produto || ''}`.trim();
+  const bx = $('#mBaixar'); bx.hidden = id[0] === 'r'; bx.href = 'videos/' + id + '.mp4'; bx.download = 'montagem-' + id + '.mp4';
   $('#mFerr').innerHTML = f.etapas.flatMap((e, i) => fixacoes(e).map(x => `<div><b>${esc(x.letra || '•')}</b><span>${esc(x.texto)}<small>Etapa ${i + 1} · ${esc(e.titulo || '')}</small></span></div>`)).join('') || '<p class="sub">Sem ferragens indicadas.</p>';
   $('#mEtapas').innerHTML = '';
   mPalco.tocando = false;
@@ -341,7 +344,7 @@ const fixTxt = e => fixacoes(e).map(x => (x.letra ? x.letra + ': ' : '') + (x.te
 const fixDe = s => { const l = s.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^([A-Z])\s*:\s*(.*)$/); return m ? {letra: m[1], texto: m[2]} : {texto: x}; }); return l.length ? l : undefined; };
 const parTxt = e => (e.parafusos || []).map(p => [p.letra || '-', p.em || '-', p.x ?? 0, p.y ?? 0, p.z ?? 0].join(' ')).join('\n');
 const parDe = s => { const l = s.split('\n').map(x => x.trim().split(/\s+/)).filter(x => x.length >= 5).map(([letra, em, x, y, z]) => { const o = {}; if (letra !== '-') o.letra = letra; if (em !== '-') o.em = em; o.x = Number(x); o.y = Number(y); o.z = Number(z); return o; }); return l.length ? l : undefined; };
-const arquivosConhecidos = () => [...new Set(['donna.obj', 'belissima.obj', ...Object.keys(ARQ), ...(F?.pecas || []).filter(p => p.arquivo).map(p => p.arquivo)])];
+const arquivosConhecidos = () => [...new Set(['donna.obj', 'belissima.obj', 'macedo.obj', ...Object.keys(ARQ), ...(F?.pecas || []).filter(p => p.arquivo).map(p => p.arquivo)])];
 
 const campo = (rot, k, v, t = 's', cls = '') => `<div class="${cls}"><label for="c_${esc(k)}">${esc(rot)}</label><input id="c_${esc(k)}" data-k="${esc(k)}" data-t="${t}" ${t === 'n' ? 'type="number" inputmode="decimal"' : ''} value="${esc(v)}"></div>`;
 const area = (rot, k, v, t, dica, cls = 'tudo') => `<div class="${cls}"><label for="c_${esc(k)}">${esc(rot)}</label><textarea id="c_${esc(k)}" data-k="${esc(k)}" data-t="${t}" placeholder="${esc(dica)}">${esc(v)}</textarea></div>`;
