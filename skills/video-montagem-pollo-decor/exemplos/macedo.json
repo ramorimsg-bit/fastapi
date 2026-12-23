@@ -1,5 +1,5 @@
 {
-  "_nota": "Mesa de Jantar Macedo pela listagem da fabrica e pelo video do montador. Tampo 2400 x 1200 x 25 laminado, contra tampo MDF 1900 x 600 x 15, 4 pes de madeira 720 x 460 (gota) em dois pares em V, 2 travessas menores 290 x 55 x 30 com corte 45, travessa maior 1200 x 50 x 30, 2 detalhes laminados 290 x 30 x 3,6 com fita dupla face, 8 sapatas regulaveis oitavadas pretas. Altura 750. Pes com 60 mm de espessura; contorno do pe e abertura do V estimados pelo video. Pecas de madeira e tampo em macedo.obj (scripts/gerar_macedo_obj.py). Ordem desta mesa: pes em pe no chao, contra tampo apoiado por cima e preso de cima para baixo, travessas por baixo, detalhe e tampo.",
+  "_nota": "Mesa de Jantar Macedo pela listagem da fabrica e pelo video do montador. Tampo 2400 x 1200 x 25 laminado, contra tampo MDF 1900 x 600 x 15, 4 pes de madeira 720 x 460 (gota) em dois pares em V, 2 travessas menores 290 x 55 x 30 com corte 45, travessa maior 1200 x 50 x 30, 2 detalhes laminados 290 x 30 x 3,6 com fita dupla face, 8 sapatas regulaveis oitavadas pretas. Altura 750. Pes com 60 mm de espessura; contorno do pe e abertura do V estimados pelo video. Pecas de madeira e tampo em macedo.obj (scripts/gerar_macedo_obj.py). Ordem desta mesa: pes em pe no chao, contra tampo apoiado e parafusado de cima para baixo; vira a mesa com os pes para cima; travessas menores, travessa central, detalhe e contra tampo no tampo; desvira no fim.",
   "produto": "Macedo",
   "categoria": "Mesa de Jantar",
   "site": "pollodecor.com.br",
@@ -156,7 +156,7 @@
         "contra_tampo"
       ],
       "entrada": "cima",
-      "titulo": "O contra tampo apoiado sobre os pés",
+      "titulo": "O contra tampo apoiado e parafusado nos pés",
       "fixacao": [
         {
           "letra": "A",
@@ -264,8 +264,8 @@
         "travessa_menor1",
         "travessa_menor2"
       ],
-      "entrada": "frente",
-      "titulo": "Travessas menores, por baixo, entre os pés de cada par",
+      "entrada": "cima",
+      "titulo": "Vire a mesa com os pés para cima: travessas menores",
       "fixacao": {
         "letra": "B",
         "texto": "8 parafusos 5 x 70, 2 em cada pé, pelos furos da travessa"
@@ -302,19 +302,20 @@
       ],
       "zoom": {
         "yaw": -55,
-        "pitch": 8,
+        "pitch": 40,
         "altura_vista_mm": 900
-      }
+      },
+      "virado": true
     },
     {
       "pecas": [
         "travessa_maior"
       ],
-      "entrada": "frente",
-      "titulo": "A travessa maior liga as duas bases",
+      "entrada": "cima",
+      "titulo": "Depois, a travessa central liga as duas bases",
       "fixacao": {
         "letra": "C",
-        "texto": "4 parafusos 4 x 50, de baixo para cima, prendendo a travessa no contra tampo"
+        "texto": "4 parafusos 4 x 50 prendendo a travessa central no contra tampo"
       },
       "parafusos": [
         {
@@ -348,16 +349,17 @@
       ],
       "zoom": {
         "yaw": -25,
-        "pitch": 6,
+        "pitch": 45,
         "altura_vista_mm": 1000
-      }
+      },
+      "virado": true
     },
     {
       "pecas": [
         "detalhe1",
         "detalhe2"
       ],
-      "entrada": "frente",
+      "entrada": "cima",
       "titulo": "O detalhe tampa os furos",
       "fixacao": {
         "letra": "D",
@@ -381,19 +383,20 @@
       ],
       "zoom": {
         "yaw": -60,
-        "pitch": 8,
+        "pitch": 30,
         "altura_vista_mm": 800
-      }
+      },
+      "virado": true
     },
     {
       "pecas": [
         "tampo"
       ],
-      "entrada": "cima",
-      "titulo": "O tampo, preso por baixo",
+      "entrada": "frente",
+      "titulo": "Ainda virada, o contra tampo no tampo",
       "fixacao": {
         "letra": "F",
-        "texto": "10 parafusos 4 x 30 por baixo do contra tampo, prendendo o tampo"
+        "texto": "10 parafusos 4 x 30 pelo contra tampo, prendendo o tampo. Depois, desvire a mesa"
       },
       "parafusos": [
         {
@@ -468,10 +471,11 @@
         }
       ],
       "zoom": {
-        "yaw": -20,
-        "pitch": -8,
-        "altura_vista_mm": 1100
-      }
+        "yaw": -25,
+        "pitch": 45,
+        "altura_vista_mm": 1300
+      },
+      "virado": true
     }
   ]
 }
