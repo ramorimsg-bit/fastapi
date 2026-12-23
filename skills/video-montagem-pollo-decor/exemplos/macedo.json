@@ -1,5 +1,5 @@
 {
-  "_nota": "Mesa de Jantar Macedo pela listagem da fabrica e pelo video do montador. Tampo 2400 x 1200 x 25 laminado, contra tampo MDF 1900 x 600 x 15, 4 pes de madeira 720 x 460 (gota) em dois pares em V, 2 travessas menores 290 x 55 x 30 com corte 45, travessa maior 1200 x 50 x 30, 2 detalhes laminados 290 x 30 x 3,6 com fita dupla face, 8 sapatas regulaveis oitavadas pretas. Altura 750. Espessura e contorno do pe e abertura do V estimados pelo video. Pecas de madeira e tampo em macedo.obj (scripts/gerar_macedo_obj.py).",
+  "_nota": "Mesa de Jantar Macedo pela listagem da fabrica e pelo video do montador. Tampo 2400 x 1200 x 25 laminado, contra tampo MDF 1900 x 600 x 15, 4 pes de madeira 720 x 460 (gota) em dois pares em V, 2 travessas menores 290 x 55 x 30 com corte 45, travessa maior 1200 x 50 x 30, 2 detalhes laminados 290 x 30 x 3,6 com fita dupla face, 8 sapatas regulaveis oitavadas pretas. Altura 750. Pes com 60 mm de espessura; contorno do pe e abertura do V estimados pelo video. Pecas de madeira e tampo em macedo.obj (scripts/gerar_macedo_obj.py).",
   "produto": "Macedo",
   "categoria": "Mesa de Jantar",
   "site": "pollodecor.com.br",
@@ -152,56 +152,56 @@
         {
           "letra": "A",
           "em": "contra_tampo",
-          "x": 1483.1,
+          "x": 1469.1,
           "y": 0,
           "z": 406.1
         },
         {
           "letra": "A",
           "em": "contra_tampo",
-          "x": 1624.5,
+          "x": 1610.5,
           "y": 0,
           "z": 547.5
         },
         {
           "letra": "A",
           "em": "contra_tampo",
-          "x": 1483.1,
+          "x": 1469.1,
           "y": 0,
           "z": 193.9
         },
         {
           "letra": "A",
           "em": "contra_tampo",
-          "x": 1624.5,
+          "x": 1610.5,
           "y": 0,
           "z": 52.5
         },
         {
           "letra": "A",
           "em": "contra_tampo",
-          "x": 416.9,
+          "x": 430.9,
           "y": 0,
           "z": 406.1
         },
         {
           "letra": "A",
           "em": "contra_tampo",
-          "x": 275.5,
+          "x": 289.5,
           "y": 0,
           "z": 547.5
         },
         {
           "letra": "A",
           "em": "contra_tampo",
-          "x": 416.9,
+          "x": 430.9,
           "y": 0,
           "z": 193.9
         },
         {
           "letra": "A",
           "em": "contra_tampo",
-          "x": 275.5,
+          "x": 289.5,
           "y": 0,
           "z": 52.5
         }
@@ -244,56 +244,28 @@
           "letra": "B",
           "em": "travessa_menor1",
           "x": 1830,
-          "y": 670,
+          "y": 683,
           "z": 758
         },
         {
           "letra": "B",
           "em": "travessa_menor1",
           "x": 1830,
-          "y": 696,
-          "z": 758
-        },
-        {
-          "letra": "B",
-          "em": "travessa_menor1",
-          "x": 1830,
-          "y": 670,
-          "z": 442
-        },
-        {
-          "letra": "B",
-          "em": "travessa_menor1",
-          "x": 1830,
-          "y": 696,
+          "y": 683,
           "z": 442
         },
         {
           "letra": "B",
           "em": "travessa_menor2",
           "x": 570,
-          "y": 670,
+          "y": 683,
           "z": 758
         },
         {
           "letra": "B",
           "em": "travessa_menor2",
           "x": 570,
-          "y": 696,
-          "z": 758
-        },
-        {
-          "letra": "B",
-          "em": "travessa_menor2",
-          "x": 570,
-          "y": 670,
-          "z": 442
-        },
-        {
-          "letra": "B",
-          "em": "travessa_menor2",
-          "x": 570,
-          "y": 696,
+          "y": 683,
           "z": 442
         }
       ],
@@ -397,28 +369,28 @@
         {
           "letra": "B",
           "em": "contra_tampo",
-          "x": 1553.8,
+          "x": 1539.8,
           "y": 15,
           "z": 476.8
         },
         {
           "letra": "B",
           "em": "contra_tampo",
-          "x": 1553.8,
+          "x": 1539.8,
           "y": 15,
           "z": 123.2
         },
         {
           "letra": "B",
           "em": "contra_tampo",
-          "x": 346.2,
+          "x": 360.2,
           "y": 15,
           "z": 476.8
         },
         {
           "letra": "B",
           "em": "contra_tampo",
-          "x": 346.2,
+          "x": 360.2,
           "y": 15,
           "z": 123.2
         }
@@ -438,7 +410,7 @@
       "titulo": "O tampo, preso por baixo",
       "fixacao": {
         "letra": "F",
-        "texto": "parafusos 4 x 30 por baixo do contra tampo, prendendo o tampo"
+        "texto": "10 parafusos 4 x 30 por baixo do contra tampo, prendendo o tampo"
       },
       "parafusos": [
         {
@@ -458,6 +430,20 @@
         {
           "letra": "F",
           "em": "contra_tampo",
+          "x": 500,
+          "y": 0,
+          "z": 60
+        },
+        {
+          "letra": "F",
+          "em": "contra_tampo",
+          "x": 500,
+          "y": 0,
+          "z": 540
+        },
+        {
+          "letra": "F",
+          "em": "contra_tampo",
           "x": 950,
           "y": 0,
           "z": 60
@@ -466,6 +452,20 @@
           "letra": "F",
           "em": "contra_tampo",
           "x": 950,
+          "y": 0,
+          "z": 540
+        },
+        {
+          "letra": "F",
+          "em": "contra_tampo",
+          "x": 1400,
+          "y": 0,
+          "z": 60
+        },
+        {
+          "letra": "F",
+          "em": "contra_tampo",
+          "x": 1400,
           "y": 0,
           "z": 540
         },

@@ -36,10 +36,10 @@ prisma(pts,725,750)
 # pe em gota (ovo): base reta, mais largo embaixo (460), afinando ate o topo de 300 preso no contra tampo
 GOTA=[(0,110),(8,150),(25,182),(60,208),(120,224),(200,230),(300,226),(400,212),(500,192),(600,170),(698,150)]
 perfil=[(-hw,12+v) for v,hw in GOTA]+[(hw,12+v) for v,hw in reversed(GOTA)]
-ESP=40
+ESP=60
 pes=[]
 for lado in (1,-1):                      # +1: par da direita, -1: par da esquerda
-    xv=CX+lado*427                       # vertice do V, voltado para o centro
+    xv=CX+lado*413                       # vertice do V, voltado para o centro
     for sz in (1,-1):
         ang=math.degrees(math.atan2(sz,lado))   # direcao do pe saindo do vertice
         d=230+20
@@ -57,7 +57,7 @@ for k,lado in enumerate((1,-1),1):
     obj(f"travessa_menor{k}")            # corte 45: face de dentro 290, face de fora 350
     xi,xo=x0,x1
     q=[(xi,CZ-145),(xo,CZ-175),(xo,CZ+175),(xi,CZ+145)]
-    if lado<0: q=q[::-1]
+    if lado>0: q=q[::-1]
     prisma(q,655,710)
     obj(f"detalhe{k}")                   # laminado 290 x 30 x 3,6 sobre a face com os furos (voltada para fora)
     xf=xb if lado>0 else xa
