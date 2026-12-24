@@ -108,9 +108,6 @@ code{background:var(--card);padding:1px 6px;border-radius:4px;font-size:14px;ove
 <header>
   <img src="lib/logo_areia.png" alt="Pollo Decor">
   <span class="sec">Monte você mesmo</span>
-  <nav>
-    <a href="#manual" id="nManual">Manual de montagem</a>
-  </nav>
 </header>
 
 <main>
@@ -552,8 +549,6 @@ async function abrirCriar() {
 function rota() {
   const criar = false;   // opcao Criar video retirada
   $('#vManual').hidden = criar; $('#vCriar').hidden = !criar;
-  $('#nManual').toggleAttribute('aria-current', !criar); 
-  $('#nManual').setAttribute('aria-current', 'page');
   if (criar) { mPalco.tocando && mPalco.pausar(); abrirCriar(); cPalco && cPalco.ajustar(); }
   else { cPalco && cPalco.tocando && cPalco.pausar(); mPalco.ajustar(); }
 }
