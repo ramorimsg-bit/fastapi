@@ -31,6 +31,9 @@ h3{font-weight:500;font-size:17px;margin:0}
 p{margin:0 0 12px}
 .sub{color:var(--sub)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 26px}
+label.tipo{font-size:15px;color:var(--ink);margin-bottom:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;font-weight:500}
+.tipo select{width:auto;display:inline-block;margin:0;font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chips#mProdutos{margin-top:12px}
 .chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 18px;font:inherit;cursor:pointer;min-height:44px}
 .chip:hover{border-color:var(--terra)}
 .chip[aria-pressed=true]{background:var(--marrom);border-color:var(--marrom);color:#fff}
@@ -115,6 +118,7 @@ code{background:var(--card);padding:1px 6px;border-radius:4px;font-size:14px;ove
 <section id="vManual">
   <h1 id="mTitulo">Mesa de Jantar Donna</h1>
   <p class="sub">Siga a montagem etapa por etapa. Arraste a imagem para girar o móvel e use a roda do mouse ou os botões para aproximar.</p>
+  <label class="tipo">Tipo de produto <select id="mTipo" class="vel"></select></label>
   <div class="chips" id="mProdutos" role="group" aria-label="Produto"></div>
   <p style="margin:-12px 0 22px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn lin" id="mBaixar" hidden>Baixar vídeo Full HD (MP4)</button><button type="button" class="btn lin" id="mBaixar4k" hidden>Baixar vídeo 4K (MP4)</button><span id="mBaixarMsg" class="sub" style="align-self:center"></span></p>
   <div class="grid">
@@ -157,10 +161,10 @@ const fmt = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(
 const LOGO = 'lib/logo_areia.png';
 const BASE = 'produtos/';
 const PRODUTOS = [
-  {id: 'donna', nome: 'Mesa de Jantar Donna', arq: 'produtos/donna.json'},
-  {id: 'belissima', nome: 'Bancada Belíssima 2200', arq: 'produtos/belissima.json'},
-  {id: 'macedo', nome: 'Mesa de Jantar Macedo', arq: 'produtos/macedo.json'},
-  {id: 'ventrone', nome: 'Estante Ventrone', arq: 'produtos/ventrone.json'}
+  {id: 'donna', nome: 'Mesa de Jantar Donna', tipo: 'Mesas de Jantar', arq: 'produtos/donna.json'},
+  {id: 'belissima', nome: 'Bancada Belíssima 2200', tipo: 'Bancadas', arq: 'produtos/belissima.json'},
+  {id: 'macedo', nome: 'Mesa de Jantar Macedo', tipo: 'Mesas de Jantar', arq: 'produtos/macedo.json'},
+  {id: 'ventrone', nome: 'Estante Ventrone', tipo: 'Estantes', arq: 'produtos/ventrone.json'}
 ];
 const CHAVE = 'pollo-montagem-rascunhos';
 const lerRasc = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || []; } catch { return []; } };
@@ -303,9 +307,18 @@ const mPalco = new Palco($('#mPalco'), $('#mCtrl'), {
 });
 function chipsManual() {
   const r = lerRasc();
-  const itens = [...PRODUTOS.map(p => ({id: p.id, nome: p.nome})), ...r.map((x, i) => ({id: 'r' + i, nome: 'Rascunho · ' + (x.nome || 'sem nome')}))];
+  const todos = [...PRODUTOS.map(p => ({id: p.id, nome: p.nome, tipo: p.tipo})), ...r.map((x, i) => ({id: 'r' + i, nome: 'Rascunho · ' + (x.nome || 'sem nome'), tipo: 'Rascunhos'}))];
+  const tipos = [...new Set(todos.map(p => p.tipo))];
+  if (!M.tipo || (M.tipo !== '*' && !tipos.includes(M.tipo))) M.tipo = '*';
+  $('#mTipo').innerHTML = [['*', 'Todos'], ...tipos.map(t => [t, t])].map(([v, n]) => `<option value="${esc(v)}"${v === M.tipo ? ' selected' : ''}>${esc(n)} (${v === '*' ? todos.length : todos.filter(p => p.tipo === v).length})</option>`).join('');
+  const itens = todos.filter(p => M.tipo === '*' || p.tipo === M.tipo);
   $('#mProdutos').innerHTML = itens.map(p => `<button class="chip" data-id="${esc(p.id)}" aria-pressed="${p.id === M.id}">${esc(p.nome)}</button>`).join('');
 }
+$('#mTipo').addEventListener('change', e => {
+  M.tipo = e.target.value;
+  const r = lerRasc(), noTipo = M.tipo === '*' ? [] : M.tipo === 'Rascunhos' ? r.map((x, i) => 'r' + i) : PRODUTOS.filter(p => p.tipo === M.tipo).map(p => p.id);
+  if (M.tipo !== '*' && !noTipo.includes(M.id) && noTipo.length) abrirManual(noTipo[0]); else chipsManual();
+});
 $('#mProdutos').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) abrirManual(b.dataset.id); });
 async function abrirManual(id) {
   M.id = id;
