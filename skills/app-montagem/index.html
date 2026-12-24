@@ -110,7 +110,6 @@ code{background:var(--card);padding:1px 6px;border-radius:4px;font-size:14px;ove
   <span class="sec">Monte você mesmo</span>
   <nav>
     <a href="#manual" id="nManual">Manual de montagem</a>
-    <a href="#criar" id="nCriar">Criar vídeo</a>
   </nav>
 </header>
 
@@ -306,7 +305,7 @@ const mPalco = new Palco($('#mPalco'), $('#mCtrl'), {
   aoTempo: p => marcarEtapa(p)
 });
 function chipsManual() {
-  const r = lerRasc();
+  const r = [];   // rascunhos ficam fora: a opcao Criar video foi retirada
   const todos = [...PRODUTOS.map(p => ({id: p.id, nome: p.nome, tipo: p.tipo})), ...r.map((x, i) => ({id: 'r' + i, nome: 'Rascunho · ' + (x.nome || 'sem nome'), tipo: 'Rascunhos'}))];
   const tipos = [...new Set(todos.map(p => p.tipo))];
   if (!M.tipo || (M.tipo !== '*' && !tipos.includes(M.tipo))) M.tipo = '*';
@@ -316,7 +315,7 @@ function chipsManual() {
 }
 $('#mTipo').addEventListener('change', e => {
   M.tipo = e.target.value;
-  const r = lerRasc(), noTipo = M.tipo === '*' ? [] : M.tipo === 'Rascunhos' ? r.map((x, i) => 'r' + i) : PRODUTOS.filter(p => p.tipo === M.tipo).map(p => p.id);
+  const r = [], noTipo = M.tipo === '*' ? [] : M.tipo === 'Rascunhos' ? r.map((x, i) => 'r' + i) : PRODUTOS.filter(p => p.tipo === M.tipo).map(p => p.id);
   if (M.tipo !== '*' && !noTipo.includes(M.id) && noTipo.length) abrirManual(noTipo[0]); else chipsManual();
 });
 $('#mProdutos').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) abrirManual(b.dataset.id); });
@@ -551,10 +550,10 @@ async function abrirCriar() {
 
 // ---------- rotas ----------
 function rota() {
-  const criar = location.hash === '#criar';
+  const criar = false;   // opcao Criar video retirada
   $('#vManual').hidden = criar; $('#vCriar').hidden = !criar;
-  $('#nManual').toggleAttribute('aria-current', !criar); $('#nCriar').toggleAttribute('aria-current', criar);
-  if (!criar) $('#nManual').setAttribute('aria-current', 'page'); else $('#nCriar').setAttribute('aria-current', 'page');
+  $('#nManual').toggleAttribute('aria-current', !criar); 
+  $('#nManual').setAttribute('aria-current', 'page');
   if (criar) { mPalco.tocando && mPalco.pausar(); abrirCriar(); cPalco && cPalco.ajustar(); }
   else { cPalco && cPalco.tocando && cPalco.pausar(); mPalco.ajustar(); }
 }
