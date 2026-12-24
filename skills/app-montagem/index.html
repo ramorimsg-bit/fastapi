@@ -116,7 +116,7 @@ code{background:var(--card);padding:1px 6px;border-radius:4px;font-size:14px;ove
   <h1 id="mTitulo">Mesa de Jantar Donna</h1>
   <p class="sub">Siga a montagem etapa por etapa. Arraste a imagem para girar o móvel e use a roda do mouse ou os botões para aproximar.</p>
   <div class="chips" id="mProdutos" role="group" aria-label="Produto"></div>
-  <p style="margin:-12px 0 22px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn lin" id="mBaixar" hidden>Baixar vídeo Full HD (MP4)</a><a class="btn lin" id="mBaixar4k" hidden>Baixar vídeo 4K (MP4)</a></p>
+  <p style="margin:-12px 0 22px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn lin" id="mBaixar" hidden>Baixar vídeo Full HD (MP4)</button><button type="button" class="btn lin" id="mBaixar4k" hidden>Baixar vídeo 4K (MP4)</button><span id="mBaixarMsg" class="sub" style="align-self:center"></span></p>
   <div class="grid">
     <div>
       <div class="palco" id="mPalco"></div>
@@ -277,6 +277,25 @@ function rotuloMarco(m, f) {
 
 // ---------- manual ----------
 const VIDEOS_4K = ['donna', 'belissima', 'macedo'];
+// download dos videos pelo recurso de downloads do Claude (link direto e bloqueado na moldura)
+let DL = null;
+window.claude?.use?.('downloads').then(d => { DL = d; if (d && M.id && M.id[0] !== 'r') { $('#mBaixar').hidden = false; $('#mBaixar4k').hidden = !VIDEOS_4K.includes(M.id); } }).catch(() => {});
+async function baixarVideo(sufixo) {
+  const msg = $('#mBaixarMsg'), id = M.id;
+  if (!DL || !id || id[0] === 'r') return;
+  try {
+    msg.textContent = 'Preparando o vídeo…';
+    const r = await fetch('videos/' + id + sufixo + '.mp4');
+    if (!r.ok) throw {message: 'vídeo não encontrado'};
+    const blob = await r.blob();
+    msg.textContent = 'Confirme o download na janela que abriu.';
+    await DL.save({filename: 'montagem-' + id + sufixo + '.mp4', data: blob});
+    msg.textContent = 'Vídeo baixado.';
+  } catch (e) {
+    msg.textContent = e?.code === 'declined' ? 'Download cancelado.' : e?.code === 'rate_limited' ? 'Aguarde um instante e tente de novo.' : e?.code === 'host_unavailable' ? 'Abra o aplicativo no navegador ou no computador para baixar.' : 'Não foi possível baixar: ' + (e?.message || 'erro');
+  }
+}
+document.addEventListener('click', ev => { if (ev.target.closest('#mBaixar')) baixarVideo(''); else if (ev.target.closest('#mBaixar4k')) baixarVideo('-4k'); });
 const M = {f: null, id: 'donna'};
 const mPalco = new Palco($('#mPalco'), $('#mCtrl'), {
   aoPronto: p => listarEtapas(p),
@@ -297,8 +316,7 @@ async function abrirManual(id) {
   M.f = f;
   chipsManual();
   $('#mTitulo').textContent = `${f.categoria || ''} ${f.produto || ''}`.trim();
-  const bx = $('#mBaixar'); bx.hidden = id[0] === 'r'; bx.href = 'videos/' + id + '.mp4'; bx.download = 'montagem-' + id + '.mp4';
-  const bx4 = $('#mBaixar4k'); bx4.hidden = id[0] === 'r' || !VIDEOS_4K.includes(id); bx4.href = 'videos/' + id + '-4k.mp4'; bx4.download = 'montagem-' + id + '-4k.mp4';
+  $('#mBaixar').hidden = !DL || id[0] === 'r'; $('#mBaixar4k').hidden = !DL || id[0] === 'r' || !VIDEOS_4K.includes(id); $('#mBaixarMsg').textContent = '';
   $('#mFerr').innerHTML = f.etapas.flatMap((e, i) => fixacoes(e).map(x => `<div><b>${esc(x.letra || '•')}</b><span>${esc(x.texto)}<small>Etapa ${i + 1} · ${esc(e.titulo || '')}</small></span></div>`)).join('') || '<p class="sub">Sem ferragens indicadas.</p>';
   $('#mEtapas').innerHTML = '';
   mPalco.tocando = false;
