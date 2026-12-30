@@ -276,7 +276,7 @@ function rotuloMarco(m, f) {
 }
 
 // ---------- manual ----------
-const VIDEOS_4K = ['donna', 'belissima', 'macedo'];
+const VIDEOS_4K = ['donna', 'belissima', 'macedo', 'ventrone'];
 // download dos videos pelo recurso de downloads do Claude (link direto e bloqueado na moldura)
 let DL = null;
 window.claude?.use?.('downloads').then(d => { DL = d; if (d && M.id && M.id[0] !== 'r') { $('#mBaixar').hidden = false; $('#mBaixar4k').hidden = !VIDEOS_4K.includes(M.id); } }).catch(() => {});
