@@ -1,4 +1,4 @@
-# Detector de tom
+# Ouvido Congregacional
 
 Página única que ouve alguém cantando e informa o tom da música (ex.: Lá maior).
 A análise roda no navegador; o áudio não é gravado nem enviado.
