@@ -3,50 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#12313a">
+<meta name="theme-color" content="#ffffff">
 <title>Ouvido Congregacional</title>
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&display=swap">
 <style>
-:root{--parede:#12313a;--vao:#1d444f;--luz:#fff;--texto2:#bdd3d8}
+:root{--fundo:#fff;--vao:#e6eff5;--marinho:#24476a;--ceu:#8fcdea;--texto2:#50657b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr;background:var(--parede);color:var(--luz);font:500 17px/1.45 'Red Hat Display',system-ui,sans-serif}
-h1{margin:0;padding:18px 20px 0;font-size:18px;font-weight:700;text-align:center}
-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;max-width:1040px;margin:auto;padding:8px 20px 24px}
-#rosacea{display:block;width:min(100%,50svh,520px);min-width:250px}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr;background:var(--fundo);color:var(--marinho);font:500 17px/1.45 'Red Hat Display',system-ui,sans-serif}
+header{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 20px 0}
+header img{display:block;width:auto;height:clamp(80px,13svh,128px)}
+h1{margin:0;font-size:19px;font-weight:700}
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;max-width:1040px;margin:auto;padding:4px 20px 16px}
+#rosacea{display:block;width:min(100%,38svh,520px);min-width:220px}
 #rosacea text{fill:var(--texto2);font-weight:700;font-size:17px;text-anchor:middle;dominant-baseline:central}
-#rosacea .no-tom{fill:var(--luz)}
+#rosacea .no-tom{fill:var(--marinho);font-weight:900}
 #rosacea .vao{fill:var(--vao)}
-#rosacea .cheia{fill:#a9c6cc}
-#rosacea .soando{fill:var(--luz);stroke:var(--luz);stroke-width:4}
+#rosacea .cheia{fill:var(--ceu)}
+#rosacea .soando{fill:var(--marinho)}
 #centro{cursor:pointer}
-#cifra{fill:var(--luz)!important;font-weight:900!important;font-size:64px!important}
+#cifra{fill:#fff!important;font-weight:900!important;font-size:64px!important}
 .painel{width:100%;max-width:440px;text-align:center}
 #tom{margin:0;font-weight:900;font-size:clamp(36px,10vw,60px);line-height:1.05;text-wrap:balance}
-#detalhe{margin:10px 0 18px;min-height:2.9em;color:var(--texto2);text-wrap:pretty}
-progress{display:block;width:100%;height:8px;margin:0 0 18px;border:0;border-radius:4px;overflow:hidden;appearance:none;background:var(--vao)}
+#detalhe{margin:6px 0 12px;min-height:2.9em;color:var(--texto2);text-wrap:pretty}
+progress{display:block;width:100%;height:8px;margin:0 0 14px;border:0;border-radius:4px;overflow:hidden;appearance:none;background:var(--vao)}
 progress[hidden]{visibility:hidden}
 progress::-webkit-progress-bar{background:var(--vao)}
-progress::-webkit-progress-value{background:var(--luz);transition:width .4s}
-progress::-moz-progress-bar{background:var(--luz)}
-button{width:100%;min-height:64px;border:3px solid var(--luz);border-radius:32px;background:var(--luz);color:var(--parede);font:700 20px 'Red Hat Display',system-ui,sans-serif;cursor:pointer}
-button.ouvindo{background:transparent;color:var(--luz)}
-button:focus-visible{outline:3px solid #f9c74f;outline-offset:4px}
+progress::-webkit-progress-value{background:var(--marinho);transition:width .4s}
+progress::-moz-progress-bar{background:var(--marinho)}
+button{width:100%;min-height:64px;border:3px solid var(--marinho);border-radius:32px;background:var(--marinho);color:#fff;font:700 20px 'Red Hat Display',system-ui,sans-serif;cursor:pointer}
+button.ouvindo{background:transparent;color:var(--marinho)}
+button:focus-visible{outline:3px solid var(--ceu);outline-offset:4px}
 @media(min-width:820px){
   main{flex-direction:row;gap:56px}
   #rosacea{flex:1;width:auto;max-width:min(520px,80svh)}
   .painel{flex:1;text-align:left}
-  h1{text-align:left;padding:24px 32px 0}
+  header{flex-direction:row;gap:18px;padding:24px 32px 0}
 }
 @media(prefers-reduced-motion:reduce){progress::-webkit-progress-value{transition:none}}
 </style>
 </head>
 <body>
-<h1>Ouvido Congregacional</h1>
+<header>
+  <img src="logo.png" width="640" height="519" alt="Igreja Evangélica Congregacional IECCVR">
+  <h1>Ouvido Congregacional</h1>
+</header>
 <main>
   <svg id="rosacea" viewBox="0 0 440 440" role="img" aria-label="Notas que estão soando">
     <g id="petalas"></g>
     <g id="centro">
-      <circle cx="220" cy="220" r="84" fill="#0b232a"/>
+      <circle cx="220" cy="220" r="84" fill="#24476a"/>
       <g id="microfone" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
         <rect x="203" y="172" width="34" height="58" rx="17" fill="#fff"/>
         <path d="M188 214a32 32 0 0 0 64 0M220 246v20M202 266h36"/>
@@ -56,7 +63,7 @@ button:focus-visible{outline:3px solid #f9c74f;outline-offset:4px}
   </svg>
   <div class="painel">
     <p id="tom" role="status">Qual é o tom?</p>
-    <p id="detalhe">Toque no botão durante a música. Pode ter instrumentos, várias vozes e barulho em volta.</p>
+    <p id="detalhe">Toque no botão durante a música. Funciona com instrumentos e barulho.</p>
     <progress id="progresso" max="1" value="0" aria-label="Quanto já ouvi" hidden></progress>
     <button id="botao" type="button">Ouvir a música</button>
   </div>
