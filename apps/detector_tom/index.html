@@ -3,88 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12313a">
 <title>Ouvido Congregacional</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wght@700&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&display=swap">
 <style>
-:root{--cortina:#6b0f2f;--fundo:#4a0820;--marfim:#fff5ea;--ebano:#1d0610;--voz:#1fc4b4;--texto2:#f3c9d3}
+:root{--parede:#12313a;--vao:#1d444f;--luz:#fff;--texto2:#bdd3d8}
 *{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:var(--cortina);color:var(--marfim);font:17px/1.5 Figtree,system-ui,sans-serif}
-main{flex:1;width:100%;max-width:1000px;margin:auto;padding:28px 20px 24px;display:flex;flex-direction:column;justify-content:center}
-h1{margin:0;font-size:17px;font-weight:600;color:var(--texto2)}
-#tom{margin:8px 0 0;font:700 clamp(44px,12vw,112px)/1 Anybody,Figtree,sans-serif;text-wrap:balance}
-#detalhe{margin:14px 0 0;max-width:60ch;min-height:3em}
-.linha{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:22px}
-button{min-height:56px;padding:0 30px;border:0;border-radius:28px;background:var(--voz);color:var(--ebano);font:600 18px Figtree,system-ui,sans-serif;cursor:pointer}
-button:hover{background:#4bd8ca}
-button:focus-visible{outline:3px solid var(--marfim);outline-offset:3px}
-#agora{margin:0;font-variant-numeric:tabular-nums}
-.palco{background:var(--fundo);padding:24px 12px 20px}
-#teclado{position:relative;max-width:1000px;height:clamp(210px,36vh,320px);margin:auto;display:flex;gap:3px}
-.tecla{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;border-radius:0 0 9px 9px;font-size:15px;font-weight:600}
-.branca{flex:1;background:var(--marfim);color:var(--ebano)}
-.preta{position:absolute;top:0;width:8.6%;height:60%;transform:translateX(-50%);background:var(--ebano);color:var(--marfim);font-size:13px;border:2px solid var(--fundo);border-top:0;z-index:1}
-.tecla i{position:absolute;inset:auto 0 0;height:0;background:var(--voz);transition:height .3s}
-.tecla span{position:relative}
-.preta i{background:#0f8277}
-.tecla.agora{box-shadow:inset 0 0 0 5px var(--voz)}
-.palco p{max-width:1000px;margin:14px auto 0;font-size:15px;color:var(--texto2)}
-@media(prefers-reduced-motion:reduce){.tecla i{transition:none}}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr;background:var(--parede);color:var(--luz);font:500 17px/1.45 'Red Hat Display',system-ui,sans-serif}
+h1{margin:0;padding:18px 20px 0;font-size:18px;font-weight:700;text-align:center}
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;max-width:1040px;margin:auto;padding:8px 20px 24px}
+#rosacea{display:block;width:min(100%,50svh,520px);min-width:250px}
+#rosacea text{fill:var(--texto2);font-weight:700;font-size:17px;text-anchor:middle;dominant-baseline:central}
+#rosacea .no-tom{fill:var(--luz)}
+#rosacea .vao{fill:var(--vao)}
+#rosacea .soando{stroke:var(--luz);stroke-width:4}
+#centro{cursor:pointer}
+#cifra{fill:var(--luz)!important;font-weight:900!important;font-size:64px!important}
+.painel{width:100%;max-width:440px;text-align:center}
+#tom{margin:0;font-weight:900;font-size:clamp(36px,10vw,60px);line-height:1.05;text-wrap:balance}
+#detalhe{margin:10px 0 18px;min-height:2.9em;color:var(--texto2);text-wrap:pretty}
+progress{display:block;width:100%;height:8px;margin:0 0 18px;border:0;border-radius:4px;overflow:hidden;appearance:none;background:var(--vao)}
+progress[hidden]{visibility:hidden}
+progress::-webkit-progress-bar{background:var(--vao)}
+progress::-webkit-progress-value{background:var(--luz);transition:width .4s}
+progress::-moz-progress-bar{background:var(--luz)}
+button{width:100%;min-height:64px;border:3px solid var(--luz);border-radius:32px;background:var(--luz);color:var(--parede);font:700 20px 'Red Hat Display',system-ui,sans-serif;cursor:pointer}
+button.ouvindo{background:transparent;color:var(--luz)}
+button:focus-visible{outline:3px solid #f9c74f;outline-offset:4px}
+@media(min-width:820px){
+  main{flex-direction:row;gap:56px}
+  #rosacea{flex:1;width:auto;max-width:min(520px,80svh)}
+  .painel{flex:1;text-align:left}
+  h1{text-align:left;padding:24px 32px 0}
+}
+@media(prefers-reduced-motion:reduce){progress::-webkit-progress-value{transition:none}}
 </style>
 </head>
 <body>
+<h1>Ouvido Congregacional</h1>
 <main>
-  <h1>Ouvido Congregacional</h1>
-  <p id="tom" role="status">Cante um trecho</p>
-  <p id="detalhe">Cante sem acompanhamento por uns 15 segundos. Terminar no fim de uma frase da música ajuda a acertar o tom.</p>
-  <div class="linha">
-    <button id="botao" type="button">Começar a ouvir</button>
-    <p id="agora" hidden></p>
+  <svg id="rosacea" viewBox="0 0 440 440" role="img" aria-label="Notas que estão soando">
+    <g id="petalas"></g>
+    <g id="centro">
+      <circle cx="220" cy="220" r="84" fill="#0b232a"/>
+      <g id="microfone" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
+        <rect x="203" y="172" width="34" height="58" rx="17" fill="#fff"/>
+        <path d="M188 214a32 32 0 0 0 64 0M220 246v20M202 266h36"/>
+      </g>
+      <text id="cifra" x="220" y="222"></text>
+    </g>
+  </svg>
+  <div class="painel">
+    <p id="tom" role="status">Qual é o tom?</p>
+    <p id="detalhe">Toque no botão durante a música. Pode ter instrumentos, várias vozes e barulho em volta.</p>
+    <progress id="progresso" max="1" value="0" aria-label="Quanto já ouvi" hidden></progress>
+    <button id="botao" type="button">Ouvir a música</button>
   </div>
 </main>
-<section class="palco" aria-label="Notas cantadas">
-  <div id="teclado"></div>
-  <p>Cada tecla enche conforme o tempo que você passa naquela nota. O som é analisado neste aparelho e não é gravado nem enviado.</p>
-</section>
 
 <script id="analise">
 // Análise pura (sem navegador), também usada pelos testes.
 const NOTAS = ['Dó', 'Dó♯', 'Ré', 'Ré♯', 'Mi', 'Fá', 'Fá♯', 'Sol', 'Sol♯', 'Lá', 'Lá♯', 'Si'];
-const MAIORES = ['Dó (C)', 'Ré♭ (D♭)', 'Ré (D)', 'Mi♭ (E♭)', 'Mi (E)', 'Fá (F)', 'Fá♯ (F♯)', 'Sol (G)', 'Lá♭ (A♭)', 'Lá (A)', 'Si♭ (B♭)', 'Si (B)'];
-const MENORES = ['Dó (Cm)', 'Dó♯ (C♯m)', 'Ré (Dm)', 'Mi♭ (E♭m)', 'Mi (Em)', 'Fá (Fm)', 'Fá♯ (F♯m)', 'Sol (Gm)', 'Sol♯ (G♯m)', 'Lá (Am)', 'Si♭ (B♭m)', 'Si (Bm)'];
-// Peso típico de cada grau da escala em melodias (perfis de Temperley).
+const MAIORES = ['Dó C', 'Ré♭ D♭', 'Ré D', 'Mi♭ E♭', 'Mi E', 'Fá F', 'Fá♯ F♯', 'Sol G', 'Lá♭ A♭', 'Lá A', 'Si♭ B♭', 'Si B'];
+const MENORES = ['Dó Cm', 'Dó♯ C♯m', 'Ré Dm', 'Mi♭ E♭m', 'Mi Em', 'Fá Fm', 'Fá♯ F♯m', 'Sol Gm', 'Sol♯ G♯m', 'Lá Am', 'Si♭ B♭m', 'Si Bm'];
+// Peso típico de cada grau da escala (perfis de Temperley).
 const PERFIS = {
   maior: [5, 2, 3.5, 2, 4.5, 4, 2, 4.5, 2, 3.5, 1.5, 4],
   menor: [5, 2, 3.5, 4.5, 2, 4, 2, 4.5, 3.5, 2, 1.5, 4],
 };
+const PASSO = 0.15; // segundos entre leituras
 const SEGUNDOS_MINIMOS = 5;
-
-// Frequência fundamental pelo algoritmo YIN; null para silêncio ou ruído.
-function detectarFrequencia(x, taxa) {
-  let energia = 0;
-  for (const v of x) energia += v * v;
-  if (Math.sqrt(energia / x.length) < 0.004) return null;
-  const min = Math.floor(taxa / 1100), max = Math.ceil(taxa / 65);
-  const janela = x.length - max - 1;
-  const d = new Float32Array(max + 2);
-  let soma = 0;
-  for (let t = 1; t <= max + 1; t++) {
-    let s = 0;
-    for (let i = 0; i < janela; i++) { const e = x[i] - x[i + t]; s += e * e; }
-    soma += s;
-    d[t] = soma ? s * t / soma : 1;
-  }
-  for (let t = min; t <= max; t++) {
-    if (d[t] >= 0.15) continue;
-    while (t < max && d[t + 1] < d[t]) t++;
-    const a = d[t - 1], b = d[t], c = d[t + 1], den = a - 2 * b + c;
-    return taxa / (t + (den ? (a - c) / (2 * den) : 0));
-  }
-  return null;
-}
+// Nos ensaios, só conversa chegou a 0,14 e música com barulho ficou acima de 0,23.
+const CLAREZA_MINIMA = 0.18;
 
 const paraMidi = f => 69 + 12 * Math.log2(f / 440);
 const mod12 = n => ((n % 12) + 12) % 12;
+
+// Notas que soam juntas: picos estreitos do espectro (em dB), bem acima do ruído vizinho.
+function acharPicos(db, hzPorFaixa) {
+  const inicio = Math.floor(80 / hzPorFaixa), fim = Math.ceil(1600 / hzPorFaixa);
+  const raio = Math.round(117 / hzPorFaixa);
+  let max = -Infinity;
+  for (let i = inicio; i <= fim; i++) max = Math.max(max, db[i]);
+  if (!(max > -85)) return [];
+  const picos = [];
+  for (let i = inicio; i <= fim; i++) {
+    const v = db[i];
+    if (v < max - 40 || v <= db[i - 1] || v < db[i + 1]) continue;
+    const vizinhas = db.slice(Math.max(0, i - raio), i + raio + 1).sort();
+    if (v - vizinhas[vizinhas.length >> 1] < 12) continue;
+    const ajuste = (db[i - 1] - db[i + 1]) / (2 * (db[i - 1] - 2 * v + db[i + 1]));
+    picos.push({ midi: paraMidi((i + ajuste) * hzPorFaixa), peso: 10 ** ((v - max) / 40) });
+  }
+  // Harmônicos (2ª a 6ª parcial) de uma nota mais grave contam menos.
+  const HARMONICOS = [12, 19.02, 24, 27.86, 31.02];
+  return picos.map(p => picos.some(q => HARMONICOS.some(h => Math.abs(p.midi - q.midi - h) < 0.35))
+    ? { ...p, peso: p.peso * 0.3 } : p);
+}
+
+// Só conta o que se sustenta de uma leitura para a outra: fala desliza e palma não tem altura.
+function notasSustentadas(picos, anteriores, leitura) {
+  const firmes = picos.filter(p => anteriores.some(a => Math.abs(a.midi - p.midi) < 0.5));
+  const soma = firmes.reduce((s, p) => s + p.peso, 0);
+  return firmes.map(p => ({ midi: p.midi, dt: PASSO * p.peso / soma, leitura }));
+}
+
+// Zumbido de caixa de som: múltiplos exatos de 60 Hz presentes o tempo todo.
+function semZumbido(amostras) {
+  const multiplo = ({ midi }) => {
+    const f = 440 * 2 ** ((midi - 69) / 12), n = Math.round(f / 60);
+    return n <= 10 && Math.abs(midi - paraMidi(60 * n)) < 0.12 ? n : 0;
+  };
+  const vezes = Array(11).fill(0), leituras = new Set();
+  for (const a of amostras) { vezes[multiplo(a)]++; leituras.add(a.leitura); }
+  return amostras.filter(a => { const n = multiplo(a); return !n || vezes[n] < leituras.size * 0.6; });
+}
 
 function correlacao(a, b) {
   const ma = a.reduce((s, v) => s + v) / 12, mb = b.reduce((s, v) => s + v) / 12;
@@ -96,98 +129,123 @@ function correlacao(a, b) {
   return aa && bb ? ab / Math.sqrt(aa * bb) : 0;
 }
 
-// amostras: [{midi, dt}]. Devolve segundos por nota e os tons, do mais ao menos provável.
-function analisarTom(amostras, terminou) {
-  // Quem canta sem acompanhamento raramente está em Lá = 440 Hz: mede e desconta o desvio médio.
-  let sen = 0, cos = 0;
+// Devolve o peso de cada nota e os tons, do mais ao menos provável.
+function analisarTom(todas) {
+  const amostras = semZumbido(todas);
+  // Mede o desvio de afinação do conjunto em relação a Lá = 440 Hz e desconta.
+  let sen = 0, cos = 0, total = 0;
   for (const { midi, dt } of amostras) {
     sen += dt * Math.sin(2 * Math.PI * midi);
     cos += dt * Math.cos(2 * Math.PI * midi);
+    total += dt;
   }
   const desvio = Math.atan2(sen, cos) / (2 * Math.PI);
+  // Música segue uma afinação comum (perto de 1); conversa cai em qualquer altura (perto de 0).
+  const afinacao = total ? Math.hypot(sen, cos) / total : 0;
   const tempo = Array(12).fill(0);
   for (const { midi, dt } of amostras) tempo[mod12(Math.round(midi - desvio))] += dt;
-  const total = tempo.reduce((s, v) => s + v, 0);
-  const distintas = tempo.filter(v => v > total * 0.03).length;
-
-  // Melodias costumam repousar na tônica: a nota final desempata tons parecidos.
-  let final = -1;
-  if (terminou) {
-    const fim = Array(12).fill(0);
-    let resta = 0.5;
-    for (let i = amostras.length - 1; i >= 0 && resta > 0; i--) {
-      fim[mod12(Math.round(amostras[i].midi - desvio))] += amostras[i].dt;
-      resta -= amostras[i].dt;
-    }
-    final = fim.indexOf(Math.max(...fim));
-  }
   const tons = [];
   for (const modo of ['maior', 'menor']) for (let t = 0; t < 12; t++) {
-    const perfil = tempo.map((_, i) => PERFIS[modo][mod12(i - t)]);
+    const [nota, cifra] = (modo === 'maior' ? MAIORES : MENORES)[t].split(' ');
     tons.push({
-      nome: modo === 'maior' ? MAIORES[t].replace(' (', ' maior (') : MENORES[t].replace(' (', ' menor ('),
-      pontos: correlacao(tempo, perfil) + (t === final ? 0.15 : 0),
+      nome: `${nota} ${modo}`, cifra, tonica: t, modo,
+      pontos: correlacao(tempo, tempo.map((_, i) => PERFIS[modo][mod12(i - t)])),
     });
   }
   tons.sort((a, b) => b.pontos - a.pontos);
-  return { tempo, total, desvio, tons, suficiente: total >= SEGUNDOS_MINIMOS && distintas >= 4 };
+  return {
+    tempo, total, afinacao, tons,
+    suficiente: total >= SEGUNDOS_MINIMOS && afinacao * tons[0].pontos >= CLAREZA_MINIMA,
+  };
 }
 </script>
 
 <script>
 {
   const $ = id => document.getElementById(id);
-  const teclas = NOTAS.map((nome, i) => {
-    const e = document.createElement('div');
-    const preta = nome.includes('♯');
-    e.className = 'tecla ' + (preta ? 'preta' : 'branca');
-    if (preta) e.style.left = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 }[i] * 100 / 7 + '%';
-    e.append(document.createElement('i'), document.createElement('span'));
-    e.lastChild.textContent = nome;
-    $('teclado').append(e);
+  const JANELA = 45; // segundos lembrados: acompanha troca de música e de tom
+
+  // Pétalas na ordem do ciclo das quintas: as notas de um mesmo tom ficam lado a lado.
+  const CORES = ['#e5383b', '#f3722c', '#f8961e', '#f9c74f', '#a7c957', '#43aa8b', '#1fb5b0', '#3a9fd8', '#5b86ee', '#8a76ec', '#b565dc', '#e8559a'];
+  const svg = (nome, atributos) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', nome);
+    for (const a in atributos) e.setAttribute(a, atributos[a]);
+    $('petalas').append(e);
     return e;
+  };
+  const setor = (i, raio) => {
+    const ponto = (r, graus) => {
+      const a = (graus - 90) * Math.PI / 180;
+      return `${(220 + r * Math.cos(a)).toFixed(1)} ${(220 + r * Math.sin(a)).toFixed(1)}`;
+    };
+    const a = i * 30 - 13.5, b = i * 30 + 13.5;
+    return `M${ponto(92, a)}L${ponto(raio, a)}A${raio} ${raio} 0 0 1 ${ponto(raio, b)}L${ponto(92, b)}A92 92 0 0 0 ${ponto(92, a)}Z`;
+  };
+  const petalas = CORES.map((fill, i) => {
+    const nota = i * 7 % 12, ang = (i * 30 - 90) * Math.PI / 180;
+    svg('path', { d: setor(i, 184), class: 'vao' });
+    const cor = svg('path', { d: setor(i, 92), fill });
+    const rotulo = svg('text', { x: 220 + 203 * Math.cos(ang), y: 220 + 203 * Math.sin(ang) });
+    rotulo.textContent = NOTAS[nota];
+    return { i, nota, cor, rotulo };
   });
+  const ESCALAS = { maior: [0, 2, 4, 5, 7, 9, 11], menor: [0, 2, 3, 5, 7, 8, 10] };
 
   let sessao = null, abrindo = false;
 
-  const escrever = (titulo, detalhe) => {
+  function escrever(titulo, detalhe, tom) {
     if ($('tom').textContent !== titulo) $('tom').textContent = titulo;
     $('detalhe').textContent = detalhe;
-  };
-
-  function mostrar(r, terminou) {
-    const maior = Math.max(...r.tempo, 1);
-    teclas.forEach((e, i) => { e.firstChild.style.height = r.tempo[i] / maior * 100 + '%'; });
-    if (!r.suficiente) {
-      if (!terminou) escrever('Ouvindo…', 'Continue cantando. Preciso de pelo menos 5 segundos de voz e 4 notas diferentes.');
-      else if (!r.total) escrever('Não ouvi sua voz', 'Cante mais perto do microfone e confira se ele não está mudo.');
-      else escrever('Faltou melodia', 'Cante um trecho mais longo, com pelo menos 5 segundos de voz e 4 notas diferentes.');
-      return;
+    $('cifra').textContent = tom?.cifra ?? '';
+    $('microfone').style.display = tom ? 'none' : '';
+    for (const p of petalas) {
+      const dentro = !tom || ESCALAS[tom.modo].includes(mod12(p.nota - tom.tonica));
+      p.cor.style.opacity = dentro ? 1 : 0.3;
+      p.rotulo.classList.toggle('no-tom', !!tom && dentro);
     }
-    const [a, b] = r.tons;
-    const cents = Math.round(r.desvio * 100);
-    const partes = [a.pontos - b.pontos < 0.08
-      ? `Também pode ser ${b.nome}. Cante mais um pouco ou termine na última nota da música para tirar a dúvida.`
-      : 'As notas que você cantou combinam bem com este tom.'];
-    if (Math.abs(cents) >= 15) partes.push(`Sua afinação está ${Math.abs(cents)} centésimos de semitom ${cents > 0 ? 'acima' : 'abaixo'} do padrão (Lá 440 Hz).`);
-    escrever(a.nome, partes.join(' '));
   }
 
-  function marcarNota(midi) {
-    const n = midi === null ? null : Math.round(midi);
-    teclas.forEach((e, i) => e.classList.toggle('agora', n !== null && mod12(n) === i));
-    $('agora').textContent = n === null ? 'Sem voz no momento' : `Cantando agora: ${NOTAS[mod12(n)]}`;
+  function desenhar(tempo, soando) {
+    const maior = Math.max(...tempo, 0.5);
+    for (const p of petalas) {
+      p.cor.setAttribute('d', setor(p.i, 92 + 92 * tempo[p.nota] / maior));
+      p.cor.classList.toggle('soando', soando.has(p.nota));
+    }
+  }
+
+  function mostrar(s, r, terminou) {
+    $('progresso').value = Math.min(1, r.total / SEGUNDOS_MINIMOS);
+    if (r.suficiente) {
+      // Só troca o tom exibido se o novo liderar por três análises seguidas.
+      const [a] = r.tons;
+      s.seguidas = s.candidato === a.nome ? s.seguidas + 1 : 1;
+      s.candidato = a.nome;
+      if (!s.tom || s.seguidas >= 3) s.tom = a;
+    }
+    if (s.tom) {
+      const atual = r.tons.find(t => t.nome === s.tom.nome);
+      const rival = r.tons.find(t => t.nome !== s.tom.nome);
+      const duvida = atual.pontos - rival.pontos < 0.05;
+      escrever(s.tom.nome, duvida
+        ? `Ainda em dúvida: também pode ser ${rival.nome} (${rival.cifra}).${terminou ? ' Ouça um trecho mais longo para confirmar.' : ' Continue ouvindo.'}`
+        : terminou ? 'As notas ouvidas combinam bem com este tom.' : 'Tom firme. Continuo ouvindo e aviso se mudar.', s.tom);
+    } else if (terminou) {
+      if (r.total < 1) escrever('Não ouvi música', 'Aproxime o aparelho de quem canta ou toca e tente de novo.');
+      else if (r.total < SEGUNDOS_MINIMOS) escrever('Foi muito curto', 'Deixe ouvindo por uns 15 segundos de música.');
+      else escrever('Não deu para definir', 'O barulho encobriu a música. Aproxime o aparelho de quem canta ou toca.');
+    } else if (r.total < SEGUNDOS_MINIMOS) escrever('Ouvindo…', r.total < 0.5 ? 'Aproxime o aparelho da música.' : 'Já estou pegando as notas. Espere mais um pouco.');
+    else escrever('Ouvindo…', 'Ainda não deu para separar a música do barulho. Chegue mais perto de quem canta ou toca.');
   }
 
   async function comecar() {
     if (!navigator.mediaDevices?.getUserMedia) {
-      escrever('Microfone indisponível', 'Abra esta página por um endereço https:// ou por localhost, em um navegador atualizado.');
+      escrever('Microfone indisponível', 'Abra esta página por um endereço https://, em um navegador atualizado.');
       return;
     }
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     let fluxo;
     try {
-      // Os filtros de chamada de voz distorcem o canto.
+      // Os filtros de chamada de voz apagam os instrumentos.
       fluxo = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
@@ -195,52 +253,61 @@ function analisarTom(amostras, terminou) {
     } catch (erro) {
       fluxo?.getTracks().forEach(t => t.stop());
       ctx.close();
-      if (erro.name === 'NotAllowedError') escrever('Microfone bloqueado', 'Libere o microfone para esta página nas configurações do navegador e toque em Começar a ouvir.');
-      else if (erro.name === 'NotFoundError') escrever('Nenhum microfone encontrado', 'Conecte um microfone e toque em Começar a ouvir.');
-      else escrever('O microfone não abriu', 'Feche outros aplicativos que estejam usando o microfone e toque em Começar a ouvir.');
+      if (erro.name === 'NotAllowedError') escrever('Microfone bloqueado', 'Libere o microfone para esta página nas configurações do navegador e toque em Ouvir a música.');
+      else if (erro.name === 'NotFoundError') escrever('Nenhum microfone', 'Conecte um microfone e toque em Ouvir a música.');
+      else escrever('O microfone não abriu', 'Feche outros aplicativos que estejam usando o microfone e toque em Ouvir a música.');
       return;
     }
     const analisador = ctx.createAnalyser();
-    analisador.fftSize = ctx.sampleRate > 50000 ? 8192 : 2048;
+    analisador.fftSize = Math.min(32768, 2 ** Math.round(Math.log2(ctx.sampleRate * 0.34)));
+    analisador.smoothingTimeConstant = 0;
     ctx.createMediaStreamSource(fluxo).connect(analisador);
-    const bloco = new Float32Array(analisador.fftSize);
-    const amostras = [];
-    let antes = ctx.currentTime, recentes = [], ciclos = 0;
-    const relogio = setInterval(() => {
-      const agora = ctx.currentTime, dt = Math.min(agora - antes, 0.2);
-      antes = agora;
-      if (!dt) return;
-      analisador.getFloatTimeDomainData(bloco);
-      const f = detectarFrequencia(bloco, ctx.sampleRate);
-      recentes = f ? [...recentes, paraMidi(f)].slice(-3) : [];
-      // A mediana de 3 leituras descarta saltos de oitava isolados.
-      const midi = recentes.length === 3 ? [...recentes].sort((a, b) => a - b)[1] : null;
-      if (midi !== null) amostras.push({ midi, dt });
-      marcarNota(midi);
-      if (++ciclos % 10 === 0) mostrar(analisarTom(amostras, false), false);
-    }, 50);
-    sessao = { ctx, fluxo, relogio, amostras };
+    const db = new Float32Array(analisador.frequencyBinCount);
+    const s = { ctx, fluxo, amostras: [], tom: null, candidato: '', seguidas: 0 };
+    let anteriores = [], leitura = 0;
+    s.relogio = setInterval(() => {
+      if (ctx.state !== 'running') return;
+      analisador.getFloatFrequencyData(db);
+      const picos = acharPicos(db, ctx.sampleRate / analisador.fftSize);
+      const novas = notasSustentadas(picos, anteriores, ++leitura);
+      anteriores = picos;
+      s.amostras = s.amostras.filter(a => a.leitura > leitura - JANELA / PASSO).concat(novas);
+      if (leitura % 3) return;
+      const r = analisarTom(s.amostras);
+      desenhar(r.tempo, new Set(novas.filter(n => n.dt > PASSO * 0.2).map(n => mod12(Math.round(n.midi)))));
+      mostrar(s, r, false);
+    }, PASSO * 1000);
+    sessao = s;
+    // Mantém a tela acesa enquanto ouve, onde o navegador permite.
+    navigator.wakeLock?.request('screen').then(t => { if (sessao === s) s.tela = t; else t.release(); }, () => {});
     fluxo.getAudioTracks()[0].onended = parar;
-    $('botao').textContent = 'Parar e ver o tom';
-    $('agora').hidden = false;
-    marcarNota(null);
-    mostrar(analisarTom([], false), false);
+    $('botao').textContent = 'Parar';
+    $('botao').classList.add('ouvindo');
+    $('progresso').hidden = false;
+    const vazio = analisarTom([]);
+    desenhar(vazio.tempo, new Set());
+    mostrar(s, vazio, false);
   }
 
   function parar() {
     if (!sessao) return;
-    const { ctx, fluxo, relogio, amostras } = sessao;
+    const s = sessao;
     sessao = null;
-    clearInterval(relogio);
-    fluxo.getTracks().forEach(t => t.stop());
-    ctx.close();
-    marcarNota(null);
-    $('agora').hidden = true;
-    $('botao').textContent = 'Começar a ouvir';
-    mostrar(analisarTom(amostras, true), true);
+    clearInterval(s.relogio);
+    s.fluxo.getTracks().forEach(t => t.stop());
+    s.ctx.close();
+    s.tela?.release();
+    $('progresso').hidden = true;
+    $('botao').textContent = 'Ouvir de novo';
+    $('botao').classList.remove('ouvindo');
+    const r = analisarTom(s.amostras);
+    desenhar(r.tempo, new Set());
+    mostrar(s, r, true);
   }
 
-  $('botao').onclick = async () => {
+  desenhar(Array(12).fill(1), new Set());
+
+  $('botao').onclick = $('centro').onclick = async () => {
     if (sessao) return parar();
     if (abrindo) return;
     abrindo = true;
