@@ -16,7 +16,8 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #rosacea text{fill:var(--texto2);font-weight:700;font-size:17px;text-anchor:middle;dominant-baseline:central}
 #rosacea .no-tom{fill:var(--luz)}
 #rosacea .vao{fill:var(--vao)}
-#rosacea .soando{stroke:var(--luz);stroke-width:4}
+#rosacea .cheia{fill:#a9c6cc}
+#rosacea .soando{fill:var(--luz);stroke:var(--luz);stroke-width:4}
 #centro{cursor:pointer}
 #cifra{fill:var(--luz)!important;font-weight:900!important;font-size:64px!important}
 .painel{width:100%;max-width:440px;text-align:center}
@@ -166,7 +167,6 @@ function analisarTom(todas) {
   const JANELA = 45; // segundos lembrados: acompanha troca de música e de tom
 
   // Pétalas na ordem do ciclo das quintas: as notas de um mesmo tom ficam lado a lado.
-  const CORES = ['#e5383b', '#f3722c', '#f8961e', '#f9c74f', '#a7c957', '#43aa8b', '#1fb5b0', '#3a9fd8', '#5b86ee', '#8a76ec', '#b565dc', '#e8559a'];
   const svg = (nome, atributos) => {
     const e = document.createElementNS('http://www.w3.org/2000/svg', nome);
     for (const a in atributos) e.setAttribute(a, atributos[a]);
@@ -181,10 +181,10 @@ function analisarTom(todas) {
     const a = i * 30 - 13.5, b = i * 30 + 13.5;
     return `M${ponto(92, a)}L${ponto(raio, a)}A${raio} ${raio} 0 0 1 ${ponto(raio, b)}L${ponto(92, b)}A92 92 0 0 0 ${ponto(92, a)}Z`;
   };
-  const petalas = CORES.map((fill, i) => {
+  const petalas = Array.from({ length: 12 }, (_, i) => {
     const nota = i * 7 % 12, ang = (i * 30 - 90) * Math.PI / 180;
     svg('path', { d: setor(i, 184), class: 'vao' });
-    const cor = svg('path', { d: setor(i, 92), fill });
+    const cor = svg('path', { d: setor(i, 92), class: 'cheia' });
     const rotulo = svg('text', { x: 220 + 203 * Math.cos(ang), y: 220 + 203 * Math.sin(ang) });
     rotulo.textContent = NOTAS[nota];
     return { i, nota, cor, rotulo };
