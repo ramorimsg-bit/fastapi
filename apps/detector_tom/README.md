@@ -6,9 +6,20 @@ não é gravado nem enviado.
 
 ## Como usar
 
-Abra <https://ramorimsg-bit.github.io/fastapi/ouvido-congregacional/>, toque em
+Abra <https://ouvido-congregacional.vercel.app>, entre com seu login, toque em
 **Ouvir a música** e libere o microfone. O primeiro resultado sai depois de uns 5 a 10
 segundos de música. Se a música mudar, o tom se atualiza (o app lembra os últimos 45 segundos).
+
+## Login e administração
+
+- O administrador cadastra pessoas em **Pessoas**. O app gera o login e uma senha
+  provisória, que vale 7 dias e só aparece uma vez.
+- No primeiro acesso, a pessoa é obrigada a criar a própria senha.
+- **Gerar nova senha** e **Remover** encerram na hora as sessões abertas daquela pessoa.
+- As senhas são guardadas só como hash (scrypt), em um arquivo no Vercel Blob privado.
+
+O código fica em `servidor/`. Variáveis na Vercel: `SESSAO_SEGREDO` (assina as sessões) e
+`CODIGO_INICIAL` (pedido só para criar o primeiro administrador).
 
 ## Como funciona
 
@@ -28,4 +39,5 @@ Os testes usam música e barulho sintetizados.
 
 ## Publicar
 
-A página no ar é `ouvido-congregacional/index.html` na branch `gh-pages`.
+`servidor/montar.sh` gera a pasta `.vercel/output`, usada como build do projeto
+`ouvido-congregacional` na Vercel.

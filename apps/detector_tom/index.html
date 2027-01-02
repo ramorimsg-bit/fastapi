@@ -15,6 +15,8 @@ body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr;backgro
 header{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 20px 0}
 header img{display:block;width:auto;height:clamp(80px,13svh,128px)}
 h1{margin:0;font-size:19px;font-weight:700}
+nav{display:flex;align-items:center;gap:20px;font-size:15px}
+nav a,nav button{display:flex;align-items:center;min-height:36px;width:auto;padding:0;border:0;background:none;color:var(--texto2);font:500 15px 'Red Hat Display',system-ui,sans-serif;text-decoration:underline}
 main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;max-width:1040px;margin:auto;padding:4px 20px 16px}
 #rosacea{display:block;width:min(100%,38svh,520px);min-width:220px}
 #rosacea text{fill:var(--texto2);font-weight:700;font-size:17px;text-anchor:middle;dominant-baseline:central}
@@ -40,6 +42,7 @@ button:focus-visible{outline:3px solid var(--ceu);outline-offset:4px}
   #rosacea{flex:1;width:auto;max-width:min(520px,80svh)}
   .painel{flex:1;text-align:left}
   header{flex-direction:row;gap:18px;padding:24px 32px 0}
+  nav{margin-left:auto}
 }
 @media(prefers-reduced-motion:reduce){progress::-webkit-progress-value{transition:none}}
 </style>
@@ -48,6 +51,7 @@ button:focus-visible{outline:3px solid var(--ceu);outline-offset:4px}
 <header>
   <img src="logo.png" width="640" height="519" alt="Igreja Evangélica Congregacional IECCVR">
   <h1>Ouvido Congregacional</h1>
+  <!-- conta -->
 </header>
 <main>
   <svg id="rosacea" viewBox="0 0 440 440" role="img" aria-label="Notas que estão soando">
