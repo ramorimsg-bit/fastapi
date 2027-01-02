@@ -28,9 +28,8 @@ tom logo em seguida. Só acordes simples, maiores e menores. Com instrumento apa
 agora**; só com voz, **Acorde sugerido**, pois a mesma melodia aceita mais de um acorde. Tom e
 acorde são decididos juntos, e o acorde some quando a música dá lugar à fala.
 
-Ensaios com 20 músicas e áudio sintético, com a voz desafinando até 0,35 semitom (acertos a partir
-de 1 s depois de cada troca): 99% com voz e instrumento, 98% com muito barulho e cerca de 70% só
-com voz, em relação à harmonia usual de cada música.
+No arpejo, as notas que cabem no acorde não o derrubam: ele só troca quando surgem notas de outro
+acorde. Os testes de `tests/` medem acerto e número de trocas com áudio sintético.
 
 ## Como funciona
 
