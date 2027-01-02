@@ -4,6 +4,20 @@ function sorteio(semente) {
   return () => (s = s * 48271 % 2147483647) / 2147483647;
 }
 
+// Uma batida de violão ou teclado: baixo, três notas e oitava.
+function bater(x, a, tonica, inicio, duracao, taxa) {
+  for (const [k, g] of [a[0] - 12, ...a, a[0] + 12].entries()) {
+    const f = 440 * 2 ** ((48 + (tonica % 12) + g - 69) / 12);
+    const i0 = Math.round(inicio + k * 0.012 * taxa);
+    for (let i = i0; i < Math.min(x.length, i0 + duracao); i++) {
+      const t = (i - i0) / taxa;
+      let v = 0;
+      for (let h = 1; h <= 6; h++) v += Math.exp(-t * (1.5 + h)) / h * Math.sin(2 * Math.PI * f * h * t);
+      x[i] += 0.1 * v * Math.min(1, t / 0.005);
+    }
+  }
+}
+
 // Acordes I, IV, V (i, iv, V no menor) a cada 2 tempos, escolhidos pelas notas da melodia.
 function acompanhar({ notas, menor }, tonica, taxa) {
   const bpm = 110, tempo = 60 / bpm * taxa;
@@ -20,16 +34,7 @@ function acompanhar({ notas, menor }, tonica, taxa) {
       return soma;
     });
     const a = acordes[nota.indexOf(Math.max(...nota))];
-    for (const batida of [0, 1]) for (const [k, g] of [a[0] - 12, ...a, a[0] + 12].entries()) {
-      const f = 440 * 2 ** ((48 + (tonica % 12) + g - 69) / 12);
-      const i0 = Math.round((inicio + batida) * tempo + k * 0.012 * taxa);
-      for (let i = i0; i < Math.min(x.length, i0 + tempo); i++) {
-        const t = (i - i0) / taxa;
-        let v = 0;
-        for (let h = 1; h <= 6; h++) v += Math.exp(-t * (1.5 + h)) / h * Math.sin(2 * Math.PI * f * h * t);
-        x[i] += 0.1 * v * Math.min(1, t / 0.005);
-      }
-    }
+    for (const batida of [0, 1]) bater(x, a, tonica, (inicio + batida) * tempo, tempo, taxa);
   }
   return x;
 }
@@ -103,4 +108,4 @@ function espectro(x, inicio, n) {
   return Float32Array.from({ length: n / 2 }, (_, i) => 20 * Math.log10(Math.hypot(re[i], im[i]) / n + 1e-12));
 }
 
-module.exports = { sorteio, acompanhar, RUIDOS, misturar, espectro };
+module.exports = { sorteio, bater, acompanhar, RUIDOS, misturar, espectro };

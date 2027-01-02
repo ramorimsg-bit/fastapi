@@ -21,6 +21,16 @@ segundos de música. Se a música mudar, o tom se atualiza (o app lembra os últ
 O código fica em `servidor/`. Variáveis na Vercel: `SESSAO_SEGREDO` (assina as sessões) e
 `CODIGO_INICIAL` (pedido só para criar o primeiro administrador).
 
+## Acorde do momento
+
+Depois de descobrir o tom, o app mostra o acorde que está soando. Só acordes simples, maiores
+e menores. Quando há instrumento, aparece **Acorde agora**. Quando só há voz, aparece **Acorde
+sugerido**: uma sugestão que combina com a melodia e o tom, pois a mesma melodia aceita mais de
+um acorde.
+
+Nos ensaios com áudio sintético, a partir de 1 s depois de cada troca: 99% de acerto com voz e
+instrumento, 97% com muito barulho e 62% só com voz (`tests/acordes.test.js`).
+
 ## Como funciona
 
 1. A cada 0,15 s, o espectro do som é lido e só os picos estreitos, acima do ruído

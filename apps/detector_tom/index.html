@@ -28,6 +28,10 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #cifra{fill:#fff!important;font-weight:900!important;font-size:64px!important}
 .painel{width:100%;max-width:440px;text-align:center}
 #tom{margin:0;font-weight:900;font-size:clamp(36px,10vw,60px);line-height:1.05;text-wrap:balance}
+#acorde{margin:0;line-height:1;color:var(--texto2);font-size:17px}
+#acorde b{display:block;margin:2px 0 4px;color:var(--marinho);font-weight:900;font-size:clamp(76px,22vw,128px);letter-spacing:-.02em}
+#acorde:not([hidden])+#tom{font-size:24px;font-weight:700}
+#rotulo-tom{fill:#fff!important;font-size:20px!important}
 #detalhe{margin:6px 0 12px;min-height:2.9em;color:var(--texto2);text-wrap:pretty}
 progress{display:block;width:100%;height:8px;margin:0 0 14px;border:0;border-radius:4px;overflow:hidden;appearance:none;background:var(--vao)}
 progress[hidden]{visibility:hidden}
@@ -37,6 +41,10 @@ progress::-moz-progress-bar{background:var(--marinho)}
 button{width:100%;min-height:64px;border:3px solid var(--marinho);border-radius:32px;background:var(--marinho);color:#fff;font:700 20px 'Red Hat Display',system-ui,sans-serif;cursor:pointer}
 button.ouvindo{background:transparent;color:var(--marinho)}
 button:focus-visible{outline:3px solid var(--ceu);outline-offset:4px}
+@media(max-width:819px) and (max-height:800px){
+  main:has(#acorde:not([hidden])) #rosacea{width:27svh;min-width:150px}
+  #acorde:not([hidden])~#detalhe{margin:2px 0 8px;font-size:15px}
+}
 @media(min-width:820px){
   main{flex-direction:row;gap:56px}
   #rosacea{flex:1;width:auto;max-width:min(520px,80svh)}
@@ -62,10 +70,12 @@ button:focus-visible{outline:3px solid var(--ceu);outline-offset:4px}
         <rect x="203" y="172" width="34" height="58" rx="17" fill="#fff"/>
         <path d="M188 214a32 32 0 0 0 64 0M220 246v20M202 266h36"/>
       </g>
-      <text id="cifra" x="220" y="222"></text>
+      <text id="rotulo-tom" x="220" y="172"></text>
+      <text id="cifra" x="220" y="226"></text>
     </g>
   </svg>
   <div class="painel">
+    <p id="acorde" hidden><span id="tipo-acorde"></span><b id="cifra-acorde"></b></p>
     <p id="tom" role="status">Qual é o tom?</p>
     <p id="detalhe">Toque no botão durante a música. Funciona com instrumentos e barulho.</p>
     <progress id="progresso" max="1" value="0" aria-label="Quanto já ouvi" hidden></progress>
@@ -110,14 +120,14 @@ function acharPicos(db, hzPorFaixa) {
   // Harmônicos (2ª a 6ª parcial) de uma nota mais grave contam menos.
   const HARMONICOS = [12, 19.02, 24, 27.86, 31.02];
   return picos.map(p => picos.some(q => HARMONICOS.some(h => Math.abs(p.midi - q.midi - h) < 0.35))
-    ? { ...p, peso: p.peso * 0.3 } : p);
+    ? { ...p, peso: p.peso * 0.3, harmonico: true } : p);
 }
 
 // Só conta o que se sustenta de uma leitura para a outra: fala desliza e palma não tem altura.
 function notasSustentadas(picos, anteriores, leitura) {
   const firmes = picos.filter(p => anteriores.some(a => Math.abs(a.midi - p.midi) < 0.5));
   const soma = firmes.reduce((s, p) => s + p.peso, 0);
-  return firmes.map(p => ({ midi: p.midi, dt: PASSO * p.peso / soma, leitura }));
+  return firmes.map(p => ({ midi: p.midi, dt: PASSO * p.peso / soma, leitura, harmonico: p.harmonico }));
 }
 
 // Zumbido de caixa de som: múltiplos exatos de 60 Hz presentes o tempo todo.
@@ -166,8 +176,67 @@ function analisarTom(todas) {
   }
   tons.sort((a, b) => b.pontos - a.pontos);
   return {
-    tempo, total, afinacao, tons,
+    tempo, total, afinacao, desvio, tons,
     suficiente: total >= SEGUNDOS_MINIMOS && afinacao * tons[0].pontos >= CLAREZA_MINIMA,
+  };
+}
+
+// Peso de cada acorde simples conforme o tom: [semitons da tônica, tipo, peso]. Os demais ficam com 0,05.
+const ACORDES_DO_TOM = {
+  maior: [[0, 'maior', 4], [2, 'menor', 0.5], [4, 'menor', 0.3], [5, 'maior', 2.5], [7, 'maior', 3], [9, 'menor', 0.7]],
+  menor: [[0, 'menor', 4], [3, 'maior', 1], [5, 'menor', 2], [7, 'maior', 2.5], [7, 'menor', 0.5], [8, 'maior', 1], [10, 'maior', 1]],
+};
+const SUSTENIDOS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const BEMOIS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const TONS_COM_BEMOL = ['F', 'Dm', 'Gm', 'Cm', 'Fm'];
+
+// Segue o acorde do momento, leitura a leitura. Com instrumento, compara as notas que soam
+// com cada acorde; só com voz, sugere o acorde que combina com a melodia e com o tom.
+function seguirAcordes() {
+  const acordes = ['maior', 'menor'].flatMap(tipo => NOTAS.map((_, raiz) => {
+    const terca = tipo === 'maior' ? 4 : 3;
+    const grau = NOTAS.map((_, n) => mod12(n - raiz));
+    return {
+      raiz, tipo,
+      molde: grau.map(g => g === 0 ? 1.2 : g === 7 || g === terca ? 1 : 0),
+      chance: grau.map(g => Math.log(g === 0 ? 0.3 : g === 7 ? 0.25 : g === terca ? 0.27 : 0.02)),
+    };
+  }));
+  let crenca = acordes.map(() => 1 / 24), recentes = Array(12).fill(0), destaque = null, soVoz = false;
+  return (notas, tom, desvio) => {
+    const agora = Array(12).fill(0), proprias = Array(12).fill(0);
+    let baixo = Infinity;
+    for (const { midi, dt, harmonico } of notas) {
+      const n = mod12(Math.round(midi - desvio));
+      agora[n] += dt / PASSO;
+      if (!harmonico) proprias[n] += dt;
+      if (dt > 0.01) baixo = Math.min(baixo, midi - desvio);
+    }
+    recentes = recentes.map((v, n) => v * 0.5 + agora[n]);
+    const somaProprias = proprias.reduce((s, v) => s + v);
+    if (somaProprias) {
+      // Uma voz sozinha concentra o som em uma nota de cada vez (fora os harmônicos dela):
+      // nos ensaios, ficou acima de 0,82; com instrumento, abaixo de 0,72.
+      const maior = Math.max(...proprias) / somaProprias;
+      destaque = destaque === null ? maior : destaque * 0.93 + maior * 0.07;
+      soVoz = destaque > (soVoz ? 0.75 : 0.79);
+    }
+    const peso = acordes.map(a => ACORDES_DO_TOM[tom.modo]
+      .find(([g, tipo]) => g === mod12(a.raiz - tom.tonica) && tipo === a.tipo)?.[2] ?? 0.05);
+    const soma = peso.reduce((s, v) => s + v), fica = soVoz ? 0.95 : 0.9;
+    crenca = crenca.map((v, i) => {
+      const antes = v * fica + (1 - fica) * peso[i] / soma, a = acordes[i];
+      if (!notas.length) return antes;
+      const indicio = soVoz
+        ? 0.15 * agora.reduce((s, x, n) => s + x * a.chance[n], 0)
+        : 4 * (correlacao(recentes, a.molde) + (baixo < 53 && mod12(Math.round(baixo)) === a.raiz ? 0.25 : 0));
+      return antes * Math.exp(indicio);
+    });
+    const total = crenca.reduce((s, v) => s + v);
+    crenca = crenca.map(v => v / total);
+    const { raiz, tipo } = acordes[crenca.indexOf(Math.max(...crenca))];
+    const nomes = tom.cifra.includes('♭') || TONS_COM_BEMOL.includes(tom.cifra) ? BEMOIS : SUSTENIDOS;
+    return { raiz, tipo, cifra: nomes[raiz] + (tipo === 'menor' ? 'm' : ''), soVoz };
   };
 }
 </script>
@@ -208,12 +277,20 @@ function analisarTom(todas) {
     if ($('tom').textContent !== titulo) $('tom').textContent = titulo;
     $('detalhe').textContent = detalhe;
     $('cifra').textContent = tom?.cifra ?? '';
+    $('rotulo-tom').textContent = tom ? 'tom' : '';
     $('microfone').style.display = tom ? 'none' : '';
     for (const p of petalas) {
       const dentro = !tom || ESCALAS[tom.modo].includes(mod12(p.nota - tom.tonica));
       p.cor.style.opacity = dentro ? 1 : 0.3;
       p.rotulo.classList.toggle('no-tom', !!tom && dentro);
     }
+  }
+
+  function mostrarAcorde(a) {
+    $('acorde').hidden = !a;
+    if (!a) return;
+    $('tipo-acorde').textContent = a.soVoz ? 'Acorde sugerido' : 'Acorde agora';
+    $('cifra-acorde').textContent = a.cifra;
   }
 
   function desenhar(tempo, soando) {
@@ -237,9 +314,10 @@ function analisarTom(todas) {
       const atual = r.tons.find(t => t.nome === s.tom.nome);
       const rival = r.tons.find(t => t.nome !== s.tom.nome);
       const duvida = atual.pontos - rival.pontos < 0.05;
-      escrever(s.tom.nome, duvida
+      escrever(terminou ? s.tom.nome : `Tom: ${s.tom.nome}`, duvida
         ? `Ainda em dúvida: também pode ser ${rival.nome} (${rival.cifra}).${terminou ? ' Ouça um trecho mais longo para confirmar.' : ' Continue ouvindo.'}`
-        : terminou ? 'As notas ouvidas combinam bem com este tom.' : 'Tom firme. Continuo ouvindo e aviso se mudar.', s.tom);
+        : terminou ? 'As notas ouvidas combinam bem com este tom.' : s.soVoz
+          ? 'Só ouço voz: o acorde é uma sugestão pela melodia.' : 'Tom firme. O acorde muda junto com a música.', s.tom);
     } else if (terminou) {
       if (r.total < 1) escrever('Não ouvi música', 'Aproxime o aparelho de quem canta ou toca e tente de novo.');
       else if (r.total < SEGUNDOS_MINIMOS) escrever('Foi muito curto', 'Deixe ouvindo por uns 15 segundos de música.');
@@ -274,7 +352,9 @@ function analisarTom(todas) {
     analisador.smoothingTimeConstant = 0;
     ctx.createMediaStreamSource(fluxo).connect(analisador);
     const db = new Float32Array(analisador.frequencyBinCount);
-    const s = { ctx, fluxo, amostras: [], tom: null, candidato: '', seguidas: 0 };
+    const s = { ctx, fluxo, amostras: [], tom: null, candidato: '', seguidas: 0, desvio: 0, soVoz: false };
+    const seguir = seguirAcordes();
+    let silencio = 0;
     let anteriores = [], leitura = 0;
     s.relogio = setInterval(() => {
       if (ctx.state !== 'running') return;
@@ -283,8 +363,15 @@ function analisarTom(todas) {
       const novas = notasSustentadas(picos, anteriores, ++leitura);
       anteriores = picos;
       s.amostras = s.amostras.filter(a => a.leitura > leitura - JANELA / PASSO).concat(novas);
+      silencio = novas.length ? 0 : silencio + PASSO;
+      if (s.tom) {
+        const a = seguir(semZumbido(s.amostras).filter(n => n.leitura === leitura), s.tom, s.desvio);
+        s.soVoz = a.soVoz;
+        mostrarAcorde(silencio < 3 ? a : null);
+      }
       if (leitura % 3) return;
       const r = analisarTom(s.amostras);
+      s.desvio = r.desvio;
       desenhar(r.tempo, new Set(novas.filter(n => n.dt > PASSO * 0.2).map(n => mod12(Math.round(n.midi)))));
       mostrar(s, r, false);
     }, PASSO * 1000);
@@ -304,6 +391,7 @@ function analisarTom(todas) {
     if (!sessao) return;
     const s = sessao;
     sessao = null;
+    mostrarAcorde(null);
     clearInterval(s.relogio);
     s.fluxo.getTracks().forEach(t => t.stop());
     s.ctx.close();
