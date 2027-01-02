@@ -38,7 +38,8 @@ acorde. Os testes de `tests/` medem acerto e número de trocas com áudio sinté
 2. Notas que não se sustentam (palmas, fala) e o zumbido de 60 Hz são descartados.
 3. O app percebe se há instrumento ou uma voz sozinha. Cada par de tom e acorde tem uma
    probabilidade, que sobe quando explica as notas ouvidas.
-4. Só mostra resultado quando há música: notas que seguem uma afinação comum ou uma voz que
+4. Caixas de som pequenas cortam o grave; o baixo é deduzido pelos harmônicos que sobram.
+5. Só mostra resultado quando há música: notas que seguem uma afinação comum ou uma voz que
    segura as notas. Na fala, a altura desliza o tempo todo.
 
 ## Testes

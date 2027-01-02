@@ -183,6 +183,25 @@ const TONS_COM_BEMOL = ['F', 'Dm', 'Gm', 'Cm', 'Fm'];
 
 // Acompanha a música leitura a leitura e decide tom e acorde juntos: cada par (tom, acorde) tem
 // uma probabilidade, que sobe quando explica as notas ouvidas.
+// Caixas de som pequenas cortam o grave, mas os harmônicos do baixo continuam audíveis.
+// Devolve de 0 a 1 quanto cada nota explica os picos como baixo, mesmo sem ele soar.
+function baixoProvavel(picos, desvio) {
+  const forca = Array(12).fill(0);
+  for (let b = 28; b < 52; b++) {
+    let soma = 0;
+    for (const h of [0, ...HARMONICOS]) {
+      let maior = 0;
+      for (const p of picos) {
+        if (p.midi < 72 && Math.abs(p.midi - desvio - b - h) < 0.4) maior = Math.max(maior, p.harmonico ? p.peso / 0.3 : p.peso);
+      }
+      soma += maior;
+    }
+    forca[b % 12] = Math.max(forca[b % 12], soma);
+  }
+  const max = Math.max(...forca);
+  return max ? forca.map(v => v / max) : forca;
+}
+
 function criarOuvinte() {
   const JANELA = 45; // segundos lembrados
   const acordes = ['maior', 'menor'].flatMap(tipo => NOTAS.map((_, raiz) => ({ raiz, tipo })));
@@ -206,12 +225,13 @@ function criarOuvinte() {
       };
     });
   });
+  let fundamentais = Array(12).fill(0);
   const probTons = Array(24).fill(1 / 24);
   let amostras = [], anteriores = [], leitura = 0, r = resumir([]);
   let solo = null, soVoz = false, segurando = 0, alturaAntes = null, seguradas = [];
   let aberto = false, tom = null, trocando = 0, silencio = 0, claraAgora = 0, mostrado = 0;
 
-  function atualizar(notas, voz) {
+  function atualizar(notas, voz, picos) {
     // Quanto cada nota pesa nesta leitura.
     // Harmônicos ajudam a achar o tom, mas confundiriam o acorde.
     const peso = Array(12).fill(0), todas = Array(12).fill(0);
@@ -230,6 +250,8 @@ function criarOuvinte() {
         if (dt > 0.01) baixo = Math.min(baixo, midi - r.desvio);
       }
     }
+    const baixos = baixoProvavel(picos, r.desvio);
+    fundamentais = fundamentais.map((v, n) => (v + baixos[n]) / 2);
     const ouvido = peso.reduce((s, v) => s + v), forca = soVoz ? 0.25 : 2.2 * Math.min(1, ouvido * 1.5);
     const notaDoBaixo = baixo < 53 ? mod12(Math.round(baixo)) : -1;
     const fica = 0.9, MUDA_TOM = 0.0003;
@@ -239,7 +261,7 @@ function criarOuvinte() {
       x.p = x.p * (1 - MUDA_TOM) * fica + (doTom * (1 - fica) + MUDA_TOM / 24) * x.peso;
       // Nota que cabe no acorde não o derruba: no arpejo, o acorde só muda quando surgem notas de fora.
       if (ouvido) x.p *= (peso.reduce((s, v, n) => s + v * x.chance[n], 0) / ouvido) ** forca;
-      if (!soVoz) x.p *= Math.exp(-todas.reduce((s, v, n) => x.naEscala[n] ? s : s + v, 0));
+      if (!soVoz) x.p *= Math.exp(fundamentais[x.raiz] - todas.reduce((s, v, n) => x.naEscala[n] ? s : s + v, 0));
       if (notaDoBaixo === x.raiz) x.p *= 1.5;
       total += x.p;
     }
@@ -274,7 +296,7 @@ function criarOuvinte() {
     seguradas = [...seguradas.slice(-19), segurando >= 3];
     const firmes = seguradas.filter(Boolean).length;
 
-    atualizar(notas, voz);
+    atualizar(notas, voz, picos);
     if (leitura % 3 === 0) r = resumir(amostras);
     const clara = r.total >= 2 && r.clareza >= 0.35;
     aberto ||= clara || (soVoz ? firmes >= 6 : r.total >= SEGUNDOS_MINIMOS && r.clareza >= 0.18);
@@ -298,7 +320,7 @@ function criarOuvinte() {
       for (const x of pares) p[x.a] += x.p;
       // Só troca o acorde da tela quando o novo está bem mais provável que o atual.
       const melhor = p.indexOf(Math.max(...p));
-      if (p[melhor] > (soVoz ? 2 : 3) * p[mostrado]) mostrado = melhor;
+      if (p[melhor] > (soVoz ? 2 : 4) * p[mostrado]) mostrado = melhor;
       const { raiz, tipo } = acordes[mostrado], { cifra } = tom ?? ordem[0];
       const nomes = cifra.includes('♭') || TONS_COM_BEMOL.includes(cifra) ? BEMOIS : SUSTENIDOS;
       acorde = { raiz, tipo, cifra: nomes[raiz] + (tipo === 'menor' ? 'm' : '') };
