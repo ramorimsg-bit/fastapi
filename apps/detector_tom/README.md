@@ -23,21 +23,24 @@ O código fica em `servidor/`. Variáveis na Vercel: `SESSAO_SEGREDO` (assina as
 
 ## Acorde do momento
 
-Depois de descobrir o tom, o app mostra o acorde que está soando. Só acordes simples, maiores
-e menores. Quando há instrumento, aparece **Acorde agora**. Quando só há voz, aparece **Acorde
-sugerido**: uma sugestão que combina com a melodia e o tom, pois a mesma melodia aceita mais de
-um acorde.
+O app mostra o acorde que está soando, em geral uns 2 a 3 segundos depois de a música começar, e o
+tom logo em seguida. Só acordes simples, maiores e menores. Com instrumento aparece **Acorde
+agora**; só com voz, **Acorde sugerido**, pois a mesma melodia aceita mais de um acorde. Tom e
+acorde são decididos juntos, e o acorde some quando a música dá lugar à fala.
 
-Nos ensaios com áudio sintético, a partir de 1 s depois de cada troca: 99% de acerto com voz e
-instrumento, 97% com muito barulho e 62% só com voz (`tests/acordes.test.js`).
+Ensaios com 20 músicas e áudio sintético, com a voz desafinando até 0,35 semitom (acertos a partir
+de 1 s depois de cada troca): 99% com voz e instrumento, 98% com muito barulho e cerca de 70% só
+com voz, em relação à harmonia usual de cada música.
 
 ## Como funciona
 
 1. A cada 0,15 s, o espectro do som é lido e só os picos estreitos, acima do ruído
    vizinho, contam como notas. Assim, voz e instrumentos somam evidência do mesmo tom.
 2. Notas que não se sustentam (palmas, fala) e o zumbido de 60 Hz são descartados.
-3. O peso das 12 notas é comparado com os perfis de Temperley dos 24 tons.
-4. Se as notas não seguem uma afinação comum, o app diz que não deu para definir.
+3. O app percebe se há instrumento ou uma voz sozinha. Cada par de tom e acorde tem uma
+   probabilidade, que sobe quando explica as notas ouvidas.
+4. Só mostra resultado quando há música: notas que seguem uma afinação comum ou uma voz que
+   segura as notas. Na fala, a altura desliza o tempo todo.
 
 ## Testes
 

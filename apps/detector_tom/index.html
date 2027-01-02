@@ -95,11 +95,12 @@ const PERFIS = {
 };
 const PASSO = 0.15; // segundos entre leituras
 const SEGUNDOS_MINIMOS = 5;
-// Nos ensaios, só conversa chegou a 0,14 e música com barulho ficou acima de 0,23.
-const CLAREZA_MINIMA = 0.18;
 
 const paraMidi = f => 69 + 12 * Math.log2(f / 440);
 const mod12 = n => ((n % 12) + 12) % 12;
+
+// Distância, em semitons, da 2ª à 6ª parcial de uma nota.
+const HARMONICOS = [12, 19.02, 24, 27.86, 31.02];
 
 // Notas que soam juntas: picos estreitos do espectro (em dB), bem acima do ruído vizinho.
 function acharPicos(db, hzPorFaixa) {
@@ -118,7 +119,6 @@ function acharPicos(db, hzPorFaixa) {
     picos.push({ midi: paraMidi((i + ajuste) * hzPorFaixa), peso: 10 ** ((v - max) / 40) });
   }
   // Harmônicos (2ª a 6ª parcial) de uma nota mais grave contam menos.
-  const HARMONICOS = [12, 19.02, 24, 27.86, 31.02];
   return picos.map(p => picos.some(q => HARMONICOS.some(h => Math.abs(p.midi - q.midi - h) < 0.35))
     ? { ...p, peso: p.peso * 0.3, harmonico: true } : p);
 }
@@ -151,8 +151,8 @@ function correlacao(a, b) {
   return aa && bb ? ab / Math.sqrt(aa * bb) : 0;
 }
 
-// Devolve o peso de cada nota e os tons, do mais ao menos provável.
-function analisarTom(todas) {
+// Resumo do que foi ouvido: peso de cada nota, desvio de afinação e clareza (música ou barulho).
+function resumir(todas) {
   const amostras = semZumbido(todas);
   // Mede o desvio de afinação do conjunto em relação a Lá = 440 Hz e desconta.
   let sen = 0, cos = 0, total = 0;
@@ -166,77 +166,137 @@ function analisarTom(todas) {
   const afinacao = total ? Math.hypot(sen, cos) / total : 0;
   const tempo = Array(12).fill(0);
   for (const { midi, dt } of amostras) tempo[mod12(Math.round(midi - desvio))] += dt;
-  const tons = [];
-  for (const modo of ['maior', 'menor']) for (let t = 0; t < 12; t++) {
-    const [nota, cifra] = (modo === 'maior' ? MAIORES : MENORES)[t].split(' ');
-    tons.push({
-      nome: `${nota} ${modo}`, cifra, tonica: t, modo,
-      pontos: correlacao(tempo, tempo.map((_, i) => PERFIS[modo][mod12(i - t)])),
-    });
-  }
-  tons.sort((a, b) => b.pontos - a.pontos);
-  return {
-    tempo, total, afinacao, desvio, tons,
-    suficiente: total >= SEGUNDOS_MINIMOS && afinacao * tons[0].pontos >= CLAREZA_MINIMA,
-  };
+  const combina = Math.max(...Object.values(PERFIS).flatMap(perfil =>
+    NOTAS.map((_, t) => correlacao(tempo, tempo.map((_, n) => perfil[mod12(n - t)])))));
+  return { tempo, total, desvio, clareza: afinacao * combina };
 }
 
-// Peso de cada acorde simples conforme o tom: [semitons da tônica, tipo, peso]. Os demais ficam com 0,05.
+// Peso de cada acorde simples conforme o tom: [semitons da tônica, tipo, peso].
 const ACORDES_DO_TOM = {
-  maior: [[0, 'maior', 4], [2, 'menor', 0.5], [4, 'menor', 0.3], [5, 'maior', 2.5], [7, 'maior', 3], [9, 'menor', 0.7]],
-  menor: [[0, 'menor', 4], [3, 'maior', 1], [5, 'menor', 2], [7, 'maior', 2.5], [7, 'menor', 0.5], [8, 'maior', 1], [10, 'maior', 1]],
+  maior: [[0, 'maior', 5], [2, 'menor', 0.4], [4, 'menor', 0.15], [5, 'maior', 2.5], [7, 'maior', 3.2], [9, 'menor', 0.4]],
+  menor: [[0, 'menor', 5], [3, 'maior', 0.6], [5, 'menor', 2], [7, 'maior', 3], [7, 'menor', 0.3], [8, 'maior', 0.6], [10, 'maior', 0.6]],
 };
+const ESCALAS = { maior: [0, 2, 4, 5, 7, 9, 11], menor: [0, 2, 3, 5, 7, 8, 10, 11] };
 const SUSTENIDOS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const BEMOIS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 const TONS_COM_BEMOL = ['F', 'Dm', 'Gm', 'Cm', 'Fm'];
 
-// Segue o acorde do momento, leitura a leitura. Com instrumento, compara as notas que soam
-// com cada acorde; só com voz, sugere o acorde que combina com a melodia e com o tom.
-function seguirAcordes() {
-  const acordes = ['maior', 'menor'].flatMap(tipo => NOTAS.map((_, raiz) => {
-    const terca = tipo === 'maior' ? 4 : 3;
-    const grau = NOTAS.map((_, n) => mod12(n - raiz));
-    return {
-      raiz, tipo,
-      molde: grau.map(g => g === 0 ? 1.2 : g === 7 || g === terca ? 1 : 0),
-      chance: grau.map(g => Math.log(g === 0 ? 0.3 : g === 7 ? 0.25 : g === terca ? 0.27 : 0.02)),
-    };
+// Acompanha a música leitura a leitura e decide tom e acorde juntos: cada par (tom, acorde) tem
+// uma probabilidade, que sobe quando explica as notas ouvidas.
+function criarOuvinte() {
+  const JANELA = 45; // segundos lembrados
+  const acordes = ['maior', 'menor'].flatMap(tipo => NOTAS.map((_, raiz) => ({
+    raiz, tipo, molde: NOTAS.map((_, n) => ({ 0: 1.2, 7: 1, [tipo === 'maior' ? 4 : 3]: 1 })[mod12(n - raiz)] ?? 0),
+  })));
+  const tons = ['maior', 'menor'].flatMap(modo => NOTAS.map((_, tonica) => {
+    const [nota, cifra] = (modo === 'maior' ? MAIORES : MENORES)[tonica].split(' ');
+    return { nome: `${nota} ${modo}`, cifra, tonica, modo };
   }));
-  let crenca = acordes.map(() => 1 / 24), recentes = Array(12).fill(0), destaque = null, soVoz = false;
-  return (notas, tom, desvio) => {
-    const agora = Array(12).fill(0), proprias = Array(12).fill(0);
-    let baixo = Infinity;
-    for (const { midi, dt, harmonico } of notas) {
-      const n = mod12(Math.round(midi - desvio));
-      agora[n] += dt / PASSO;
-      if (!harmonico) proprias[n] += dt;
-      if (dt > 0.01) baixo = Math.min(baixo, midi - desvio);
-    }
-    recentes = recentes.map((v, n) => v * 0.5 + agora[n]);
-    const somaProprias = proprias.reduce((s, v) => s + v);
-    if (somaProprias) {
-      // Uma voz sozinha concentra o som em uma nota de cada vez (fora os harmônicos dela):
-      // nos ensaios, ficou acima de 0,82; com instrumento, abaixo de 0,72.
-      const maior = Math.max(...proprias) / somaProprias;
-      destaque = destaque === null ? maior : destaque * 0.93 + maior * 0.07;
-      soVoz = destaque > (soVoz ? 0.75 : 0.79);
-    }
-    const peso = acordes.map(a => ACORDES_DO_TOM[tom.modo]
-      .find(([g, tipo]) => g === mod12(a.raiz - tom.tonica) && tipo === a.tipo)?.[2] ?? 0.05);
-    const soma = peso.reduce((s, v) => s + v), fica = soVoz ? 0.95 : 0.9;
-    crenca = crenca.map((v, i) => {
-      const antes = v * fica + (1 - fica) * peso[i] / soma, a = acordes[i];
-      if (!notas.length) return antes;
-      const indicio = soVoz
-        ? 0.15 * agora.reduce((s, x, n) => s + x * a.chance[n], 0)
-        : 4 * (correlacao(recentes, a.molde) + (baixo < 53 && mod12(Math.round(baixo)) === a.raiz ? 0.25 : 0));
-      return antes * Math.exp(indicio);
+  const pares = tons.flatMap((tom, t) => {
+    const lista = ACORDES_DO_TOM[tom.modo], soma = lista.reduce((s, [, , w]) => s + w, 0);
+    return lista.map(([grau, tipo, w]) => {
+      const raiz = mod12(tom.tonica + grau), terca = tipo === 'maior' ? 4 : 3;
+      return {
+        t, a: acordes.findIndex(x => x.raiz === raiz && x.tipo === tipo), peso: w / soma, p: w / soma / 24,
+        naEscala: NOTAS.map((_, n) => ESCALAS[tom.modo].includes(mod12(n - tom.tonica))),
+        // Chance de a melodia cantar cada nota sobre este acorde; a sétima é comum no quinto grau.
+        chance: NOTAS.map((_, n) => {
+          const d = mod12(n - raiz);
+          return d === 0 ? 0.3 : d === 7 ? 0.25 : d === terca ? 0.27 : grau === 7 && tipo === 'maior' && d === 10 ? 0.08
+            : ESCALAS[tom.modo].includes(mod12(n - tom.tonica)) ? 0.03 : 0.015;
+        }),
+      };
     });
-    const total = crenca.reduce((s, v) => s + v);
-    crenca = crenca.map(v => v / total);
-    const { raiz, tipo } = acordes[crenca.indexOf(Math.max(...crenca))];
-    const nomes = tom.cifra.includes('♭') || TONS_COM_BEMOL.includes(tom.cifra) ? BEMOIS : SUSTENIDOS;
-    return { raiz, tipo, cifra: nomes[raiz] + (tipo === 'menor' ? 'm' : ''), soVoz };
+  });
+  const probTons = Array(24).fill(1 / 24);
+  let amostras = [], anteriores = [], leitura = 0, r = resumir([]);
+  let recentes = Array(12).fill(0), solo = null, soVoz = false, segurando = 0, alturaAntes = null, seguradas = [];
+  let aberto = false, tom = null, trocando = 0, silencio = 0, claraAgora = 0;
+
+  function atualizar(notas, voz) {
+    const agora = Array(12).fill(0);
+    let baixo = Infinity;
+    for (const { midi, dt } of notas) {
+      agora[mod12(Math.round(midi - r.desvio))] += dt / PASSO;
+      if (dt > 0.01) baixo = Math.min(baixo, midi - r.desvio);
+    }
+    recentes = recentes.map((v, n) => v * 0.3 + agora[n]);
+    // Quem canta nem sempre acerta o meio da nota: reparte a altura entre as notas vizinhas.
+    const cantada = Array(12).fill(0);
+    if (voz) {
+      const x = voz.midi - r.desvio, meio = Math.floor(x);
+      const perto = [-1, 0, 1, 2].map(d => [meio + d, Math.exp(-((x - meio - d) ** 2) / 0.18)]);
+      const soma = perto.reduce((s, [, w]) => s + w, 0);
+      for (const [n, w] of perto) cantada[mod12(n)] += w / soma;
+    }
+    const indicio = soVoz ? null : acordes.map(a => 4 * (correlacao(recentes, a.molde)
+      + (baixo < 53 && mod12(Math.round(baixo)) === a.raiz ? 0.25 : 0)));
+    const fica = soVoz ? 0.9 : 0.8, MUDA_TOM = 0.0003;
+    let total = 0;
+    for (const x of pares) {
+      const doTom = probTons[x.t] * (1 - MUDA_TOM);
+      x.p = x.p * (1 - MUDA_TOM) * fica + (doTom * (1 - fica) + MUDA_TOM / 24) * x.peso;
+      if (soVoz && voz) x.p *= cantada.reduce((s, v, n) => s + v * x.chance[n], 0) ** 0.25;
+      else if (!soVoz && notas.length) {
+        const fora = agora.reduce((s, v, n) => x.naEscala[n] ? s : s + v, 0);
+        x.p *= Math.exp(indicio[x.a] - fora);
+      }
+      total += x.p;
+    }
+    probTons.fill(0);
+    for (const x of pares) { x.p /= total; probTons[x.t] += x.p; }
+  }
+
+  return picos => {
+    const novas = notasSustentadas(picos, anteriores, ++leitura);
+    anteriores = picos;
+    amostras = amostras.filter(a => a.leitura > leitura - JANELA / PASSO).concat(novas);
+    const notas = semZumbido(amostras).filter(a => a.leitura === leitura);
+    silencio = novas.length ? 0 : silencio + PASSO;
+
+    // A altura que mais explica o som, contando os harmônicos dela. Uma voz sozinha explica
+    // mais de 0,93 (nos ensaios); um acorde tocado, menos de 0,76.
+    const proprias = notas.filter(n => !n.harmonico);
+    let voz = null, explica = -1;
+    for (const n of proprias) {
+      const v = proprias.reduce((s, o) => [0, ...HARMONICOS].some(h => Math.abs(o.midi - n.midi - h) < 0.9) ? s + o.dt : s, 0);
+      if (v > explica) { explica = v; voz = n; }
+    }
+    if (voz) {
+      const parte = explica / proprias.reduce((s, n) => s + n.dt, 0);
+      solo = solo === null ? parte : solo * 0.93 + parte * 0.07;
+      soVoz = solo > (soVoz ? 0.85 : 0.9);
+    }
+    // No canto a voz segura a nota; na fala ela desliza (no máximo 5 de 20 leituras nos ensaios).
+    segurando = !voz ? 0 : alturaAntes !== null && Math.abs(voz.midi - alturaAntes) < 0.45 ? segurando + 1 : 1;
+    alturaAntes = voz ? voz.midi : null;
+    seguradas = [...seguradas.slice(-19), segurando >= 3];
+    const firmes = seguradas.filter(Boolean).length;
+
+    atualizar(notas, voz);
+    if (leitura % 3 === 0) r = resumir(amostras);
+    const clara = r.total >= 2 && r.clareza >= 0.35;
+    aberto ||= clara || (soVoz ? firmes >= 6 : r.total >= SEGUNDOS_MINIMOS && r.clareza >= 0.18);
+
+    const ordem = probTons.map((p, t) => ({ ...tons[t], p })).sort((a, b) => b.p - a.p);
+    if (aberto && r.total >= SEGUNDOS_MINIMOS) {
+      // Só troca o tom exibido se o novo liderar por 1,5 s.
+      trocando = tom && ordem[0].nome !== tom.nome ? trocando + 1 : 0;
+      if (!tom || trocando >= 10) { tom = ordem[0]; trocando = 0; }
+    }
+    // O acorde some quando a música dá lugar à fala: valem os últimos 4 s.
+    if (leitura % 3 === 0) claraAgora = resumir(amostras.filter(a => a.leitura > leitura - 4 / PASSO)).clareza;
+    const tocando = soVoz ? firmes >= 4 || claraAgora >= 0.4 : claraAgora >= 0.25;
+    let acorde = null;
+    if (aberto && silencio < 3 && tocando) {
+      const p = acordes.map(() => 0);
+      for (const x of pares) p[x.a] += x.p;
+      const { raiz, tipo } = acordes[p.indexOf(Math.max(...p))], { cifra } = tom ?? ordem[0];
+      const nomes = cifra.includes('♭') || TONS_COM_BEMOL.includes(cifra) ? BEMOIS : SUSTENIDOS;
+      acorde = { raiz, tipo, cifra: nomes[raiz] + (tipo === 'menor' ? 'm' : '') };
+    }
+    const rival = tom && ordem.find(t => t.nome !== tom.nome);
+    return { leitura, notas: novas, tempo: r.tempo, total: r.total, soVoz, acorde, tom, rival: rival?.p > 0.25 ? rival : null };
   };
 }
 </script>
@@ -244,7 +304,6 @@ function seguirAcordes() {
 <script>
 {
   const $ = id => document.getElementById(id);
-  const JANELA = 45; // segundos lembrados: acompanha troca de música e de tom
 
   // Pétalas na ordem do ciclo das quintas: as notas de um mesmo tom ficam lado a lado.
   const svg = (nome, atributos) => {
@@ -269,7 +328,6 @@ function seguirAcordes() {
     rotulo.textContent = NOTAS[nota];
     return { i, nota, cor, rotulo };
   });
-  const ESCALAS = { maior: [0, 2, 4, 5, 7, 9, 11], menor: [0, 2, 3, 5, 7, 8, 10] };
 
   let sessao = null, abrindo = false;
 
@@ -280,16 +338,16 @@ function seguirAcordes() {
     $('rotulo-tom').textContent = tom ? 'tom' : '';
     $('microfone').style.display = tom ? 'none' : '';
     for (const p of petalas) {
-      const dentro = !tom || ESCALAS[tom.modo].includes(mod12(p.nota - tom.tonica));
+      const dentro = !tom || ESCALAS[tom.modo].slice(0, 7).includes(mod12(p.nota - tom.tonica));
       p.cor.style.opacity = dentro ? 1 : 0.3;
       p.rotulo.classList.toggle('no-tom', !!tom && dentro);
     }
   }
 
-  function mostrarAcorde(a) {
+  function mostrarAcorde(a, soVoz) {
     $('acorde').hidden = !a;
     if (!a) return;
-    $('tipo-acorde').textContent = a.soVoz ? 'Acorde sugerido' : 'Acorde agora';
+    $('tipo-acorde').textContent = soVoz ? 'Acorde sugerido' : 'Acorde agora';
     $('cifra-acorde').textContent = a.cifra;
   }
 
@@ -301,28 +359,20 @@ function seguirAcordes() {
     }
   }
 
-  function mostrar(s, r, terminou) {
+  function mostrar(r, terminou) {
     $('progresso').value = Math.min(1, r.total / SEGUNDOS_MINIMOS);
-    if (r.suficiente) {
-      // Só troca o tom exibido se o novo liderar por três análises seguidas.
-      const [a] = r.tons;
-      s.seguidas = s.candidato === a.nome ? s.seguidas + 1 : 1;
-      s.candidato = a.nome;
-      if (!s.tom || s.seguidas >= 3) s.tom = a;
-    }
-    if (s.tom) {
-      const atual = r.tons.find(t => t.nome === s.tom.nome);
-      const rival = r.tons.find(t => t.nome !== s.tom.nome);
-      const duvida = atual.pontos - rival.pontos < 0.05;
-      escrever(terminou ? s.tom.nome : `Tom: ${s.tom.nome}`, duvida
+    if (r.tom) {
+      const { tom, rival } = r;
+      escrever(terminou ? tom.nome : `Tom: ${tom.nome}`, rival
         ? `Ainda em dúvida: também pode ser ${rival.nome} (${rival.cifra}).${terminou ? ' Ouça um trecho mais longo para confirmar.' : ' Continue ouvindo.'}`
-        : terminou ? 'As notas ouvidas combinam bem com este tom.' : s.soVoz
-          ? 'Só ouço voz: o acorde é uma sugestão pela melodia.' : 'Tom firme. O acorde muda junto com a música.', s.tom);
+        : terminou ? 'As notas ouvidas combinam bem com este tom.'
+          : r.soVoz ? 'Só ouço voz: o acorde é uma sugestão pela melodia.' : 'Tom firme. O acorde muda junto com a música.', tom);
     } else if (terminou) {
       if (r.total < 1) escrever('Não ouvi música', 'Aproxime o aparelho de quem canta ou toca e tente de novo.');
       else if (r.total < SEGUNDOS_MINIMOS) escrever('Foi muito curto', 'Deixe ouvindo por uns 15 segundos de música.');
       else escrever('Não deu para definir', 'O barulho encobriu a música. Aproxime o aparelho de quem canta ou toca.');
-    } else if (r.total < SEGUNDOS_MINIMOS) escrever('Ouvindo…', r.total < 0.5 ? 'Aproxime o aparelho da música.' : 'Já estou pegando as notas. Espere mais um pouco.');
+    } else if (r.acorde) escrever('Descobrindo o tom…', 'O acorde já aparece; o tom vem em seguida.');
+    else if (r.total < SEGUNDOS_MINIMOS) escrever('Ouvindo…', r.total < 0.5 ? 'Aproxime o aparelho da música.' : 'Já estou pegando as notas. Espere mais um pouco.');
     else escrever('Ouvindo…', 'Ainda não deu para separar a música do barulho. Chegue mais perto de quem canta ou toca.');
   }
 
@@ -352,28 +402,15 @@ function seguirAcordes() {
     analisador.smoothingTimeConstant = 0;
     ctx.createMediaStreamSource(fluxo).connect(analisador);
     const db = new Float32Array(analisador.frequencyBinCount);
-    const s = { ctx, fluxo, amostras: [], tom: null, candidato: '', seguidas: 0, desvio: 0, soVoz: false };
-    const seguir = seguirAcordes();
-    let silencio = 0;
-    let anteriores = [], leitura = 0;
+    const ouvinte = criarOuvinte(), s = { ctx, fluxo, r: ouvinte([]) };
     s.relogio = setInterval(() => {
       if (ctx.state !== 'running') return;
       analisador.getFloatFrequencyData(db);
-      const picos = acharPicos(db, ctx.sampleRate / analisador.fftSize);
-      const novas = notasSustentadas(picos, anteriores, ++leitura);
-      anteriores = picos;
-      s.amostras = s.amostras.filter(a => a.leitura > leitura - JANELA / PASSO).concat(novas);
-      silencio = novas.length ? 0 : silencio + PASSO;
-      if (s.tom) {
-        const a = seguir(semZumbido(s.amostras).filter(n => n.leitura === leitura), s.tom, s.desvio);
-        s.soVoz = a.soVoz;
-        mostrarAcorde(silencio < 3 ? a : null);
-      }
-      if (leitura % 3) return;
-      const r = analisarTom(s.amostras);
-      s.desvio = r.desvio;
-      desenhar(r.tempo, new Set(novas.filter(n => n.dt > PASSO * 0.2).map(n => mod12(Math.round(n.midi)))));
-      mostrar(s, r, false);
+      const r = s.r = ouvinte(acharPicos(db, ctx.sampleRate / analisador.fftSize));
+      mostrarAcorde(r.acorde, r.soVoz);
+      if (r.leitura % 3) return;
+      desenhar(r.tempo, new Set(r.notas.filter(n => n.dt > PASSO * 0.2).map(n => mod12(Math.round(n.midi)))));
+      mostrar(r, false);
     }, PASSO * 1000);
     sessao = s;
     // Mantém a tela acesa enquanto ouve, onde o navegador permite.
@@ -382,9 +419,8 @@ function seguirAcordes() {
     $('botao').textContent = 'Parar';
     $('botao').classList.add('ouvindo');
     $('progresso').hidden = false;
-    const vazio = analisarTom([]);
-    desenhar(vazio.tempo, new Set());
-    mostrar(s, vazio, false);
+    desenhar(s.r.tempo, new Set());
+    mostrar(s.r, false);
   }
 
   function parar() {
@@ -399,9 +435,8 @@ function seguirAcordes() {
     $('progresso').hidden = true;
     $('botao').textContent = 'Ouvir de novo';
     $('botao').classList.remove('ouvindo');
-    const r = analisarTom(s.amostras);
-    desenhar(r.tempo, new Set());
-    mostrar(s, r, true);
+    desenhar(s.r.tempo, new Set());
+    mostrar(s.r, true);
   }
 
   desenhar(Array(12).fill(1), new Set());

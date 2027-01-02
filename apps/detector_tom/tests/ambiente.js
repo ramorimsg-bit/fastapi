@@ -76,6 +76,26 @@ const RUIDOS = {
   },
 };
 
+// Uma pessoa falando: sílabas ligadas, com a altura deslizando o tempo todo.
+function pregar(n, taxa, r, devagar) {
+  const x = new Float32Array(n), base = 95 + 110 * r();
+  let f = base, fase = 0;
+  for (let i = 0; i < n;) {
+    const dur = Math.round(taxa * (devagar ? 0.18 + 0.22 * r() : 0.1 + 0.15 * r()));
+    const f0 = f, f1 = base * 2 ** ((r() - 0.5) * (devagar ? 0.7 : 0.9)), formante = 400 + 900 * r(), pausa = r() < 0.18;
+    for (let j = 0; j < dur && i < n; j++, i++) {
+      const g = f0 + (f1 - f0) * j / dur;
+      fase += 2 * Math.PI * g / taxa;
+      if (pausa) continue;
+      let v = 0;
+      for (let h = 1; h <= 12; h++) v += Math.sin(h * fase) / (1 + ((h * g - formante) / 250) ** 2);
+      x[i] = v * Math.min(1, j / (0.02 * taxa), (dur - j) / (0.02 * taxa));
+    }
+    f = f1;
+  }
+  return x;
+}
+
 const volume = x => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
 
 // Soma as fontes, cada uma com ganho em dB relativo à primeira.
@@ -108,4 +128,4 @@ function espectro(x, inicio, n) {
   return Float32Array.from({ length: n / 2 }, (_, i) => 20 * Math.log10(Math.hypot(re[i], im[i]) / n + 1e-12));
 }
 
-module.exports = { sorteio, bater, acompanhar, RUIDOS, misturar, espectro };
+module.exports = { sorteio, bater, acompanhar, RUIDOS, pregar, misturar, espectro };

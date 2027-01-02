@@ -11,10 +11,8 @@ const testarTom = (cenario, montar) => test(`acerta o tom: ${cenario}`, () => {
     for (let t = j % 3; t < 12; t += 3) {
       const tonica = 52 + t, altura = tonica + 0.1 * (t % 4); // conjunto até 30 cents fora do padrão
       const v = cantar(m, altura, TAXA);
-      const r = ouvir(montar(v, acompanhar(m, altura, TAXA), ruidos(v.length)));
-      const [melhor] = r.tons;
-      if (!r.suficiente || melhor.tonica !== tonica % 12 || (melhor.modo === 'menor') !== !!m.menor)
-        erros.push(`${nome} ${tonica % 12}: ${melhor.nome} suf=${r.suficiente} p=${melhor.pontos.toFixed(2)} af=${r.afinacao.toFixed(2)} s=${r.total.toFixed(1)}`);
+      const { tom } = ouvir(montar(v, acompanhar(m, altura, TAXA), ruidos(v.length))).at(-1);
+      if (tom?.tonica !== tonica % 12 || (tom.modo === 'menor') !== !!m.menor) erros.push(`${nome} ${tonica % 12}: ${tom?.nome}`);
     }
   });
   assert.deepEqual(erros, []);
